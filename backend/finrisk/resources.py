@@ -11,6 +11,7 @@ def runtime_data_root(preferred: Path | None = None) -> Path:
         preferred,
         Path(__file__).resolve().parents[2],
         Path(sys.prefix) / "finrisk_data",
+        Path(__file__).resolve().parent / "finrisk_data",
     )
     for candidate in candidates:
         if candidate is not None and (candidate / "rules" / "rules.json").is_file():

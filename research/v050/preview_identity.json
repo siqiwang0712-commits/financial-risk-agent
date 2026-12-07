@@ -60,6 +60,7 @@
   "backend/finrisk/process_isolation.py": "af1272f9b9a0e16414a1ba917cbbd75136fd920cf62b3c015dcd7207ffc26f84",
   "backend/finrisk/report.py": "1b3f3bb2ea71f0faab4d676a638cae0d397979412ab91f54a980b5b722343661",
   "backend/finrisk/request_boundary.py": "8bea7ef6240407c5239b750e28bca8b62f944d81f8de3261e39dc99802fc7757",
+  "backend/finrisk/resources.py": "7edb5c7855cfbe85f9ee621bc9cf3fc81d35eb24fee4822bbef2a6f6fa98292c",
   "backend/finrisk/runtime.py": "4d751c79bc252234470bc9e5ebf0701035c2dd0daed68809f2427bee7fd93cb6",
   "backend/finrisk/upload_boundary.py": "e23ccd32edc9cdc0eef30c9e914c4194e2f209ff578e42a5b1a7451dbdb7167d",
   "backend/finrisk/workspace.py": "40e0e7aabdd4f0e9909abd7d87c46d86b75d975f5fa8d02b8f9295c14744fe8c",
@@ -73,14 +74,15 @@
   "pyproject.toml": "031147a1584b65e2ec7c254957e0e8fbdc60dd5cc35711aa0b20dc8765107bb9",
   "requirements.lock": "7ca7695b15986836264b616841f65638bd9fa3f8af84822ccbaf0dded6553588",
   "scripts/generate_v042_runtime_identities.py": "1a6c9e6ef87d86727e7745c52bcc91ac1ab8d6a433f5c6f881daa5dfc229fbe2",
-  "scripts/preview_identity.py": "bda6b42fc2a92d2f421be252b357e649f20b56b2b9a46fb924708661ceea84f4",
+  "scripts/preview_identity.py": "809f9ddcb2cb77d41786ed4f95369bc7a1f442b1e923033b9fd69f59efc26d3d",
   "scripts/verify_candidate_image.py": "28659b877da04520f2ff097c5704521f6fd4c5d89d07e20ec79f9b4c1623b298",
   "scripts/verify_release_ci.py": "5e2487166e1a849ac9255d0a16659a5802a6767754b3a05d575bee813e920727",
   "scripts/verify_trivy_report.py": "031a2f731f7c2d075d14f88c64ccd4b8268573c2ad2d3ca47137f052c0af9da4",
   "scripts/verify_v041_release.py": "6fbb3abc4afc97335baac9dbfbe1d3f662cbdcde76578ff79eab5d732b121f51",
   "scripts/verify_v042.py": "d969bcba622884868c253d481a3f990570c635c879a9bf11ebcfbe7512145359",
   "scripts/verify_v042_release.py": "1a1b5b24b30a0c122d73fdde67d226580a394c4224fb357e6b1a6aa8bc16e92f",
-  "scripts/workspace.py": "a156d8f792a72a09af4bb9fd4c4f7120e69c9b227cc63fc9e81992e016bd3055"
+  "scripts/workspace.py": "a156d8f792a72a09af4bb9fd4c4f7120e69c9b227cc63fc9e81992e016bd3055",
+  "setup.py": "6e6dabf7a3f8773faa6b76eaf6318831d09906afa7f700ed6445625bc5ed0ffe"
  },
  "status": "RESEARCH_ONLY"
 }
