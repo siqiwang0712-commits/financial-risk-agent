@@ -1,5 +1,7 @@
 "use client";
 
+import { Guardian } from "../components/Guardian";
+import site from "../lib/research.json";
 import { Lab } from "../components/Lab";
 import { useState } from "react";
 import { AgentTrace } from "../components/AgentTrace";
@@ -26,10 +28,10 @@ const TAB_LABEL: Record<TabKey, string> = {
 };
 
 const RESEARCH_METRICS = [
-  { value: "2,000", label: "company-disjoint E4 cohort" },
-  { value: "674", label: "deterministically verified outcomes" },
-  { value: "+0.030", label: "paired AUROC improvement" },
-  { value: "0.0015", label: "Holm-adjusted p-value" },
+  { value: site.n.toLocaleString("en-US"), label: "company-disjoint E4 cohort" },
+  { value: String(site.p.n_pairs), label: "deterministically verified outcomes" },
+  { value: "+"+site.p.observed_delta.toFixed(3), label: "paired AUROC improvement" },
+  { value: site.p.holm_adjusted_p.toFixed(4), label: "Holm-adjusted p-value" },
 ] as const;
 
 const PIPELINE = [
@@ -58,10 +60,10 @@ export default function Page() {
       <main className="showcaseShell">
         <section className="showcaseHero" id="overview">
           <div className="heroCopy">
-            <p className="heroEyebrow"><span /> v0.5 Research Preview · Statistical Decision Assurance</p>
+            <p className="heroEyebrow"><Guardian size={58} /> v0.5 Research Preview · Robust Statistical Assurance</p>
             <h2>
-              When can AI{" "}
-              <em>justify a decision?</em>
+              What does reliable{" "}
+              <em>evidence cost?</em>
             </h2>
             <p className="heroLead">
               Two figures can agree because they share a source. Explore what happens when that source fails, what another check costs and when FinRisk withholds a decision.
@@ -195,30 +197,29 @@ export default function Page() {
             <article className="benchmarkCard">
               <header>
                 <div>
-                  <small>PRIMARY COMPARISON · VERIFIED SUBSET</small>
+                  <small>E4 · P1 · B6 vs B0 · VERIFIED SUBSET</small>
                   <h3>Temporal structure added ranking signal</h3>
                 </div>
                 <span className="evidenceStatus">ESTABLISHED_E4</span>
               </header>
               <div className="benchmarkPlot">
-                <BenchmarkBar label="B0 · Ratios only" value={0.678} />
-                <BenchmarkBar label="B6 · Temporal risk" value={0.708} highlight />
+                <BenchmarkBar label="B0 · Ratios only" value={Number(site.bars[0].toFixed(3))} />
+                <BenchmarkBar label="B6 · Temporal risk" value={Number(site.bars[1].toFixed(3))} highlight />
               </div>
               <div className="deltaCallout">
-                <div><small>PAIRED ΔAUROC</small><b>+0.030</b></div>
-                <div><small>95% CI</small><b>+0.014 — +0.048</b></div>
-                <div><small>ADJUSTED P</small><b>0.0015</b></div>
+                <div><small>PAIRED ΔAUROC</small><b>+{site.p.observed_delta.toFixed(3)}</b></div>
+                <div><small>95% CI</small><b>+{site.p.ci_low.toFixed(3)} — +{site.p.ci_high.toFixed(3)}</b></div>
+                <div><small>ADJUSTED P</small><b>{site.p.holm_adjusted_p.toFixed(4)}</b></div>
               </div>
               <p className="benchmarkInterpretation">
-                In plain language: adding multi-period financial signals improved how the system
-                ranked future financial-deterioration risk among unseen companies.
+                E4 compared ranking on {site.p.n_pairs} verified outcomes. E4-S used a separate 675-observation audit. Neither measures authorization risk.
               </p>
             </article>
 
             <aside className="researchBoundaries">
               <div className="boundaryTop">
-                <span>33.7%</span>
-                <p>verified outcome coverage<br /><small>674 of 2,000 companies</small></p>
+                <span>{(100*site.p.n_pairs/site.n).toFixed(1)}%</span>
+                <p>verified outcome coverage<br /><small>{site.p.n_pairs} of {site.n.toLocaleString("en-US")} companies</small></p>
               </div>
               <p className="coverageNote">
                 This is an evaluation filter: primary metrics include only future outcomes that met
@@ -240,7 +241,7 @@ export default function Page() {
             title="One assessment. Every layer visible."
             copy="Use the tabs to inspect a bundled synthetic result, its evidence chain and decision paths. Nothing here is generated live; the example is frozen and UNCALIBRATED."
           />
-          <div className="caseNotice">
+          <div className="caseNotice"><Guardian />
             <span>STATIC DEMO</span>
             <p>{DEMO_FIXTURE.notice}</p>
           </div>
@@ -301,7 +302,7 @@ export default function Page() {
 
         <footer className="showcaseFooter">
           <div>
-            <b>FinRisk</b>
+            <Guardian /><b>FinRisk</b>
             <span>Evidence-grounded financial risk intelligence</span>
           </div>
           <p>

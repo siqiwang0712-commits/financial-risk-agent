@@ -1,3 +1,4 @@
+import { Guardian } from "./Guardian";
 import type { DataOrigin } from "../lib/types";
 
 interface Props {
@@ -24,7 +25,7 @@ export function AppHeader({ origin, runtime }: Props) {
   return (
     <header className="appHeader">
       <div className="brand">
-        <h1>
+        <Guardian named /><h1>
           Fin<span>Risk</span>
         </h1>
         <small>Evidence-Constrained Decision Intelligence</small>

@@ -1,5 +1,13 @@
 # FinRisk · Evidence-Constrained Decision Intelligence
 
+<img align="right" src="docs/assets/finrisk-guardian-logo.png" width="108" height="108" alt="FinRisk Guardian">
+
+**不知道证据之间的依赖关系，要多花多少钱？** 在[双信号实验](research/robust/THEORY.md)中，风险上限为 10%，目标覆盖率为 50%。已知共同错误率为 4% 时，最低成本是 1.708。若同一策略要适用于 0–4% 的整个区间，最低成本升至 1.864。目标覆盖率为 70% 时，每种分布单独可行，却不存在统一可行策略。
+
+[调节参数](https://financial-risk-agent.vercel.app/#lab) · [核对缓存财报](https://financial-risk-agent.vercel.app/#filings) · [结果与失败案例](FINAL_ROBUST_ASSURANCE_REPORT.md)
+
+新规划器和普通规划器各有 5/9 组同时满足风险、预算及正覆盖要求。这些开发数据已经暴露，尚不能证明新方法更优。官方吉祥物 FinRisk Guardian 只用于项目识别，不代表决策获批。
+
 **v0.5 研究预览 · Statistical Decision Assurance**　|　[English](README.md)　|　[正式版 v0.4.2](RELEASE_NOTES_v0.4.2.md)
 
 [![CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml)

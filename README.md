@@ -1,5 +1,13 @@
 # FinRisk · Evidence-Constrained Decision Intelligence
 
+<img align="right" src="docs/assets/finrisk-guardian-logo.png" width="108" height="108" alt="FinRisk Guardian">
+
+**What does unknown dependence cost?** Two checks can have identical accuracy and still share mistakes. In the [paired experiment](research/robust/THEORY.md), covering half the cases under a 10% risk cap costs 1.708 units if joint error is known at 4%. A single policy for 0–4% costs 1.864. At 70% coverage every individual law is feasible, but no common policy works.
+
+[Try the robust lab](https://financial-risk-agent.vercel.app/#lab) · [Audit a cached filing](https://financial-risk-agent.vercel.app/#filings) · [Results and failures](FINAL_ROBUST_ASSURANCE_REPORT.md)
+
+The new planner matched nominal planning on joint feasibility in 5 of 9 settings each. This exposed-data comparison does not establish superiority. The official FinRisk Guardian identifies the project. It carries no approval status.
+
 **v0.5 Research Preview · Statistical Decision Assurance** | [简体中文](README.zh-CN.md) | [Stable v0.4.2](RELEASE_NOTES_v0.4.2.md)
 
 [![CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml)

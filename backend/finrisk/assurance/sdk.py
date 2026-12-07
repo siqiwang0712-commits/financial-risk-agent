@@ -13,6 +13,7 @@ from .acquisition import AcquisitionPlanner, World
 from .evidence import assess_evidence, dependencies_from_paths
 from .evidence_graph import EvidenceGraph, Node
 from .frontier import Scenario, frontier, paired_cost
+from .race import estimate_pair, execute, fit_laws, robust_pair, solve
 from .risk_control import (
     BudgetDesign,
     Row,
@@ -61,12 +62,17 @@ __all__ = [
     "assess_evidence",
     "calibrate",
     "dependencies_from_paths",
+    "estimate_pair",
+    "execute",
+    "fit_laws",
     "frontier",
     "inspect_shadow",
     "observe",
     "paired_cost",
     "qualify_budget",
     "replay",
+    "robust_pair",
+    "solve",
     "upper",
     "validate_selected",
     "verify_decision_certificate",

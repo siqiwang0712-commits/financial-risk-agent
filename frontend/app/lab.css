@@ -47,3 +47,17 @@
 /* Keep the seventh tab reachable without widening the document. */
 .caseSection .showcaseTabs{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
 .caseSection .showcaseTabs button{flex:0 0 auto;white-space:nowrap}
+.guardian{border-radius:22%;background:#fff;flex:none;vertical-align:middle;object-fit:contain}
+.appHeader .brand{align-items:center}
+.pricePlot{display:block;width:100%;max-width:540px;margin:18px 0}
+.benchRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:22px 0}
+.benchRows>div{padding:20px;background:white;border:1px solid #bdcec7}
+.benchRows strong{display:block;font-size:26px;margin:12px 0}
+.lab details{cursor:pointer}
+.labGrid>div:first-child output{color:#11604c}
+.lab :is(select,input){max-width:100%}
+@media(max-width:380px){
+  .caseSection .decisionStrip{grid-template-columns:minmax(0,1fr)}
+  .caseSection .decisionStrip .stripCell{grid-column:1;grid-row:auto;min-width:0;overflow-wrap:anywhere}
+  .caseSection .stripCell b{white-space:normal}
+}

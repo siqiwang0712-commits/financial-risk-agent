@@ -101,6 +101,8 @@ def test_authenticated_replay():
     }
     assert inspect_shadow(**args)["eligible"]
     for change in (
+        {"revoked": frozenset({r.selector()})},
+        {"revoked": frozenset({digest(asdict(r))})},
         {"scope": "other"},
         {"selector": "bad"},
         {"key": bytes(32)},

@@ -58,6 +58,7 @@ def inspect_shadow(
     selector: str,
     applicable: bool,
     spent: int,
+    revoked: frozenset[str] = frozenset(),
 ):
     """Registry and secret are loaded by the operator, outside the submitted packet."""
     invalid = {"mode": "SHADOW_MODE", "status": "UNCALIBRATED", "eligible": False}
@@ -72,6 +73,8 @@ def inspect_shadow(
         companies = [*s.development_ids, *(row.company for row in rows)]
         if (
             len(key) < 32
+            or digest(asdict(r)) in revoked
+            or selector in revoked
             or r.schema != "shadow/1"
             or not all(v.strip() for v in asdict(r).values())
             or not hmac.compare_digest(
@@ -96,6 +99,11 @@ def inspect_shadow(
         return {
             "mode": "SHADOW_MODE",
             "status": "REPLAYED",
+            "selector": selector,
+            "expires": r.expires,
+            "data": r.data_hash,
+            "design": r.design_hash,
+            "authority": False,
             "eligible": artifact["selected"] == selector,
             "registry": digest(asdict(r)),
             "artifact": artifact,
