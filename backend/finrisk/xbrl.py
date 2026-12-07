@@ -38,6 +38,10 @@ CONCEPTS: dict[str, tuple[str, ...]] = {
     "shareholder_equity": ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
     "retained_earnings": ("RetainedEarningsAccumulatedDeficit",),
     "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "Revenues"),
+    "shares_outstanding": ("CommonStockSharesOutstanding",),
+    "sga": ("SellingGeneralAndAdministrativeExpense",),
+    "depreciation": ("Depreciation",),
+    "ppe": ("PropertyPlantAndEquipmentNet",),
     "cost_of_revenue": ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"),
     "commercial_paper": ("CommercialPaper",),
     "current_maturities": ("LongTermDebtCurrent",),
@@ -53,7 +57,7 @@ CONCEPTS: dict[str, tuple[str, ...]] = {
 }
 
 INSTANT_ITEMS = {
-    "commercial_paper", "current_maturities",
+    "commercial_paper", "current_maturities", "shares_outstanding", "ppe",
     "cash", "accounts_receivable", "inventory", "current_assets", "total_assets",
     "accounts_payable", "current_liabilities", "short_term_debt", "long_term_debt",
     "total_debt", "total_liabilities", "shareholder_equity", "retained_earnings",

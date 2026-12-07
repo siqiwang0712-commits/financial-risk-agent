@@ -15,10 +15,10 @@ def inline_index(raw, cik):
     except ET.ParseError:
         return index
     contexts = {}
-    units = set()
+    units = {}
     for unit in tree.iterfind(".//{*}unit"):
-        if len(unit) == 1 and unit[0].text == "iso4217:USD":
-            units.add(unit.get("id"))
+        if len(unit) == 1 and unit[0].text in ("iso4217:USD", "xbrli:shares"):
+            units[unit.get("id")] = unit[0].text.split(":")[-1]
     for ctx in tree.iterfind(".//{*}context"):
         if any(ctx.find(".//{*}" + tag) is not None for tag in ("segment", "scenario")):
             continue
@@ -47,7 +47,9 @@ def inline_index(raw, cik):
             amount = Decimal(value.replace(",", "")).scaleb(scale)
             if el.get("sign") == "-":
                 amount = -amount
-            index[(el.get("name"), *contexts[ref])][amount] = ref
+            index[(el.get("name"), units[el.get("unitRef")], *contexts[ref])][
+                amount
+            ] = ref
         except (ValueError, InvalidOperation):
             continue
     return index

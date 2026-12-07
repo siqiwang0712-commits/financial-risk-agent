@@ -237,9 +237,10 @@ def annual(
     def extract(report, period):
         bound = {}
         for k, concept in gaap.items():
+            unit = "shares" if k == "CommonStockSharesOutstanding" else "USD"
             rows = [
                 dict(v, fy=int(period[:4]))
-                for v in concept["units"].get("USD", [])
+                for v in concept["units"].get(unit, [])
                 if v.get("accn") == report["accession"]
                 and v.get("end") == period
                 and v.get("filed") == report["filed"]
@@ -248,7 +249,7 @@ def annual(
                 and not v.get("dimensions")
             ]
             if rows:
-                bound[k] = {"units": {"USD": rows}}
+                bound[k] = {"units": {unit: rows}}
         return parse_companyfacts(
             {"cik": cik, "facts": {"us-gaap": bound}}, [int(period[:4])]
         )
@@ -281,7 +282,7 @@ def annual(
         source = filing if v.accession == filing["accession"] else prior
         concept = f"{v.taxonomy}:{v.concept}"
         matches = (
-            index.get((concept, v.period_start, v.period_end), {})
+            index.get((concept, v.original_unit, v.period_start, v.period_end), {})
             if source is filing
             else {}
         )
@@ -298,7 +299,7 @@ def annual(
                 "context": context,
                 "start": v.period_start,
                 "end": v.period_end,
-                "unit": "USD",
+                "unit": v.original_unit,
                 "accession": v.accession,
                 "url": source["url"],
             }
@@ -310,7 +311,8 @@ def annual(
                 v.source_text,
                 v.fiscal_year,
                 value=v.value,
-                unit="USD",
+                unit=v.original_unit,
+                source="SEC Inline XBRL" if context else "SEC Company Facts",
                 period=v.period_end,
                 verified=bool(context),
                 verification_status="verified" if context else "located",
