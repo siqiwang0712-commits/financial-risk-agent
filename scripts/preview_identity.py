@@ -14,6 +14,14 @@ def current():
     files.update(
         [
             "requirements.lock",
+            "pyproject.toml",
+            "backend/finrisk/__init__.py",
+            "frontend/package.json",
+            "frontend/package-lock.json",
+            "frontend/components/Online.tsx",
+            "frontend/api/online.py",
+            "scripts/verify_online.py",
+            "scripts/verify_v050.py",
             "backend/finrisk/acquire.py",
             "backend/finrisk/online.py",
             "backend/finrisk/resources.py",
@@ -41,7 +49,8 @@ def current():
     )
     return {
         "base": RELEASE,
-        "status": "RESEARCH_ONLY",
+        "status": "v0.5",
+        "research_status": "RESEARCH_ONLY",
         "sources": {f: previous._sha(ROOT / f) for f in sorted(files)},
         "policy": live["assurance_policy"],
         "certificate": live["decision_certificate"],

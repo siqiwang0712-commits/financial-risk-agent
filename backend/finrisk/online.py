@@ -69,7 +69,7 @@ def excerpts(pages):
     selected = {}
     quotes = []
     for topic, pattern in TOPICS.items():
-        candidates = []
+        best = None
         for n, block in pages.items():
             for m in re.finditer(pattern, block, re.IGNORECASE):
                 start = m.start()
@@ -81,9 +81,11 @@ def excerpts(pages):
                         re.IGNORECASE,
                     )
                 )
-                candidates.append((score, n, start))
-        if candidates:
-            _, n, start = max(candidates)
+                candidate = (score, n, start)
+                if best is None or candidate > best:
+                    best = candidate
+        if best is not None:
+            _, n, start = best
             block = pages[n]
             selected[n] = block
             left = block.rfind(". ", max(0, start - 150), start)
@@ -132,8 +134,7 @@ class Review(Excerpts):
             self.progress("Checking supporting evidence")
 
 
-def overview(current, previous, metrics, year):
-    old = calculate_metrics(previous or {}, year - 1)
+def overview(current, previous, metrics, old):
     rows = []
     for key in (
         "revenue",
@@ -158,6 +159,10 @@ def overview(current, previous, metrics, year):
             if key in metrics
             else (current.get(key), (previous or {}).get(key))
         )
+        # With two filings only the current period has an opening balance.
+        # A prior closing-balance proxy would create a spurious change in days.
+        if key.endswith("_days"):
+            b = None
         if a is None:
             continue
         unit = (
@@ -190,7 +195,7 @@ def overview(current, previous, metrics, year):
     return rows
 
 
-def findings(a):
+def findings(a, old=None):
     m = {k: v["value"] for k, v in a["metrics"].items()}
     lines = []
     ratio = m["current_ratio"]
@@ -203,6 +208,21 @@ def findings(a):
                 else f"Working capital was USD {m['working_capital'] / 1e6:,.1f} million."
             )
         )
+    if old:
+        for key, label, scale, unit in (
+            ("current_ratio", "Current ratio", 1, "x"),
+            ("operating_margin", "Operating margin", 100, "%"),
+            ("debt_to_assets", "Debt as a share of assets", 100, "%"),
+        ):
+            before, after = old[key].value, m[key]
+            if before is None or after is None:
+                continue
+            left, right = f"{before * scale:.2f}", f"{after * scale:.2f}"
+            if left == right:
+                lines.append(f"{label} held near {right}{unit}.")
+            else:
+                verb = "rose" if after > before else "fell"
+                lines.append(f"{label} {verb} from {left}{unit} to {right}{unit}.")
     fcf = m["free_cash_flow"]
     if fcf is not None:
         lines.append(
@@ -261,6 +281,7 @@ def analyze(client, company, year=None, provider=None, progress=lambda _: None):
         or None,
     )
     core = [v for k, v in a["metrics"].items() if not k.endswith("_growth")]
+    old = calculate_metrics(prior or {}, y - 1)
     progress("Preparing the report")
     return {
         "id": state.decision_bundle["bundle_id"],
@@ -268,9 +289,9 @@ def analyze(client, company, year=None, provider=None, progress=lambda _: None):
         "certificate": state.decision_bundle,
         "filing": f,
         "inputs": state.analysis_snapshot["frozen_input"],
-        "overview": overview(current, prior, a["metrics"], y),
+        "overview": overview(current, prior, a["metrics"], old),
         "management": {
-            "findings": findings(a),
+            "findings": findings(a, old if prior else None),
             "coverage": sum(x["value"] is not None for x in core),
             "total": len(core),
         },

@@ -16,13 +16,14 @@ from queue import Empty, Queue
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from . import __version__
 from .acquire import SelectionError
 from .exports import export_response
 from .llm import _NoCredentialRedirect
 from .online import DisclosureProvider, analyze
 from .xbrl import SecClient
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
 HEADERS = {
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
@@ -86,7 +87,14 @@ def response(message, status):
 
 @app.get("/api/online")
 def health():
-    return JSONResponse({"ready": "@" in contact(), "version": "0.5"}, headers=HEADERS)
+    return JSONResponse(
+        {
+            "ready": "@" in contact(),
+            "version": __version__.rsplit(".", 1)[0],
+            "runtime": __version__,
+        },
+        headers=HEADERS,
+    )
 
 
 @app.post("/api/online")
@@ -117,14 +125,19 @@ async def online(request: Request):
         }:
             raise ValueError
         company = data["company"].strip()
-        if not re.fullmatch(r"[\w .&'(),/-]{1,100}", company):
+        if re.search(r"sk-[a-zA-Z0-9_-]{20,}", company) or not re.fullmatch(
+            r"[\w .&'(),/-]{1,100}", company
+        ):
             raise ValueError
         year = data["year"]
         if year is not None and (type(year) is not int or not 1994 <= year <= 2100):
             raise ValueError
         provider = DisclosureProvider(data["provider"], data.pop("key"))
         token = request.headers.get("idempotency-key", "")
-        if not re.fullmatch("[a-f0-9-]{36}", token):
+        if not re.fullmatch(
+            r"[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}",
+            token,
+        ):
             raise ValueError
     except (ValueError, TypeError, AttributeError, RecursionError):
         return response("Check the key, company and period.", 400)
@@ -133,6 +146,7 @@ async def online(request: Request):
     ip = request.headers.get("x-vercel-forwarded-for") if os.getenv("VERCEL") else None
     code = reserve(hashlib.sha256((ip or request.client.host).encode()).digest(), token)
     if code != 200:
+        provider.api_key = None
         return response(
             "Already submitted." if code == 409 else "Busy. Try again in one minute.",
             code,
@@ -149,14 +163,18 @@ async def online(request: Request):
         try:
             client = PublicSEC(contact(), max_retries=1, open_url=polite_open)
             report = analyze(client, company, year, provider, stage)
-            files = {
-                k: base64.b64encode(export_response(report, k).body).decode()
-                for k in ("pdf", "csv", "json", "certificate")
-            }
+            provider.api_key = None
+            files = {}
+            for k in ("pdf", "csv", "json", "certificate"):
+                if stop.is_set():
+                    return
+                files[k] = base64.b64encode(export_response(report, k).body).decode(
+                    "ascii"
+                )
             result = json.dumps({"files": files}, allow_nan=False)
             if len(result) > 4_000_000:
                 raise SelectionError("Report exceeds the download limit.")
-            queue.put(json.loads(result))
+            queue.put(result)
         except SelectionError as exc:
             queue.put({"error": str(exc)})
         except Exception:  # noqa: BLE001 - sanitize at public boundary
@@ -170,8 +188,14 @@ async def online(request: Request):
             slots.release()
             queue.put(None)
 
-    async def events():
+    try:
         threading.Thread(target=worker, daemon=True).start()
+    except RuntimeError:
+        provider.api_key = None
+        slots.release()
+        return response("Review service busy. Please try again.", 503)
+
+    async def events():
         deadline = time.monotonic() + 160
         try:
             while time.monotonic() < deadline:
@@ -182,7 +206,9 @@ async def online(request: Request):
                     continue
                 if item is None:
                     return
-                yield json.dumps(item, allow_nan=False) + "\n"
+                yield (
+                    item if isinstance(item, str) else json.dumps(item, allow_nan=False)
+                ) + "\n"
             yield '{"error":"Review timed out. Check provider usage before resubmitting."}\n'
         finally:
             stop.set()

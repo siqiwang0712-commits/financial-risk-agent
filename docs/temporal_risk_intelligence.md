@@ -1,6 +1,6 @@
 # Temporal Risk Intelligence
 
-Current v0.4.2 temporal snapshots are **proposals**, not Assurance-authorized
+Current v0.5 temporal snapshots are **proposals**, not Assurance-authorized
 final decisions. The storage-compatible `decision` aliases `proposed_decision` and
 `final_decision` is null; final authority requires a verified assessment and certificate.
 

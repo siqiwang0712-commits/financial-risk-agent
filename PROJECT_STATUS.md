@@ -1,4 +1,16 @@
-# Project Status
+# FinRisk v0.5
+
+**Online analysis available · source version 0.5.0 · 7 December 2026**
+
+Use [Analyze](https://financial-risk-agent.vercel.app/analyze) for SEC annual filings or [Examples](https://financial-risk-agent.vercel.app/examples) to inspect saved reports without a key. Private files stay in the [workspace](docs/WORKSPACE.md).
+
+The [product audit](V050_FINAL_PRODUCT_AUDIT.md) records tested providers and filings. The [research index](research/v050/README.md) covers Level 1 experiments. Risk scores remain uncalibrated. Only Assurance can authorize a decision. E5 remains pending.
+
+See the [release notes](RELEASE_NOTES_v0.5.0.md) for packaging and deployment scope.
+
+---
+
+# Historical release records
 
 ## v0.4.2 — Security & Reliability Patch
 
@@ -19,7 +31,7 @@ The [closeout audit](docs/RELEASE_AUDIT_v0.4.2.md) separates product validation 
 [new retrospective development diagnostics](research/v042_experiments/EXPERIMENT_SUMMARY.md).
 These experiments do not change production policy or execute E5.
 
-Current release: **0.4.2 · 2026-10-19**. This documentation update does not
+Historical release: **0.4.2 · 2026-10-19**. This documentation update does not
 create a GitHub Release or tag, publish images or execute E5. See the
 [release notes](RELEASE_NOTES_v0.4.2.md) and
 [security/validation report](docs/SECURITY_HARDENING_v0.4.2.md) for exact gate evidence

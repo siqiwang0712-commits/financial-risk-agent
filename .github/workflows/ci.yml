@@ -67,7 +67,7 @@ jobs:
         # Both interpreters still run the full product/research test suite above,
         # including fail-closed tests for an incompatible replay runtime.
         if: matrix.python-version == '3.12'
-        run: python -m scripts.verify_v042 --ci
+        run: python -m scripts.verify_v050 --ci
       - name: Replay research-only assurance experiments and filing certificates
         run: python -m research.v050.check
       - name: Verify exposed model frontiers and shadow filing replay
@@ -111,12 +111,13 @@ jobs:
           python - <<'PYCODE'
           import json, os, sys
           from scripts import verify_v041_release as gate
-          gate.STAGE = gate.ROOT / ".runtime/v042-container-ci"
-          gate.PROJECT_NAME = "finrisk-v042-container-ci"
+          gate.STAGE = gate.ROOT / ".runtime/v050-container-ci"
+          gate.PROJECT_NAME = "finrisk-v050-container-ci"
           gate.STAGE.mkdir(parents=True, exist_ok=True)
-          gate.container_gate("docker", sys.executable, "0.4.2", [
+          from finrisk import __version__
+          gate.container_gate("docker", sys.executable, __version__, [
               "--build-arg", f"OCI_REVISION={os.environ['GITHUB_SHA']}",
-              "--build-arg", "OCI_VERSION=0.4.2",
+              "--build-arg", f"OCI_VERSION={__version__}",
           ])
           identities = json.loads((gate.STAGE / "candidate-image-ids.json").read_text())
           with open(os.environ["GITHUB_ENV"], "a") as output:
@@ -128,7 +129,7 @@ jobs:
         with:
           image-ref: ${{ env.VERIFIED_API_IMAGE_ID }}
           format: json
-          output: .runtime/v042-container-ci/trivy-api-fixable.json
+          output: .runtime/v050-container-ci/trivy-api-fixable.json
           scanners: vuln,secret
           severity: CRITICAL,HIGH,MEDIUM
           ignore-unfixed: true
@@ -139,7 +140,7 @@ jobs:
         with:
           image-ref: ${{ env.VERIFIED_WEB_IMAGE_ID }}
           format: json
-          output: .runtime/v042-container-ci/trivy-web-fixable.json
+          output: .runtime/v050-container-ci/trivy-web-fixable.json
           scanners: vuln,secret
           severity: CRITICAL,HIGH,MEDIUM
           ignore-unfixed: true
@@ -152,7 +153,7 @@ jobs:
           scanners: vuln
           severity: CRITICAL,HIGH
           format: json
-          output: .runtime/v042-container-ci/trivy-api-unfiltered.json
+          output: .runtime/v050-container-ci/trivy-api-unfiltered.json
           exit-code: "0"
       - name: Record unfiltered web vulnerability inventory
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -161,7 +162,7 @@ jobs:
           scanners: vuln
           severity: CRITICAL,HIGH
           format: json
-          output: .runtime/v042-container-ci/trivy-web-unfiltered.json
+          output: .runtime/v050-container-ci/trivy-web-unfiltered.json
           exit-code: "0"
       - name: Verify reports bind the tested image identities
         run: |
@@ -172,7 +173,7 @@ jobs:
           for service in ("api", "web"):
               expected = os.environ[f"VERIFIED_{service.upper()}_IMAGE_ID"]
               for kind in ("fixable", "unfiltered"):
-                  path = Path(f".runtime/v042-container-ci/trivy-{service}-{kind}.json")
+                  path = Path(f".runtime/v050-container-ci/trivy-{service}-{kind}.json")
                   report = json.loads(path.read_text())
                   assert_report_shape(report)
                   if report["Metadata"]["ImageID"] != expected:
@@ -191,20 +192,20 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: v042-container-verification
-          path: .runtime/v042-container-ci
+          name: v050-container-verification
+          path: .runtime/v050-container-ci
           include-hidden-files: true
           if-no-files-found: error
       - name: Stop disposable verification stacks
         if: always()
-        env:
-          CANDIDATE_API_IMAGE: finrisk-v0.4.2-gate-api:candidate
-          CANDIDATE_WEB_IMAGE: finrisk-v0.4.2-gate-web:candidate
         run: |
           python - <<'PYCODE'
-          import subprocess
+          import os, subprocess
+          from finrisk import __version__
           from scripts import verify_v041_release as gate
-          gate.PROJECT_NAME = "finrisk-v042-container-ci"
+          for service in ("api", "web"):
+              os.environ[f"CANDIDATE_{service.upper()}_IMAGE"] = f"finrisk-v{__version__}-gate-{service}:candidate"
+          gate.PROJECT_NAME = "finrisk-v050-container-ci"
           status = 0
           for files in (["docker-compose.release.yml"], [
               "docker-compose.yml", "docker-compose.prod.yml", "docker-compose.candidate.yml",

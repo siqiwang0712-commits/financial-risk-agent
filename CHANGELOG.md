@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0] - 2026-12-07
+
+- Bring annual SEC analysis, request-scoped disclosure review and four downloadable files to the public site.
+- Reconcile annual facts with inline XBRL and preserve conflicts, source contexts and comparable periods.
+- Ship the public examples in the web image and check package, API and container versions together.
+- Keep statistical research and historical evidence separate from decision authority.
+
 ## [0.4.2] - 2026-10-19
 
 - Reject empty-source Assurance paths, require source identities in verified proofs,

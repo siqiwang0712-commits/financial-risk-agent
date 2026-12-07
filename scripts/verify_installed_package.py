@@ -11,12 +11,14 @@ os.environ.setdefault("FINRISK_LLM_PROVIDER", "mock")
 
 
 def main() -> int:
+    from importlib.metadata import version
+
     import finrisk
     from finrisk.api import app
     from finrisk.assurance import verify_decision_certificate
     from finrisk.pipeline import FinRiskPipeline
 
-    if finrisk.__version__ != "0.4.2":
+    if finrisk.__version__ != version("finrisk-agent"):
         raise SystemExit(f"unexpected installed version: {finrisk.__version__}")
     pipeline = FinRiskPipeline()
     prefix = Path(sys.prefix).resolve()
@@ -44,7 +46,7 @@ def main() -> int:
         payload["decision_certificate"], pipeline.assurance.policy
     ):
         raise SystemExit("installed package produced an invalid Decision Certificate")
-    if app.version != "0.4.2":
+    if app.version != finrisk.__version__:
         raise SystemExit(f"unexpected API version: {app.version}")
     print(
         json.dumps(

@@ -12,13 +12,13 @@ SCHEMES = ("http://", "https://", "mailto:", "data:")
 
 
 def active_markdown() -> list[Path]:
-    files = [ROOT / name for name in (
-        "README.md", "README.zh-CN.md", "PROJECT_STATUS.md", "CHANGELOG.md",
-        "CONTRIBUTING.md", "SECURITY.md", "RELEASE_NOTES_v0.4.2.md",
-    )]
-    files.extend((ROOT / "docs").rglob("*.md"))
-    files.extend((ROOT / "research").rglob("*.md"))
-    return sorted({path for path in files if path.is_file()})
+    # Include root release notes, guides and examples without scanning dependencies.
+    files = list(ROOT.glob("*.md"))
+    for directory in ("docs", "research", "examples", "scripts", "backend", "frontend"):
+        files.extend((ROOT / directory).glob("*.md"))
+    for directory in ("docs", "research", "examples", "portfolio", "failure_lab"):
+        files.extend((ROOT / directory).rglob("*.md"))
+    return sorted(set(files))
 
 
 def unresolved_links(path: Path) -> list[str]:

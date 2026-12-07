@@ -1,7 +1,7 @@
 # Capability Maturity Matrix
 
-Current surface: v0.4.2 Security & Reliability Patch, source release **2026-10-19**.
-Engineering evidence is recorded in the [closeout audit](RELEASE_AUDIT_v0.4.2.md). `Production` means externally operated and
+Current surface: v0.5 online financial analysis, source version **0.5.0**.
+Engineering evidence is recorded in the [product audit](../V050_FINAL_PRODUCT_AUDIT.md). `Production` means externally operated and
 validated, not software release status; no row currently meets that standard.
 
 `Wired` asks a different question from the other columns: is this capability reachable
@@ -46,7 +46,7 @@ caller actually reaches, not that it is broken.
   `fuse_verified_contributions` are a tested library capability reached only from tests.
   Both live decision paths (`pipeline.assess` and the Agent) call
   `hierarchical_escalation` directly, which consumes per-dimension maxima without
-  invoking the de-duplication step. This is separate from the wired v0.4.2 Assurance
+  invoking the de-duplication step. This is separate from the wired v0.5 Assurance
   material-path deduplication above; they must not be conflated.
 - **Champion–Challenger gate**, **Human–AI study** — offline/analysis-only by design.
 - **StrongTabularReference-v1**, **Empirical development reference** — research artifacts

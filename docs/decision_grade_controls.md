@@ -38,7 +38,7 @@ Evidence states are not collapsed into a generic confidence score:
 - `REJECTED` — verification failed; the claim cannot influence the result.
 
 Conflicting top-ranked facts are not silently selected, and missing values are never
-replaced with zero. A broken material evidence path triggers review or abstention. In v0.4.2,
+replaced with zero. A broken material evidence path triggers review or abstention. In v0.5,
 verified material paths need nonempty source evidence and source IDs, and
 identical material paths count once. A self-consistent hash cannot replace these
 semantic checks. Source binding supports provenance, not proof that a source is true. The

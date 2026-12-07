@@ -36,7 +36,9 @@ TARGET = ROOT / "frontend" / "lib" / "demoFixture.ts"
 TYPES = ROOT / "frontend" / "lib" / "types.ts"
 SOURCE_FIXTURE = "examples/synthetic_company.json"
 SOURCE_FILING = "research/results/public_v1/summary.json"
-GENERATED_BY = "FinRisk v0.4.2 Assurance Runtime (deterministic offline provider)"
+from finrisk import __version__
+
+GENERATED_BY = f"FinRisk v{__version__} Assurance Runtime (deterministic offline provider)"
 NOTICE = (
     "Bundled offline sample. The assessment is a real pipeline output for the "
     "repository's synthetic fixture - not a real issuer, and not a live run. "

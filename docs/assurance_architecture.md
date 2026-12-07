@@ -1,4 +1,4 @@
-# FinRisk v0.4.2 Assurance Architecture
+# FinRisk v0.5 Assurance Architecture
 
 Status: **IMPLEMENTED — INTERNAL DEVELOPMENT VALIDATION — NOT EXTERNALLY VALIDATED**
 
@@ -95,7 +95,7 @@ authorization blockers can force `ABSTAIN`. A proposal that is already `ABSTAIN`
 
 Material paths are evaluated as `VERIFIED`, `PARTIAL`, `INSUFFICIENT` or `UNKNOWN`.
 A verified path requires complete verified provenance for its declared inputs and
-nonempty material source evidence. v0.4.2 enforces:
+nonempty material source evidence. v0.5 enforces:
 
 - **EV-01:** an empty source-evidence path cannot count as `VERIFIED`.
 - **EV-02:** exact material duplicates count once for coverage and dependency

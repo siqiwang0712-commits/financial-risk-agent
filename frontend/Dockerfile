@@ -31,7 +31,7 @@ RUN npm run build
 # Stage 2 — runtime.
 # ---------------------------------------------------------------------------
 FROM ${NODE_BASE} AS runtime
-ARG OCI_VERSION=0.4.2
+ARG OCI_VERSION=0.5.0
 ARG OCI_REVISION=unknown
 ARG OCI_CREATED=1970-01-01T00:00:00Z
 LABEL org.opencontainers.image.title="FinRisk Web" \
@@ -55,6 +55,7 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 # Harden the runtime: the standalone server needs `node` and nothing else, but the
 # base image also ships `npm` with its own dependency tree — `tar` (CVE-2026-59873,

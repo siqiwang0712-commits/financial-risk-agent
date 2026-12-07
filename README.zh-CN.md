@@ -1,6 +1,6 @@
 <img align="right" src="docs/assets/finrisk-guardian-logo.png" width="96" height="96" alt="FinRisk Guardian">
 
-# FinRisk
+# FinRisk v0.5
 
 基于财报证据的企业财务分析与风险复核。
 
@@ -10,7 +10,7 @@
 
 Apple 和 Home Depot 样例无需密钥，采用真实财报和确定性分析，未调用付费模型。Apple 经营现金流同比增长 30.2%，但流动比率仅为 1.02 倍。报告说明了为什么短期流动性仍值得复核。
 
-[使用与部署](docs/ONLINE.md) · [v0.5 验收记录](V050_FINAL_PRODUCT_AUDIT.md) · [稳定版 v0.4.2](RELEASE_NOTES_v0.4.2.md)
+[使用与部署](docs/ONLINE.md) · [v0.5 验收记录](V050_FINAL_PRODUCT_AUDIT.md) · [v0.5 更新说明](RELEASE_NOTES_v0.5.0.md)
 
 ## 在私有工作区分析企业
 

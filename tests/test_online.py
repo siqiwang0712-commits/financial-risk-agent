@@ -199,3 +199,41 @@ def test_public_examples(name):
     for row in csv.DictReader((folder / f"{name}.csv").read_text().splitlines()):
         v = r["assessment"]["metrics"][row["metric"]]["value"]
         assert row["value"] == ("" if v is None else str(v))
+
+
+def test_version_and_request_identity(browser):
+    from finrisk import __version__
+
+    payload = browser.get("/api/online").json()
+    assert payload["runtime"] == gateway.app.version == __version__
+    assert payload["version"] == "0.5"
+    assert submit(browser, token="-" * 36).status_code == 400
+    misplaced = "sk-" + "x" * 25
+    result = browser.post(
+        "/api/online",
+        headers={"origin": "https://testserver", "idempotency-key": str(uuid.uuid4())},
+        json={
+            "company": misplaced,
+            "provider": "openai",
+            "year": None,
+            "key": misplaced,
+        },
+    )
+    assert result.status_code == 400 and misplaced not in result.text
+
+
+def test_no_mixed_basis_efficiency_trend():
+    from finrisk.metrics import calculate_metrics
+    from finrisk.online import overview
+
+    current = {"revenue": 365, "accounts_receivable": 30}
+    previous = {"revenue": 365, "accounts_receivable": 10}
+    metrics = calculate_metrics(current, 2026, previous)
+    rows = overview(
+        current,
+        previous,
+        {k: {"value": v.value} for k, v in metrics.items()},
+        calculate_metrics(previous, 2025),
+    )
+    row = next(r for r in rows if r[0] == "Receivable days")
+    assert row[1:] == ["20.00 days", "—", "—"]

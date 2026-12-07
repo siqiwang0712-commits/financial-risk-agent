@@ -1,6 +1,6 @@
 <img align="right" src="docs/assets/finrisk-guardian-logo.png" width="96" height="96" alt="FinRisk Guardian">
 
-# FinRisk
+# FinRisk v0.5
 
 Evidence-grounded financial analysis and risk review.
 
@@ -10,7 +10,7 @@ Choose OpenAI or DeepSeek, enter your own key and a ticker such as AAPL, then se
 
 The Apple and Home Depot reports open without a key. Both use public filings and deterministic financial analysis. Neither includes a paid model review. For Apple, operating cash flow grew 30.2% while the current ratio was only 1.02×. The report explains why liquidity still merits review.
 
-[Online guide and deployment](docs/ONLINE.md) · [v0.5 verification](V050_FINAL_PRODUCT_AUDIT.md) · [Stable v0.4.2](RELEASE_NOTES_v0.4.2.md)
+[Online guide and deployment](docs/ONLINE.md) · [v0.5 verification](V050_FINAL_PRODUCT_AUDIT.md) · [v0.5 release notes](RELEASE_NOTES_v0.5.0.md)
 
 ## Analyze a company privately
 

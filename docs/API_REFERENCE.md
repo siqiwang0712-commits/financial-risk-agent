@@ -21,7 +21,7 @@ Use one member-specific FinRisk credential in X-API-Key. The [workspace guide](W
 
 The analysis POSTs are synchronous. Optional Idempotency-Key takes 12–100 letters, digits, hyphens or underscores. The service scopes completed executions to the actor and tenant. A changed request under the same key returns 409. Investigate a 409 on download as an integrity or policy mismatch. A 422 can indicate an ambiguous issuer or unsupported filing. A 429 indicates concurrency or rate limits. Check saved reports after a timeout before retrying.
 
-## v0.4.2 decision contract
+## v0.5 decision contract
 
 Every assessment keeps calculation and authorization separate:
 
