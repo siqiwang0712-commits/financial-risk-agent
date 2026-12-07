@@ -21,7 +21,7 @@ export function TelemetryPanel({ items }: Props) {
     <div>
       <div className="telemetryMeta">
         <p>
-          <b>{items.length}</b> components · <b>{flipped}</b> flipped decision ·{" "}
+          <b>{items.length}</b> components · Decision changes: <b>{flipped}</b> ·{" "}
           <b>{totalLatency.toLocaleString("en-US")}</b> ms total · <b>${totalCost.toFixed(4)}</b>{" "}
           est. cost
         </p>

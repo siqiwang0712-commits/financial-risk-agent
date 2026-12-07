@@ -77,8 +77,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
             <a href={item.url}>{item.accession}</a> · CIK {record.source.cik}
           </p>
           <p>
-            {c.evidence_paths.length} paths recorded. The run used cached facts without passage
-            evidence. No separate language model identity was recorded.
+            The record contains {c.evidence_paths.length} evidence{" "}
+            {c.evidence_paths.length === 1 ? "path" : "paths"}. The run used cached facts without
+            supporting passages. The certificate lists no separate language model.
           </p>
           <details open>
             <summary>Certificate digest</summary>

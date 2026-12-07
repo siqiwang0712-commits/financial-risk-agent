@@ -121,8 +121,12 @@ function Acquire() {
           </select>
         </label>
         <p>
-          One large block and {k - 1} singletons. All sources valid. Each entry shows the purchased
-          offer and revealed source.
+          {n === k ? (
+            "Each offer has its own source."
+          ) : (
+            <>The first {n - k + 1} offers share a source. Each remaining offer has its own.</>
+          )}{" "}
+          All sources are valid. The list pairs each purchase with its source.
         </p>
         {taken.map((i) => (
           <code key={i}>
@@ -133,9 +137,9 @@ function Acquire() {
           {d} / {k} · {d === k ? "Complete" : "Incomplete"}
         </output>
         <p>
-          {b - m * fee} units left. Visible oracle finds {Math.min(k, m)} sources. Under random
-          label assignment the exact blind probability of finding all is {pct(hidden)}. The entries
-          show a fixed ordering.
+          Remaining budget: {b - m * fee}. With labels visible, the planner can find{" "}
+          {Math.min(k, m)} of {k} sources. If labels are randomly assigned and hidden, the chance of
+          finding all sources is {pct(hidden)}. The list shows one fixed order.
         </p>
       </div>
     </>

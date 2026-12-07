@@ -94,8 +94,8 @@ export function Robust() {
           {control(6, "Source B fee", 1, 6)}
         </details>
         <p className="note">
-          Both readings have {p}% error. Their joint error lies between {l}% and {u}%. Fees are {a}{" "}
-          and {b} units. The error limit on issued decisions is {e}%.
+          Both readings have {p}% error. Their joint error lies between {l}% and {u}%. Query fees
+          (units): A = {a}, B = {b}. The error limit on issued decisions is {e}%.
         </p>
         <div className="actions">
           <button onClick={() => update(presets.interval)}>Reset</button>
@@ -104,7 +104,11 @@ export function Robust() {
       </div>
       <div className="plot">
         <small>Minimum expected fee at {q}% coverage</small>
-        <output>{robust.cost === null ? "No common policy" : units(robust.cost) + " units"}</output>
+        <output>
+          {robust.cost === null
+            ? "No common policy"
+            : units(robust.cost) + (units(robust.cost) === "1.000" ? " unit" : " units")}
+        </output>
         <p>
           {!q
             ? "No decision is required. Conditional error is undefined at zero coverage."
@@ -144,7 +148,7 @@ export function Robust() {
         <p className="note">
           {extra === null
             ? "The cost difference is undefined."
-            : `Extra fee ${extra.toFixed(3)} units${premium === null ? "" : " (" + percent(premium) + ")"}.`}{" "}
+            : `Extra fee (units): ${extra.toFixed(3)}${premium === null ? "" : " (" + percent(premium) + ")"}.`}{" "}
           Lines end at the largest feasible coverage. A missing line means no positive coverage is
           possible.
         </p>

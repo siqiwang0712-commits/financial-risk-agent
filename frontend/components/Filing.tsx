@@ -60,7 +60,7 @@ export function Filing() {
   );
 }
 function Audit({ row }: { row: (typeof filings)[number] }) {
-  const [reads, set] = useState(2);
+  const [reads, set] = useState(Math.min(2, row.values.length));
   const record = cases.find((c) => c.accession === row.accession);
   const [a, b] = row.values;
   const complete = reads === 2 && a != null && b != null && b !== 0;
@@ -82,9 +82,11 @@ function Audit({ row }: { row: (typeof filings)[number] }) {
               <tr key={key}>
                 <th>{key}</th>
                 <td>
-                  {reads <= i || i >= row.values.length
-                    ? "Unread"
-                    : (row.values[i]?.toLocaleString("en-US") ?? "Missing")}
+                  {i >= row.values.length
+                    ? "Not in cache"
+                    : reads <= i
+                      ? "Unread"
+                      : (row.values[i]?.toLocaleString("en-US") ?? "Missing")}
                 </td>
               </tr>
             ))}
@@ -97,7 +99,7 @@ function Audit({ row }: { row: (typeof filings)[number] }) {
           <button onClick={() => set(0)}>Clear reads</button>
         </div>
         <small>
-          {Math.min(row.values.length, reads)} of 2 reads used · One filing supplies both inputs
+          {reads} of {row.values.length} available {row.values.length === 1 ? "read" : "reads"} used
         </small>
         <output className="result">
           {complete ? (a / b).toFixed(3) + "×" : "Ratio unavailable"}
@@ -147,8 +149,10 @@ function Audit({ row }: { row: (typeof filings)[number] }) {
           </p>
         )}
         <p>
-          Withdrawing this accession removes both facts. The ratio alone cannot authorize a
-          decision.
+          {row.values.length === 2
+            ? "Both inputs depend on this filing. Removing it invalidates the ratio."
+            : "This cache entry cannot supply both inputs."}{" "}
+          The ratio alone cannot authorize a decision.
         </p>
         {record ? (
           <Link href={"/certificates?case=" + record.id}>

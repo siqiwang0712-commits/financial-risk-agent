@@ -39,8 +39,8 @@ export function DecisionPaths({ trace }: Props) {
       <div className="pathsHeader">
         <div className="pathsSummary">
           <p>
-            <b>{trace.verified_path_count}</b> of <b>{trace.material_path_count}</b> material paths
-            are fully verified. Proof coverage <b>{trace.proof_coverage}</b>.
+            Verified material paths: <b>{trace.verified_path_count}</b> of{" "}
+            <b>{trace.material_path_count}</b>. Proof coverage: <b>{trace.proof_coverage}</b>.
           </p>
           <p className="muted">
             Initial fusion proposal <code>{trace.initial_fusion_decision}</code> → failure-aware

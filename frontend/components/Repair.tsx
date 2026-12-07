@@ -31,7 +31,9 @@ export function Repair({ assets, liabilities }: { assets: number; liabilities: n
             </button>
           ))}
         </div>
-        <p role="status">{3 - seen.length} reads remaining</p>
+        <p role="status">
+          {3 - seen.length} {seen.length === 2 ? "read" : "reads"} remaining
+        </p>
       </div>
       <div className="paper">
         <h3>Evidence collected</h3>
@@ -66,7 +68,7 @@ export function Repair({ assets, liabilities }: { assets: number; liabilities: n
             {choice === "Withhold"
               ? supported
                 ? "Both USD facts were available. Withholding was unnecessary."
-                : "You avoided an unsupported answer. The archive can supply the USD amount."
+                : "You withheld the answer because the evidence lacked a compatible pair of USD amounts."
               : !supported
                 ? "Unsupported. Read liabilities and the USD archive before deciding."
                 : (choice === correct ? "Correct. " : "Incorrect. ") +
