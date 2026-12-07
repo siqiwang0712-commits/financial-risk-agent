@@ -12,6 +12,7 @@ from . import (
 from .acquisition import AcquisitionPlanner, World
 from .evidence import assess_evidence, dependencies_from_paths
 from .evidence_graph import EvidenceGraph, Node
+from .frontier import Scenario, frontier, paired_cost
 from .risk_control import (
     BudgetDesign,
     Row,
@@ -22,6 +23,7 @@ from .risk_control import (
     upper,
     validate_selected,
 )
+from .shadow import Record, Registry, inspect_shadow, observe
 
 T_co = TypeVar("T_co", covariant=True)
 
@@ -50,12 +52,19 @@ __all__ = [
     "EvidenceProvider",
     "LossFunction",
     "Node",
+    "Record",
+    "Registry",
     "Row",
+    "Scenario",
     "Study",
     "World",
     "assess_evidence",
     "calibrate",
     "dependencies_from_paths",
+    "frontier",
+    "inspect_shadow",
+    "observe",
+    "paired_cost",
     "qualify_budget",
     "replay",
     "upper",

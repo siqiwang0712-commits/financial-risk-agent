@@ -66,7 +66,7 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
 # Require a minimum fixed version rather than pinning a revision that can disappear.
 RUN --mount=type=secret,id=finrisk_ca_bundle \
     if [ -f /run/secrets/finrisk_ca_bundle ]; then export SSL_CERT_FILE=/run/secrets/finrisk_ca_bundle; fi; \
-    apk upgrade --no-cache zlib \
+    apk upgrade --no-cache zlib busybox busybox-binsh ssl_client libcrypto3 libssl3 musl musl-utils \
     && zlib_version="$(apk list --installed zlib | awk '{sub(/^zlib-/,"",$1); print $1}')" \
     && test -n "$zlib_version" \
     && test "$(apk version -t "$zlib_version" 1.3.2-r1)" != '<' \
