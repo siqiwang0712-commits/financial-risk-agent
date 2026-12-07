@@ -61,3 +61,315 @@
   .caseSection .decisionStrip .stripCell{grid-column:1;grid-row:auto;min-width:0;overflow-wrap:anywhere}
   .caseSection .stripCell b{white-space:normal}
 }
+
+/* FinRisk visual system: shared presentation tokens for the public site.
+   The research, demo and authorization states retain their original meaning. */
+:root {
+  --ink: #142b25;
+  --cream: #f5f7f3;
+  --paper: #e9efeb;
+  --line: #ccd8d1;
+  --muted: #50645c;
+  --night: #102a24;
+  --night-soft: #17382e;
+  --acid: #a1e7ca;
+  --sage: #76bca3;
+  --rust: #b54832;
+  --ok: #21644e;
+  --ok-bg: #e2f1e9;
+  --bad: #9b392b;
+  --bad-bg: #f7e5df;
+  --warn: #77551e;
+  --brand: #20644e;
+  --brand-dark: #164a39;
+  --surface: #ffffff;
+  --surface-alt: #edf2ee;
+  --dark-line: #35564a;
+  --dark-text: #d4e5dc;
+  --dark-muted: #b0c8bc;
+  --focus: #ac712c;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --gutter: clamp(18px, 6vw, 96px);
+  --section-space: clamp(48px, 6.6vw, 100px);
+  --heading: Georgia, "Times New Roman", serif;
+  --body: Inter, "Segoe UI", Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+body { background: var(--cream); color: var(--ink); font-family: var(--body); }
+.showcaseShell :is(button, select, input) { font-family: var(--body); }
+.showcaseShell :is(code, pre, .numeric, .mono) { font-family: var(--mono); }
+.showcaseShell :is(a, button, input, select, summary):focus-visible,
+.appHeader a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+.showcaseShell :is(button, a, select) { transition: background-color .15s, color .15s, border-color .15s; }
+.showcaseShell :is(output, .resultRow, .metricRibbon b, .deltaCallout b, .consoleGrid b, .scoreValue) {
+  font-variant-numeric: tabular-nums;
+}
+.showcaseShell :is(.labGrid, .researchLayout, .sectionIntro, .decisionHero, .whyFinRiskGrid, .pipelineGrid, .capabilityGrid) > * { min-width: 0; }
+.showcaseShell :is(section[id], .lab section) { scroll-margin-top: 94px; }
+
+/* Identity and navigation. The original Guardian artwork stays unchanged. */
+.appHeader {
+  min-height: 76px;
+  padding: 12px var(--gutter);
+  gap: 20px;
+  background: var(--night);
+  border-color: var(--dark-line);
+  backdrop-filter: none;
+}
+.appHeader .brand { align-items: center; gap: 10px; flex: 1 1 auto; }
+.appHeader .brand h1 { font: 750 24px/1 var(--body); letter-spacing: -.045em; white-space: nowrap; }
+.appHeader .brand small { color: var(--dark-muted); font: 600 10px/1.3 var(--body); letter-spacing: .035em; text-transform: none; }
+.appHeader .guardian { border: 1px solid rgba(255,255,255,.65); }
+.appHeader .appNav { display: flex; align-items: center; gap: clamp(8px, 1.3vw, 22px); }
+.appHeader .appNav a {
+  color: var(--dark-text);
+  font: 600 12px/1.35 var(--body);
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 8px 4px;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+.appHeader .appNav a:hover { color: var(--acid); border-bottom-color: var(--acid); }
+.headerMeta { flex: 0 0 auto; }
+.headerMeta .runtime { color: var(--dark-muted); }
+.headerMeta .prototype { color: #f1ba9b; }
+.prototype i { box-shadow: none; }
+.originBadge { font-family: var(--mono); }
+.originBadge.sample { background: #245344; color: #d7f7e9; }
+.guardian { border-radius: 23%; background: var(--surface); object-fit: contain; flex-shrink: 0; }
+
+/* One editorial hierarchy, consistent gutters and restrained dark accents. */
+.showcaseHero {
+  background: var(--night);
+  min-height: 0;
+  gap: clamp(32px, 4.5vw, 76px);
+  padding: var(--section-space) var(--gutter);
+}
+.heroCopy h2 { font: 500 clamp(44px, 5.5vw, 80px)/1.04 var(--heading); letter-spacing: -.044em; }
+.heroCopy h2 em { font-style: normal; color: var(--acid); margin-top: 3px; }
+.heroEyebrow { color: var(--acid); font: 700 11px/1.6 var(--mono); letter-spacing: .07em; margin-bottom: 22px; }
+.heroEyebrow .guardian { width: 42px; height: 42px; }
+.heroLead { color: var(--dark-text); margin-top: 24px; font-size: clamp(15px, 1.35vw, 18px); line-height: 1.7; }
+.heroRoute { color: var(--dark-text); margin-top: 24px; gap: 14px; }
+.heroRoute small { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; }
+.heroRoute span { font-size: 12px; }
+.heroRoute i { color: var(--dark-muted); }
+.heroActions { gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+.primaryAction, .secondaryAction {
+  border-radius: var(--radius-sm);
+  font: 650 13px/1.35 var(--body);
+  min-height: 46px;
+  padding: 11px 18px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.primaryAction { color: var(--night); background: var(--acid); border: 1px solid var(--acid); }
+.primaryAction:hover { background: #c2f4de; }
+.secondaryAction { color: var(--dark-text); border: 1px solid var(--dark-line); }
+.secondaryAction:hover { color: white; border-color: var(--acid); background: var(--night-soft); }
+.heroConsole { background: var(--night-soft); border: 1px solid var(--dark-line); border-radius: var(--radius); box-shadow: none; overflow: hidden; }
+.heroConsole::before { display: none; }
+.heroConsole > header, .heroConsole > footer { color: var(--dark-muted); font: 650 10px/1.4 var(--mono); letter-spacing: .05em; border-color: var(--dark-line); }
+.heroConsole code, .consoleEntity small, .scoreNarrative small, .consoleGrid small { color: var(--dark-muted); }
+.consoleEntity, .consoleGrid, .consoleGrid > div, .consoleDecisionNote { border-color: var(--dark-line); }
+.consoleEntity span, .scoreNarrative p, .consoleDecisionNote p { color: var(--dark-muted); }
+.consoleEntity strong { color: #ffd2be; border-color: #b98570; border-radius: 5px; }
+.consolePulse, .consoleFlow i { box-shadow: none; }
+.scoreDial { background: radial-gradient(circle at center, var(--night-soft) 61%, transparent 62%), conic-gradient(var(--acid) var(--score), #35564a 0); }
+.scoreDial small { color: var(--dark-muted); }
+.scoreNarrative b, .consoleDecisionNote b { color: #ffd2be; }
+.consoleDecisionNote { background: #243d30; }
+.consoleGrid b { font-family: var(--heading); }
+
+/* Research, filing audit and workbench share the same section rhythm. */
+.whySection, .systemSection, .researchSection, .caseSection, .capabilitySection,
+.lab section { padding: var(--section-space) var(--gutter); }
+.whySection { padding-bottom: calc(var(--section-space) * .55); }
+.systemSection { padding-top: calc(var(--section-space) * .55); }
+.sectionIntro { margin-bottom: clamp(24px, 4vw, 48px); }
+.sectionIntro h2, .lab h2 { font: 500 clamp(32px, 4vw, 56px)/1.12 var(--heading); letter-spacing: -.035em; }
+.sectionIntro > .eyebrow, .lab section > small, .e4label {
+  font: 700 11px/1.6 var(--mono);
+  color: var(--brand);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.sectionIntro > .eyebrow { margin-bottom: 14px; }
+.sectionIntro > div > p, .whyFinRiskGrid p, .pipelineGrid p, .benchmarkInterpretation {
+  font: 400 14px/1.7 var(--body);
+  color: var(--muted);
+}
+.whyFinRiskGrid, .pipelineGrid { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.whyFinRiskGrid article, .pipelineGrid article { padding: clamp(18px, 2.6vw, 30px); }
+.whyFinRiskGrid article > span, .pipelineGrid span, .systemRule > span { color: var(--brand); }
+.whyFinRiskGrid h3, .pipelineGrid h3, .benchmarkCard h3, .researchBoundaries h3, .capabilityGrid h3 { font-family: var(--heading); }
+.whyFinRiskGrid h3, .pipelineGrid h3 { margin-top: 24px; line-height: 1.2; }
+.systemRule { background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.researchSection { background: var(--surface-alt); }
+.benchmarkCard, .researchBoundaries { border-radius: var(--radius); }
+.researchBoundaries { background: var(--night-soft); border-color: var(--dark-line); }
+.researchBoundaries :is(p, small, li span) { color: var(--dark-text); }
+.researchBoundaries li { border-color: var(--dark-line); }
+.researchBoundaries li b { color: #ffd2be; }
+.metricRibbon { padding-inline: var(--gutter); background: var(--night-soft); }
+.metricRibbon article { border-color: var(--dark-line); }
+.metricRibbon article:first-child { border-color: var(--dark-line); }
+.metricRibbon span { color: var(--dark-text); font: 600 12px/1.5 var(--body); text-transform: none; }
+.e4label { background: var(--night); color: var(--acid); padding: 18px var(--gutter); }
+.benchmarkRow i, .benchmarkRow i b { border-radius: 3px; }
+.benchmarkRow i { background: var(--paper); }
+.benchmarkRow i b { background: #82988b; }
+.benchmarkRow.highlight i b { background: var(--brand); }
+.evidenceStatus { border-radius: 5px; }
+
+/* Lab controls use the same typography, radius, surfaces and semantic palette. */
+.lab { background: var(--cream); color: var(--ink); }
+.lab section { border-bottom-color: var(--line); }
+.lab section:nth-child(2) { background: var(--surface-alt); }
+.lab h2 { color: var(--ink); margin: 12px 0 26px; }
+.lab h3 { font: 500 clamp(22px, 2.2vw, 31px)/1.22 var(--heading); letter-spacing: -.02em; margin: 8px 0 16px; }
+.lab small { font: 700 11px/1.6 var(--mono); color: var(--brand); letter-spacing: .06em; }
+.lab p, .lab label, .resultRow { font: 400 15px/1.65 var(--body); }
+.lab p { margin-block: 12px; }
+.labGrid { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-block: 18px; }
+.labGrid > div { padding: clamp(18px, 3vw, 36px); }
+.labGrid > div + div { background: var(--night-soft); color: var(--dark-text); border-left: 1px solid var(--dark-line); }
+.lab a { color: var(--brand); text-decoration-thickness: 1px; }
+.lab a:hover { color: var(--brand-dark); }
+.labGrid > div + div :is(a, small, code) { color: var(--acid); }
+.labGrid > div + div a:hover { color: #d1f8e7; }
+.lab button, .lab select {
+  border: 1px solid #a9bdb1;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font: 600 13px/1.4 var(--body);
+  background: var(--surface);
+  color: var(--ink);
+}
+.lab button:hover, .lab select:hover { border-color: var(--brand); background: var(--surface-alt); }
+.lab button[aria-pressed=true] { background: var(--brand); color: white; border-color: var(--brand); }
+.lab button[aria-pressed=true]:hover { background: var(--brand-dark); }
+.labNav { gap: 8px; align-items: stretch; }
+.labNav button { margin: 0; }
+.lab label b { font-weight: 650; color: inherit; }
+.lab label { margin: 14px 0; }
+.lab input[type=range] { accent-color: var(--brand); min-height: 24px; }
+.lab progress { accent-color: var(--acid); height: 9px; }
+.labGrid > div + div button { background: var(--night); color: var(--dark-text); border-color: #668879; }
+.labGrid > div + div button:hover { background: #224b3d; }
+.labGrid > div + div button[aria-pressed=true] { color: var(--night); background: var(--acid); border-color: var(--acid); }
+.labGrid > div + div input[type=range] { accent-color: var(--acid); }
+.lab output { font: 600 clamp(24px, 2.8vw, 40px)/1.2 var(--body); letter-spacing: -.035em; margin: 18px 0; color: var(--acid); }
+.labGrid > div:first-child output { color: var(--brand); }
+.resultRow span { font: 12px/1.6 var(--mono); color: inherit; }
+.labGrid > div + div .resultRow span { color: var(--dark-text); }
+.lab pre { padding: 14px; border-radius: var(--radius-sm); background: var(--surface-alt); color: var(--ink); font: 12px/1.65 var(--mono); }
+.labGrid > div + div pre { background: var(--night); color: var(--dark-text); }
+.rootNode { border-color: #6d9b88; border-radius: var(--radius-sm); }
+.branches { border-color: #6d9b88; gap: 8px; }
+.branches button { padding: 9px 4px; }
+.benchRows { gap: 12px; }
+.benchRows > div { padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.benchRows strong { color: var(--brand); font-variant-numeric: tabular-nums; }
+
+/* Workbench is a sibling of the lab, not a separate visual theme. */
+.caseNotice, .caseSection .decisionSummary { border-radius: var(--radius); }
+.caseNotice { gap: 12px; }
+.caseNotice span { border-radius: 4px; white-space: normal; }
+.caseNotice p { font-size: 13px; line-height: 1.6; }
+.caseSection .showcaseTabs {
+  display: flex;
+  margin-top: 22px;
+  gap: 4px;
+  padding: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  scrollbar-width: thin;
+}
+.caseSection .showcaseTabs button {
+  flex: 0 0 auto;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font: 600 13px/1.35 var(--body);
+}
+.caseSection .showcaseTabs button span { color: inherit; }
+.caseSection .showcaseTabs button:hover { background: var(--surface); color: var(--ink); }
+.caseSection .showcaseTabs button.active { background: var(--brand); color: white; border-color: var(--brand); }
+.caseSection .tabBody { background: var(--surface); border-radius: 0 0 var(--radius) var(--radius); }
+.caseSection :is(.whyBlock, .dimensionCard, .assuranceState, .assuranceReasons) { border-radius: var(--radius-sm); }
+.caseSection .whyBlock, .caseSection .dimensionCard, .caseSection .assuranceState { background: var(--surface-alt); }
+.caseSection .assuranceReasons { border-color: var(--line); }
+.caseSection .authorityNote { border-color: var(--brand); }
+.caseSection .certificateGrid { overflow-wrap: anywhere; }
+.caseSection .tabBody :is(h2,h3,h4) { font-family: var(--heading); }
+.caseSection .tabBody :is(p,li,td) { line-height: 1.6; }
+
+/* Closing area repeats the header and hero palette. */
+.capabilitySection, .showcaseFooter { background: var(--night); }
+.capabilitySection .sectionIntro > .eyebrow { color: var(--acid); }
+.capabilitySection .sectionIntro > div > p, .capabilityGrid p, .resourceLinks p,
+.showcaseFooter > div span, .showcaseFooter p { color: var(--dark-text); }
+.capabilityGrid { border-color: var(--dark-line); }
+.capabilityGrid article { border-color: var(--dark-line); }
+.resourceLinks { border-color: var(--dark-line); }
+.resourceLinks a { font: 650 12px/1.5 var(--body); text-transform: none; letter-spacing: 0; white-space: normal; }
+.showcaseFooter { padding: 30px var(--gutter); border-color: var(--dark-line); }
+.showcaseFooter > div b { font-family: var(--body); letter-spacing: -.025em; }
+.showcaseFooter p { font-size: 12px; }
+.showcaseFooter .guardian { width: 36px; height: 36px; margin-bottom: 6px; }
+
+/* Responsive layout keeps navigation visible and localizes horizontal scroll. */
+@media (max-width: 1240px) {
+  .appHeader { flex-wrap: wrap; gap: 8px 16px; }
+  .appHeader .brand small { display: none; }
+  .appHeader .appNav { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 16px; }
+  .showcaseShell :is(section[id], .lab section) { scroll-margin-top: 132px; }
+}
+@media (max-width: 1080px) {
+  .showcaseHero { grid-template-columns: minmax(0,1fr); }
+  .heroConsole { max-width: 760px; justify-self: start; }
+  .labGrid { grid-template-columns: minmax(0,1fr); }
+  .labGrid > div + div { border-left: 0; border-top: 1px solid var(--dark-line); }
+}
+@media (max-width: 720px) {
+  .appHeader { padding-block: 9px; }
+  .appHeader .appNav { justify-content: flex-start; gap: 12px; padding-block: 2px; }
+  .appHeader .appNav a { font-size: 12px; padding: 8px 2px; }
+  .heroCopy h2 { font-size: clamp(38px, 10vw, 58px); }
+  .heroEyebrow { font-size: 10px; margin-bottom: 18px; }
+  .heroEyebrow .guardian { width: 34px; height: 34px; }
+  .heroActions { align-items: stretch; gap: 10px; }
+  .primaryAction, .secondaryAction { justify-content: center; }
+  .heroConsole > header, .heroConsole > footer { gap: 8px; }
+  .consoleEntity, .consoleScore, .consoleDecisionNote { padding: 18px; }
+  .consoleGrid > div { padding: 16px; }
+  .metricRibbon article { padding: 20px 12px; }
+  .sectionIntro { margin-bottom: 26px; }
+  .labGrid > div { padding: 20px; }
+  .caseNotice { align-items: flex-start; flex-wrap: wrap; }
+  .caseSection .tabBody { padding: 16px; }
+  .caseSection .showcaseTabs button { padding: 10px 12px; }
+  .resourceLinks { gap: 18px; }
+}
+@media (max-width: 380px) {
+  .appHeader .brand h1 { font-size: 21px; }
+  .appHeader .brand .guardian { width: 30px; height: 30px; }
+  .originBadge { font-size: 9px; }
+  .labGrid > div { padding: 16px; }
+  .labNav button { flex-basis: 100%; }
+  .benchmarkRow { grid-template-columns: minmax(65px,1fr) minmax(48px,1fr) 44px; gap: 7px; }
+  .consoleScore { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcaseShell :is(button, a, select) { transition: none; }
+}
