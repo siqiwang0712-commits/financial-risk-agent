@@ -62,7 +62,16 @@ def run_document_worker(
 ) -> None:
     """Minimal spawn target with no FastAPI or persistence initialization."""
     try:
-        worker = FinancialRiskAgent(Path(root))
+        import os
+
+        if os.getenv("FINRISK_LLM_PROVIDER", "").lower() in ("openai", "openai-compatible"):
+            from .llm import provider_from_env
+            from .workspace import Excerpts
+
+            allowed = os.getenv("FINRISK_PDF_EXCERPTS") == "1"
+            worker = FinancialRiskAgent(Path(root), Excerpts(provider_from_env() if allowed else None))
+        else:
+            worker = FinancialRiskAgent(Path(root))
         result_queue.put(
             ("ok", worker.run_document(company, year, Path(path), document))
         )

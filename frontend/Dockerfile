@@ -31,7 +31,7 @@ RUN npm run build
 # Stage 2 — runtime.
 # ---------------------------------------------------------------------------
 FROM ${NODE_BASE} AS runtime
-ARG OCI_VERSION=0.4.2
+ARG OCI_VERSION=0.5.0
 ARG OCI_REVISION=unknown
 ARG OCI_CREATED=1970-01-01T00:00:00Z
 LABEL org.opencontainers.image.title="FinRisk Web" \
@@ -55,6 +55,7 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 # Harden the runtime: the standalone server needs `node` and nothing else, but the
 # base image also ships `npm` with its own dependency tree — `tar` (CVE-2026-59873,
@@ -66,7 +67,7 @@ COPY --from=build --chown=node:node /app/.next/static ./.next/static
 # Require a minimum fixed version rather than pinning a revision that can disappear.
 RUN --mount=type=secret,id=finrisk_ca_bundle \
     if [ -f /run/secrets/finrisk_ca_bundle ]; then export SSL_CERT_FILE=/run/secrets/finrisk_ca_bundle; fi; \
-    apk upgrade --no-cache zlib \
+    apk upgrade --no-cache zlib busybox busybox-binsh ssl_client libcrypto3 libssl3 musl musl-utils \
     && zlib_version="$(apk list --installed zlib | awk '{sub(/^zlib-/,"",$1); print $1}')" \
     && test -n "$zlib_version" \
     && test "$(apk version -t "$zlib_version" 1.3.2-r1)" != '<' \

@@ -21,13 +21,18 @@ export function TelemetryPanel({ items }: Props) {
     <div>
       <div className="telemetryMeta">
         <p>
-          <b>{items.length}</b> components · <b>{flipped}</b> flipped decision ·{" "}
-          <b>{totalLatency.toLocaleString()}</b> ms total ·{" "}
-          <b>${totalCost.toFixed(4)}</b> est. cost
+          <b>{items.length}</b> components · Decision changes: <b>{flipped}</b> ·{" "}
+          <b>{totalLatency.toLocaleString("en-US")}</b> ms total · <b>${totalCost.toFixed(4)}</b>{" "}
+          est. cost
         </p>
       </div>
 
-      <div className="telemetryTableWrap">
+      <div
+        className="telemetryTableWrap"
+        role="region"
+        aria-label="Component measurements"
+        tabIndex={0}
+      >
         <table className="telemetryTable">
           <thead>
             <tr>
@@ -105,7 +110,8 @@ function Delta({ before, after }: { before: number | null; after: number | null 
   const cls = diff > 0 ? "bad" : diff < 0 ? "ok" : "muted";
   return (
     <span className={cls}>
-      {before.toFixed(3)} → {after.toFixed(3)} ({sign}{diff.toFixed(3)})
+      {before.toFixed(3)} → {after.toFixed(3)} ({sign}
+      {diff.toFixed(3)})
     </span>
   );
 }
@@ -116,7 +122,8 @@ function DeltaPct({ before, after }: { before: number; after: number }) {
   const cls = diff > 0 ? "ok" : diff < 0 ? "bad" : "muted";
   return (
     <span className={cls}>
-      {(before * 100).toFixed(0)}% → {(after * 100).toFixed(0)}% ({sign}{(diff * 100).toFixed(0)}pp)
+      {(before * 100).toFixed(0)}% → {(after * 100).toFixed(0)}% ({sign}
+      {(diff * 100).toFixed(0)}pp)
     </span>
   );
 }

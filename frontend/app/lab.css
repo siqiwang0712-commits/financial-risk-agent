@@ -1,0 +1,206 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 20px 0 12px;
+  font-size: 0.87rem;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend span:before {
+  content: "";
+  width: 24px;
+  border-top: 3px solid #17674f;
+}
+.legend span + span:before {
+  border-top: 3px dashed #a45019;
+}
+.plate .legend span:before {
+  border-color: var(--mint);
+}
+.plate .legend span + span:before {
+  border-color: #f3bc78;
+}
+.selector {
+  display: flex;
+  gap: 6px 26px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.selector a,
+.selector button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 0;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 550;
+  border-bottom: 3px solid transparent;
+}
+.selector :is(a, button):hover,
+.selector [aria-current="page"],
+.selector [aria-selected="true"] {
+  border-color: var(--brand);
+  color: var(--forest);
+}
+.labGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.2fr);
+  column-gap: clamp(32px, 6vw, 86px);
+  align-items: start;
+  margin-bottom: 20px;
+}
+.labGrid > div:first-child {
+  padding: 22px 0;
+}
+.labGrid > div + div {
+  background: white;
+  padding: clamp(18px, 2.6vw, 34px);
+  border-top: 2px solid var(--brand);
+}
+.labGrid output,
+.result {
+  display: block;
+  font:
+    500 clamp(1.75rem, 2.9vw, 2.6rem)/1.15 var(--serif),
+    serif;
+  letter-spacing: -0.035em;
+  margin: 12px 0;
+  color: var(--forest);
+}
+.plot svg {
+  max-width: 510px;
+}
+.plot td,
+.plot th:not(:first-child) {
+  text-align: right;
+}
+.plot .note {
+  margin-top: 18px;
+}
+.math {
+  grid-column: 1/-1;
+}
+.guide {
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-top: 24px;
+  margin-top: 24px;
+}
+.rootNode {
+  text-align: center;
+  border: 1px solid var(--brand);
+  padding: 9px;
+  margin: 0 auto 36px;
+  position: relative;
+  max-width: 210px;
+}
+.rootNode:after,
+.branches button:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 18px;
+  border-left: 1px solid var(--muted);
+}
+.rootNode:after {
+  top: 100%;
+}
+.branches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  position: relative;
+}
+.branches:before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 12%;
+  right: 12%;
+  border-top: 1px solid var(--muted);
+}
+.branches button {
+  position: relative;
+  padding: 10px 3px;
+  font-size: 0.9rem;
+}
+.branches button:before {
+  bottom: 100%;
+}
+.resultRow {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.resultRow span {
+  font-size: 0.93rem;
+  color: var(--muted);
+}
+progress {
+  accent-color: var(--brand);
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  height: 12px;
+}
+.silent {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+@media (max-width: 820px) {
+  .labGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .selector {
+    gap: 2px 18px;
+  }
+  .selector a,
+  .selector button {
+    font-size: 0.9rem;
+  }
+  .labGrid > div:first-child {
+    padding-top: 0;
+  }
+}
+@media (max-width: 480px) {
+  .branches {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .branches button:nth-child(n + 3):before {
+    display: none;
+  }
+  .branches:before {
+    left: 24%;
+    right: 24%;
+  }
+  .plate .legend {
+    font-size: 0.8rem;
+  }
+  .legend {
+    column-gap: 12px;
+  }
+  .plot th,
+  .plot td {
+    font-size: 0.84rem;
+  }
+  .plot svg,
+  .plate svg {
+    max-width: none;
+    width: 108%;
+    margin-left: -4%;
+  }
+}

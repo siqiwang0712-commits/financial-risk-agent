@@ -21,6 +21,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  outputFileTracingIncludes: { "/certificates": ["./lib/records/*.json"] },
   outputFileTracingRoot: path.resolve(__dirname),
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

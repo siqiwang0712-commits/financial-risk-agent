@@ -1,14 +1,4 @@
-/**
- * Runtime shape guards for the API payloads the Workbench renders.
- *
- * These are the single point that decides whether a 200 is trustworthy: a payload
- * that fails here is reported as "not in the expected shape" rather than rendered
- * half-empty. They live in a plain `.mjs` module (matching `presentation.mjs`) so
- * `node --test` can exercise them without a TypeScript toolchain — previously the
- * only coverage was incidental, through the browser. `lib/api.ts` re-exports them
- * as type predicates, so the module boundaries and the types are unchanged.
- */
-
+/** Runtime shape checks complement server-side verification of saved certificates. */
 function record(value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }

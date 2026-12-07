@@ -27,9 +27,11 @@ export function DecisionPaths({ trace }: Props) {
   };
 
   const visible = trace.paths.filter((path) =>
-    filter === "all" ? true : filter === "verified"
-      ? path.evidence_path_status === "VERIFIED"
-      : path.evidence_path_status !== "VERIFIED",
+    filter === "all"
+      ? true
+      : filter === "verified"
+        ? path.evidence_path_status === "VERIFIED"
+        : path.evidence_path_status !== "VERIFIED",
   );
 
   return (
@@ -37,13 +39,14 @@ export function DecisionPaths({ trace }: Props) {
       <div className="pathsHeader">
         <div className="pathsSummary">
           <p>
-            <b>{trace.verified_path_count}</b> of <b>{trace.material_path_count}</b> material paths are
-            fully verified. Proof coverage <b>{trace.proof_coverage}</b>.
+            Verified material paths: <b>{trace.verified_path_count}</b> of{" "}
+            <b>{trace.material_path_count}</b>. Proof coverage: <b>{trace.proof_coverage}</b>.
           </p>
           <p className="muted">
-            Initial fusion proposal <code>{trace.initial_fusion_decision}</code> → failure-aware proposal{" "}
-            <code>{trace.failure_aware_decision}</code> → reviewed proposal <code>{trace.decision}</code>.
-            These trace aliases are proposals; final authorization is shown in the Assurance summary.
+            Initial fusion proposal <code>{trace.initial_fusion_decision}</code> → failure-aware
+            proposal <code>{trace.failure_aware_decision}</code> → reviewed proposal{" "}
+            <code>{trace.decision}</code>. These are proposed decisions. See the final decision
+            above.
           </p>
         </div>
 
@@ -52,6 +55,7 @@ export function DecisionPaths({ trace }: Props) {
             <button
               key={option}
               type="button"
+              aria-pressed={filter === option}
               className={filter === option ? "active" : ""}
               onClick={() => setFilter(option)}
             >
@@ -134,7 +138,8 @@ function PathRow({ path }: { path: DecisionPath }) {
             {provenanceEntries.length ? (
               <ul>
                 {provenanceEntries.map(([input, refs]) => {
-                  const allVerified = refs.length > 0 && refs.every((ref) => ref.verification_status === "verified");
+                  const allVerified =
+                    refs.length > 0 && refs.every((ref) => ref.verification_status === "verified");
                   return (
                     <li key={input} className={allVerified ? "ok" : "bad"}>
                       <code>{input}</code>

@@ -1,0 +1,13 @@
+# External validation and pilot handoff
+
+No independent calibration cohort, newly adjudicated label, enrolled participant, online provider contract, prospective result or external evaluation. Vendor-provided data are an offline compatibility sample. No claim about the vendor's own regression tests.
+
+## Pilot protocol and forms
+
+Run python -m research.v050.pilot /tmp/blank-forms in a fresh directory. It writes headers only and refuses overwrites. Narrative A/B/C follow research/e5/narrative/experiment_config.json. Keep each annotator's form in a separate access-controlled location. Freeze the sections, offset convention (Unicode code points, half-open), cutoff and digests before assignment. A and B independently mark spans without scores or each other's work. Align claims using frozen IDs or blind alignment, count unmatched claims as missing. pilot.agreement computes field agreement, kappa (null for a degenerate denominator) and dispute IDs. Send original passages with disputed IDs only to C. For spans also report token overlap. Qualify with separately tagged changes to sign, periods, amounts and citations. Freeze pass criteria before recruitment. No real packets may be drawn until disjointness and rights are resolved.
+
+For E9 obtain consent and appropriate ethics review. Randomize counterbalanced blocks by experience across manual, conventional LLM and FinRisk. Each analyst sees each company once. Keep case complexity, access, model, time limit and reference answers fixed. Lock decisions before independent scoring. The organizer joins gold_decision after submission. Record seconds, verification time, corrections, erroneous issues, missed material risks, comprehension out of five and decision agreement. pilot.review checks assignment duplication and basic ranges. Analyze time with participant and case clustering and report joint safety outcomes. Plan sample size from an independent pilot. No savings claim before evaluation.
+
+## Integration and issue intake
+
+Record SDK and provider versions, source rights, CIK, accession, filing date, duration, units, taxonomy, context, revision history, raw digest, latency and failed requests. Reconcile with SEC, reject unknown schemas and keep discrepancies out of authorization. Record each pilot case with input manifest, expected result, observed certificate and replay, corrections, user confusion and reproducible steps. Keep secrets and identifying data out of public issues. Route bypasses privately per SECURITY.md, then prioritize correctness, reproducibility and UX. A separate blinded reviewer must sign off on remediation.

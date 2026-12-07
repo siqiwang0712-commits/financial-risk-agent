@@ -1,4 +1,6 @@
 """FinRisk: assured selective financial intelligence."""
 
-__version__ = "0.4.2"
+from .client import FinRiskClient as FinRiskClient
+
+__version__ = "0.5.0"
 

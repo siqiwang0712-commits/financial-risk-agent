@@ -1,0 +1,128 @@
+.online {
+  padding-block: var(--space);
+  max-width: 1050px;
+}
+.online .eyebrow,
+.downloads,
+.online .retain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.online .entry,
+.online .brief {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 7%;
+  margin: 32px 0;
+}
+.online fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.online label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 560;
+}
+.online input:not([type="checkbox"]),
+.online select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 5px 0;
+  background: white;
+  border: 1px solid #81998e;
+  border-radius: 3px;
+}
+.online .retain {
+  font-size: 0.9rem;
+  font-weight: 400;
+  margin: 12px 0 22px;
+  gap: 6px;
+}
+.online .entry aside,
+.brief aside {
+  padding: 26px;
+  background: var(--soft);
+  align-self: start;
+}
+.online .fine,
+.online small {
+  color: var(--muted);
+  font-size: 0.91rem;
+  margin-top: 12px;
+}
+.online [role="alert"] {
+  color: var(--error);
+}
+.online .review {
+  margin-top: 38px;
+  border-top: 2px solid var(--brand);
+  padding-top: 25px;
+}
+.review h3 {
+  margin-top: 1.35em;
+}
+.review .brief h3,
+.online aside p:last-child {
+  margin: 0 0 12px;
+}
+.review .scroll {
+  max-width: 100%;
+  overflow: auto;
+}
+.review table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.94rem;
+}
+.review td,
+.review th {
+  padding: 9px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.review th {
+  color: white;
+  background: var(--forest);
+}
+.review td:first-child,
+.review th:first-child {
+  text-align: left;
+}
+.review blockquote {
+  border-left: 2px solid var(--brand);
+  padding: 6px 20px;
+  margin: 15px 0;
+}
+.review details,
+.review .finding {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.review summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.review pre {
+  max-height: 360px;
+  overflow: auto;
+}
+@media (max-width: 720px) {
+  .online .entry,
+  .online .brief {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .review td,
+  .review th {
+    font-size: 0.84rem;
+    padding: 7px;
+  }
+}

@@ -23,7 +23,7 @@ FROM ${PYTHON_BASE} AS builder
 WORKDIR /app
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
-COPY pyproject.toml requirements.lock ./
+COPY pyproject.toml setup.py MANIFEST.in requirements.lock ./
 COPY backend ./backend
 COPY rules ./rules
 COPY config ./config
@@ -39,7 +39,7 @@ RUN --mount=type=secret,id=finrisk_ca_bundle \
 # *constraint* file here, so the dev extra is never installed).
 # ---------------------------------------------------------------------------
 FROM ${PYTHON_BASE} AS runtime
-ARG OCI_VERSION=0.4.2
+ARG OCI_VERSION=0.5.0
 ARG OCI_REVISION=unknown
 ARG OCI_CREATED=1970-01-01T00:00:00Z
 LABEL org.opencontainers.image.title="FinRisk API" \
@@ -61,26 +61,16 @@ ENV PYTHONPATH=/app/backend \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
-# Debian's security archive publishes fixes *ahead* of the `python:3.12-slim`
-# digest refresh, so a digest-pinned base can legitimately lag the security pocket
-# for a few days. At the time of writing the pinned digest above still ships
-# `libpcre2-8-0 10.46-1~deb13u2` while `trixie-security` already carries
-# `10.46-1~deb13u3`, which is the fix for CVE-2026-103111 (HIGH). Refreshing the
-# base digest is still the primary remediation — it is what clears the OpenSSL
-# advisories — and this step exists only to close that remaining gap.
-#
-# It is deliberately minimal: a single package, upgraded rather than reinstalled,
-# so it is a no-op once the base digest catches up and never downgrades. A blanket
-# `apt-get upgrade` would drag unrelated packages into the release image, and
-# pinning an exact version here would turn the next base-image bump into a failed
-# build. The apt lists are removed so the layer ships no package index.
-#
-# Only the runtime stage needs this: it is the stage that is published and
-# scanned, and the builder's OS packages never reach it (`COPY --from=builder`
-# takes `/opt/venv` and nothing else).
+# Close the Debian 13 runtime findings from Actions artifact 16043467962.
+# Keep the base pinned and fail closed on stale repository mirrors.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libpcre2-8-0 \
+    && apt-get install -y --no-install-recommends --only-upgrade libpcre2-8-0 apt libapt-pkg7.0 libc-bin libc6 libssl3t64 openssl openssl-provider-legacy libzstd1 zlib1g \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libpcre2-8-0)" ge '10.46-1~deb13u3' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge '3.0.4' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge '2.41-12+deb13u5' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' openssl)" ge '3.5.10-1~deb13u1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.7+dfsg-1+deb13u1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' zlib1g)" ge '1:1.3.dfsg+really1.3.1-1+deb13u1' \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /opt/venv /opt/venv
 # Harden the runtime: `pip` is build tooling, and the copy it ships also carries its

@@ -9,7 +9,7 @@ Never commit filings without redistribution permission, personal data, `.env` fi
 For a documentation/presentation-only task that explicitly forbids experiments, use
 the static checks in the [reproducibility guide](research/EXPERIMENT_REPRODUCIBILITY.md)
 and frontend checks if copy changes. Do not run research generators, refits or the
-aggregate v0.4.2 verifier: even `--check` recomputes development diagnostics. This
+aggregate v0.5 verifier: even `--check` recomputes development diagnostics. This
 focused review does not replace full release-candidate gates below.
 
 With `DATABASE_URL` set, apply and validate migrations before running the suite. Tests

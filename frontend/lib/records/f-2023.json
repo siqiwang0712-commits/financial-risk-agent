@@ -1,0 +1,1036 @@
+{
+ "source": {
+  "source_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000009/",
+  "source_hash": "94c7894b00903f8ff7186c4250ba1c1daa1bde8b3a0b26fae68f72608b2ffc9b",
+  "accession": "0000037996-24-000009",
+  "cik": "0000037996",
+  "fiscal_year": 2023,
+  "fact_provenance": {
+   "accounts_receivable": {
+    "concept": "AccountsReceivableNetCurrent",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "0",
+     "segments": "",
+     "tag": "AccountsReceivableNetCurrent",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "capital_expenditure": {
+    "concept": "PaymentsToAcquireProductiveAssets",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "4",
+     "segments": "",
+     "tag": "PaymentsToAcquireProductiveAssets",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "cash": {
+    "concept": "CashAndCashEquivalentsAtCarryingValue",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "0",
+     "segments": "",
+     "tag": "CashAndCashEquivalentsAtCarryingValue",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "current_assets": {
+    "concept": "AssetsCurrent",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "0",
+     "segments": "",
+     "tag": "AssetsCurrent",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "current_liabilities": {
+    "concept": "LiabilitiesCurrent",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "0",
+     "segments": "",
+     "tag": "LiabilitiesCurrent",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "gross_profit": null,
+   "interest_expense": null,
+   "inventory": {
+    "concept": "InventoryNet",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "0",
+     "segments": "",
+     "tag": "InventoryNet",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "long_term_debt": null,
+   "net_income": {
+    "concept": "NetIncomeLoss",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "4",
+     "segments": "",
+     "tag": "NetIncomeLoss",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "operating_cash_flow": {
+    "concept": "NetCashProvidedByUsedInOperatingActivities",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "4",
+     "segments": "",
+     "tag": "NetCashProvidedByUsedInOperatingActivities",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "operating_income": {
+    "concept": "OperatingIncomeLoss",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "4",
+     "segments": "",
+     "tag": "OperatingIncomeLoss",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "revenue": {
+    "concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "4",
+     "segments": "",
+     "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "shareholder_equity": {
+    "concept": "StockholdersEquity",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "0",
+     "segments": "",
+     "tag": "StockholdersEquity",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "short_term_debt": null,
+   "total_assets": {
+    "concept": "Assets",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "0",
+     "segments": "",
+     "tag": "Assets",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   },
+   "total_debt": null,
+   "total_liabilities": {
+    "concept": "Liabilities",
+    "period_end": "20231231",
+    "source_row": {
+     "adsh": "0000037996-24-000009",
+     "coreg": "",
+     "ddate": "20231231",
+     "qtrs": "0",
+     "segments": "",
+     "tag": "Liabilities",
+     "uom": "USD",
+     "version": "us-gaap/2023"
+    },
+    "unit": "USD"
+   }
+  },
+  "facts": {
+   "accounts_receivable": 15601000000.0,
+   "capital_expenditure": 8236000000.0,
+   "cash": 24862000000.0,
+   "current_assets": 121481000000.0,
+   "current_liabilities": 101531000000.0,
+   "gross_profit": null,
+   "interest_expense": null,
+   "inventory": 15651000000.0,
+   "long_term_debt": null,
+   "net_income": 4347000000.0,
+   "operating_cash_flow": 14918000000.0,
+   "operating_income": 5458000000.0,
+   "revenue": 176191000000.0,
+   "shareholder_equity": 42773000000.0,
+   "short_term_debt": null,
+   "total_assets": 273310000000.0,
+   "total_debt": null,
+   "total_liabilities": 230512000000.0
+  }
+ },
+ "acquisition": "offline corpus_manifest by observation_id, no passage evidence supplied",
+ "metrics": {
+  "current_ratio": {
+   "name": "current_ratio",
+   "value": 1.1964917118909495,
+   "formula": "current_assets / current_liabilities",
+   "inputs": {
+    "current_assets": 121481000000.0,
+    "current_liabilities": 101531000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "quick_ratio": {
+   "name": "quick_ratio",
+   "value": 1.042341747840561,
+   "formula": "(current_assets - inventory) / current_liabilities",
+   "inputs": {
+    "current_assets": 121481000000.0,
+    "inventory": 15651000000.0,
+    "current_liabilities": 101531000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "cash_ratio": {
+   "name": "cash_ratio",
+   "value": 0.24487102461317234,
+   "formula": "cash / current_liabilities",
+   "inputs": {
+    "cash": 24862000000.0,
+    "current_liabilities": 101531000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "working_capital": {
+   "name": "working_capital",
+   "value": 19950000000.0,
+   "formula": "current_assets - current_liabilities",
+   "inputs": {
+    "current_assets": 121481000000.0,
+    "current_liabilities": 101531000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "debt_to_equity": {
+   "name": "debt_to_equity",
+   "value": null,
+   "formula": "total_debt / shareholder_equity",
+   "inputs": {
+    "short_term_debt": null,
+    "long_term_debt": null,
+    "shareholder_equity": 42773000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: short_term_debt, long_term_debt.",
+   "source_refs": []
+  },
+  "debt_to_assets": {
+   "name": "debt_to_assets",
+   "value": null,
+   "formula": "total_debt / total_assets",
+   "inputs": {
+    "short_term_debt": null,
+    "long_term_debt": null,
+    "total_assets": 273310000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: short_term_debt, long_term_debt.",
+   "source_refs": []
+  },
+  "liabilities_to_assets": {
+   "name": "liabilities_to_assets",
+   "value": 0.8434085836595807,
+   "formula": "total_liabilities / total_assets",
+   "inputs": {
+    "total_liabilities": 230512000000.0,
+    "total_assets": 273310000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "net_debt": {
+   "name": "net_debt",
+   "value": null,
+   "formula": "total_debt - cash",
+   "inputs": {
+    "short_term_debt": null,
+    "long_term_debt": null,
+    "cash": 24862000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: short_term_debt, long_term_debt.",
+   "source_refs": []
+  },
+  "interest_coverage": {
+   "name": "interest_coverage",
+   "value": null,
+   "formula": "EBIT / interest_expense",
+   "inputs": {
+    "EBIT": 5458000000.0,
+    "interest_expense": null
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: interest_expense.",
+   "source_refs": []
+  },
+  "debt_to_ebitda": {
+   "name": "debt_to_ebitda",
+   "value": null,
+   "formula": "total_debt / EBITDA",
+   "inputs": {
+    "short_term_debt": null,
+    "long_term_debt": null,
+    "EBITDA": null
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: short_term_debt, long_term_debt, EBITDA.",
+   "source_refs": []
+  },
+  "gross_margin": {
+   "name": "gross_margin",
+   "value": null,
+   "formula": "gross_profit / revenue",
+   "inputs": {
+    "gross_profit": null,
+    "revenue": 176191000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: gross_profit.",
+   "source_refs": []
+  },
+  "operating_margin": {
+   "name": "operating_margin",
+   "value": 0.030977745741836985,
+   "formula": "operating_income / revenue",
+   "inputs": {
+    "operating_income": 5458000000.0,
+    "revenue": 176191000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "net_margin": {
+   "name": "net_margin",
+   "value": 0.024672088812708937,
+   "formula": "net_income / revenue",
+   "inputs": {
+    "net_income": 4347000000.0,
+    "revenue": 176191000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "roa": {
+   "name": "roa",
+   "value": 0.01590501628187772,
+   "formula": "net_income / ending_total_assets (single-year proxy)",
+   "inputs": {
+    "net_income": 4347000000.0,
+    "assets_basis": 273310000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "roe": {
+   "name": "roe",
+   "value": 0.10162953264910107,
+   "formula": "net_income / ending_shareholder_equity (single-year proxy)",
+   "inputs": {
+    "net_income": 4347000000.0,
+    "equity_basis": 42773000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "cfo_to_net_income": {
+   "name": "cfo_to_net_income",
+   "value": 3.4317920404876925,
+   "formula": "operating_cash_flow / net_income",
+   "inputs": {
+    "operating_cash_flow": 14918000000.0,
+    "net_income": 4347000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "free_cash_flow": {
+   "name": "free_cash_flow",
+   "value": 6682000000.0,
+   "formula": "operating_cash_flow - abs(capital_expenditure)",
+   "inputs": {
+    "operating_cash_flow": 14918000000.0,
+    "capital_expenditure": 8236000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "fcf_margin": {
+   "name": "fcf_margin",
+   "value": 0.03792475211560182,
+   "formula": "free_cash_flow / revenue",
+   "inputs": {
+    "free_cash_flow": 6682000000.0,
+    "revenue": 176191000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "receivable_days": {
+   "name": "receivable_days",
+   "value": 32.31927283459427,
+   "formula": "ending_accounts_receivable / revenue * 365 (single-year proxy)",
+   "inputs": {
+    "receivables_basis": 15601000000.0,
+    "revenue": 176191000000.0
+   },
+   "fiscal_year": 2023,
+   "missing_reason": null,
+   "source_refs": []
+  },
+  "inventory_days": {
+   "name": "inventory_days",
+   "value": null,
+   "formula": "ending_inventory / COGS * 365 (single-year proxy)",
+   "inputs": {
+    "inventory_basis": 15651000000.0,
+    "COGS": null
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: COGS.",
+   "source_refs": []
+  },
+  "payable_days": {
+   "name": "payable_days",
+   "value": null,
+   "formula": "ending_accounts_payable / COGS * 365 (single-year proxy)",
+   "inputs": {
+    "payables_basis": null,
+    "COGS": null
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: payables_basis, COGS.",
+   "source_refs": []
+  },
+  "cash_conversion_cycle": {
+   "name": "cash_conversion_cycle",
+   "value": null,
+   "formula": "receivable_days + inventory_days - payable_days",
+   "inputs": {
+    "components": null
+   },
+   "fiscal_year": 2023,
+   "missing_reason": "Required input(s) not reliably identified: components.",
+   "source_refs": []
+  }
+ },
+ "score": 19.0,
+ "proposal": "ABSTAIN",
+ "final": "ABSTAIN",
+ "reasons": [
+  "INSUFFICIENT_VERIFIED_EVIDENCE",
+  "EVIDENCE_FRAGILITY_NOT_ESTIMABLE",
+  "DISTRIBUTION_VALIDITY_UNKNOWN",
+  "ASSURANCE_POLICY_UNCALIBRATED",
+  "PROPOSED_DECISION_WITHHELD"
+ ],
+ "certificate": {
+  "bundle_id": "bundle_c5c7d65e17dcd255c48f",
+  "organization_id": "local",
+  "entity_id": "F",
+  "created_at": "2026-12-07T08:33:56.833711+00:00",
+  "document_hashes": {},
+  "input_hash": "4b23096d451b2ad58123ce0dcb6327966fee23dff697c19e68d0ce56fbad6589",
+  "output_hash": "b605a580fd07278ce502a9ea64af25a9ab8985084a1e98d0a9ae7a15fb7bab7d",
+  "risk_state": {
+   "score": 19.0,
+   "severity": "Very Low",
+   "coverage": 0.0
+  },
+  "risk_delta": null,
+  "evidence_paths": [
+   {
+    "reason_code": "LIQ_002",
+    "risk_domain": "liquidity",
+    "source_evidence": [],
+    "required_inputs": [
+     "current_ratio"
+    ],
+    "input_provenance": {
+     "current_ratio": []
+    },
+    "rule_or_model": "liquidity_coverage",
+    "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
+    "fusion_version": "hierarchical_escalation:9776c631a261",
+    "confidence": 0.4,
+    "coverage": 1.0,
+    "disagreement": 0.0,
+    "fusion_contribution": {
+     "method": "hierarchical_escalation",
+     "dimension_score": 19,
+     "role": "supporting"
+    },
+    "decision_dependency": {
+     "proposed_decision": "ABSTAIN",
+     "risk_dimension": "liquidity",
+     "computational_contribution": 19
+    },
+    "evidence_path_status": "UNVERIFIED",
+    "path": [
+     "document",
+     "evidence_span",
+     "fact",
+     "metric",
+     "rule/model",
+     "dimension",
+     "fusion",
+     "decision"
+    ]
+   }
+  ],
+  "calculations": {
+   "metrics": {
+    "current_ratio": {
+     "name": "current_ratio",
+     "value": 1.1964917118909495,
+     "formula": "current_assets / current_liabilities",
+     "inputs": {
+      "current_assets": 121481000000.0,
+      "current_liabilities": 101531000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "quick_ratio": {
+     "name": "quick_ratio",
+     "value": 1.042341747840561,
+     "formula": "(current_assets - inventory) / current_liabilities",
+     "inputs": {
+      "current_assets": 121481000000.0,
+      "inventory": 15651000000.0,
+      "current_liabilities": 101531000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "cash_ratio": {
+     "name": "cash_ratio",
+     "value": 0.24487102461317234,
+     "formula": "cash / current_liabilities",
+     "inputs": {
+      "cash": 24862000000.0,
+      "current_liabilities": 101531000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "working_capital": {
+     "name": "working_capital",
+     "value": 19950000000.0,
+     "formula": "current_assets - current_liabilities",
+     "inputs": {
+      "current_assets": 121481000000.0,
+      "current_liabilities": 101531000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "debt_to_equity": {
+     "name": "debt_to_equity",
+     "value": null,
+     "formula": "total_debt / shareholder_equity",
+     "inputs": {
+      "short_term_debt": null,
+      "long_term_debt": null,
+      "shareholder_equity": 42773000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: short_term_debt, long_term_debt.",
+     "source_refs": []
+    },
+    "debt_to_assets": {
+     "name": "debt_to_assets",
+     "value": null,
+     "formula": "total_debt / total_assets",
+     "inputs": {
+      "short_term_debt": null,
+      "long_term_debt": null,
+      "total_assets": 273310000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: short_term_debt, long_term_debt.",
+     "source_refs": []
+    },
+    "liabilities_to_assets": {
+     "name": "liabilities_to_assets",
+     "value": 0.8434085836595807,
+     "formula": "total_liabilities / total_assets",
+     "inputs": {
+      "total_liabilities": 230512000000.0,
+      "total_assets": 273310000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "net_debt": {
+     "name": "net_debt",
+     "value": null,
+     "formula": "total_debt - cash",
+     "inputs": {
+      "short_term_debt": null,
+      "long_term_debt": null,
+      "cash": 24862000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: short_term_debt, long_term_debt.",
+     "source_refs": []
+    },
+    "interest_coverage": {
+     "name": "interest_coverage",
+     "value": null,
+     "formula": "EBIT / interest_expense",
+     "inputs": {
+      "EBIT": 5458000000.0,
+      "interest_expense": null
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: interest_expense.",
+     "source_refs": []
+    },
+    "debt_to_ebitda": {
+     "name": "debt_to_ebitda",
+     "value": null,
+     "formula": "total_debt / EBITDA",
+     "inputs": {
+      "short_term_debt": null,
+      "long_term_debt": null,
+      "EBITDA": null
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: short_term_debt, long_term_debt, EBITDA.",
+     "source_refs": []
+    },
+    "gross_margin": {
+     "name": "gross_margin",
+     "value": null,
+     "formula": "gross_profit / revenue",
+     "inputs": {
+      "gross_profit": null,
+      "revenue": 176191000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: gross_profit.",
+     "source_refs": []
+    },
+    "operating_margin": {
+     "name": "operating_margin",
+     "value": 0.030977745741836985,
+     "formula": "operating_income / revenue",
+     "inputs": {
+      "operating_income": 5458000000.0,
+      "revenue": 176191000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "net_margin": {
+     "name": "net_margin",
+     "value": 0.024672088812708937,
+     "formula": "net_income / revenue",
+     "inputs": {
+      "net_income": 4347000000.0,
+      "revenue": 176191000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "roa": {
+     "name": "roa",
+     "value": 0.01590501628187772,
+     "formula": "net_income / ending_total_assets (single-year proxy)",
+     "inputs": {
+      "net_income": 4347000000.0,
+      "assets_basis": 273310000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "roe": {
+     "name": "roe",
+     "value": 0.10162953264910107,
+     "formula": "net_income / ending_shareholder_equity (single-year proxy)",
+     "inputs": {
+      "net_income": 4347000000.0,
+      "equity_basis": 42773000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "cfo_to_net_income": {
+     "name": "cfo_to_net_income",
+     "value": 3.4317920404876925,
+     "formula": "operating_cash_flow / net_income",
+     "inputs": {
+      "operating_cash_flow": 14918000000.0,
+      "net_income": 4347000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "free_cash_flow": {
+     "name": "free_cash_flow",
+     "value": 6682000000.0,
+     "formula": "operating_cash_flow - abs(capital_expenditure)",
+     "inputs": {
+      "operating_cash_flow": 14918000000.0,
+      "capital_expenditure": 8236000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "fcf_margin": {
+     "name": "fcf_margin",
+     "value": 0.03792475211560182,
+     "formula": "free_cash_flow / revenue",
+     "inputs": {
+      "free_cash_flow": 6682000000.0,
+      "revenue": 176191000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "receivable_days": {
+     "name": "receivable_days",
+     "value": 32.31927283459427,
+     "formula": "ending_accounts_receivable / revenue * 365 (single-year proxy)",
+     "inputs": {
+      "receivables_basis": 15601000000.0,
+      "revenue": 176191000000.0
+     },
+     "fiscal_year": 2023,
+     "missing_reason": null,
+     "source_refs": []
+    },
+    "inventory_days": {
+     "name": "inventory_days",
+     "value": null,
+     "formula": "ending_inventory / COGS * 365 (single-year proxy)",
+     "inputs": {
+      "inventory_basis": 15651000000.0,
+      "COGS": null
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: COGS.",
+     "source_refs": []
+    },
+    "payable_days": {
+     "name": "payable_days",
+     "value": null,
+     "formula": "ending_accounts_payable / COGS * 365 (single-year proxy)",
+     "inputs": {
+      "payables_basis": null,
+      "COGS": null
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: payables_basis, COGS.",
+     "source_refs": []
+    },
+    "cash_conversion_cycle": {
+     "name": "cash_conversion_cycle",
+     "value": null,
+     "formula": "receivable_days + inventory_days - payable_days",
+     "inputs": {
+      "components": null
+     },
+     "fiscal_year": 2023,
+     "missing_reason": "Required input(s) not reliably identified: components.",
+     "source_refs": []
+    }
+   },
+   "models": [
+    {
+     "name": "Altman Z-Score",
+     "output": null,
+     "interpretation": "Insufficient data",
+     "applicability": "LIMITED: missing 2 required component(s)",
+     "inputs": {
+      "accounts_receivable": 15601000000.0,
+      "capital_expenditure": 8236000000.0,
+      "cash": 24862000000.0,
+      "current_assets": 121481000000.0,
+      "current_liabilities": 101531000000.0,
+      "gross_profit": null,
+      "interest_expense": null,
+      "inventory": 15651000000.0,
+      "long_term_debt": null,
+      "net_income": 4347000000.0,
+      "operating_cash_flow": 14918000000.0,
+      "operating_income": 5458000000.0,
+      "revenue": 176191000000.0,
+      "shareholder_equity": 42773000000.0,
+      "short_term_debt": null,
+      "total_assets": 273310000000.0,
+      "total_debt": null,
+      "total_liabilities": 230512000000.0,
+      "working_capital": 19950000000.0,
+      "ebit": 5458000000.0
+     },
+     "formula": "1.2X1+1.4X2+3.3X3+0.6X4+1.0X5",
+     "missing_components": [
+      "market_value_equity",
+      "retained_earnings"
+     ],
+     "derived_outputs": {}
+    },
+    {
+     "name": "Ohlson O-Score",
+     "output": null,
+     "interpretation": "Insufficient data",
+     "applicability": "LIMITED: missing 3 required component(s)",
+     "inputs": {
+      "accounts_receivable": 15601000000.0,
+      "capital_expenditure": 8236000000.0,
+      "cash": 24862000000.0,
+      "current_assets": 121481000000.0,
+      "current_liabilities": 101531000000.0,
+      "gross_profit": null,
+      "interest_expense": null,
+      "inventory": 15651000000.0,
+      "long_term_debt": null,
+      "net_income": 4347000000.0,
+      "operating_cash_flow": 14918000000.0,
+      "operating_income": 5458000000.0,
+      "revenue": 176191000000.0,
+      "shareholder_equity": 42773000000.0,
+      "short_term_debt": null,
+      "total_assets": 273310000000.0,
+      "total_debt": null,
+      "total_liabilities": 230512000000.0,
+      "working_capital": 19950000000.0,
+      "ebit": 5458000000.0
+     },
+     "formula": "Ohlson (1980) nine-factor logit",
+     "missing_components": [
+      "funds_from_operations",
+      "gnp_price_index",
+      "prior_net_income"
+     ],
+     "derived_outputs": {}
+    }
+   ],
+   "rules": [
+    {
+     "rule_id": "LIQ_002",
+     "category": "liquidity",
+     "severity": "medium",
+     "score_delta": 9,
+     "rationale": "Liquidity cushion is thin.",
+     "evidence": [
+      "current_ratio=1.1964917118909495 < 1.25"
+     ],
+     "source_refs": [],
+     "family": "liquidity_coverage",
+     "required_inputs": [
+      "current_ratio"
+     ],
+     "input_provenance": {
+      "current_ratio": []
+     }
+    }
+   ]
+  },
+  "agent_trace": [],
+  "component_versions": {
+   "rules": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
+   "scoring": "1f9e90b86bd627f47b39e0ed0aec6cb488993ad2b8be8dae9c200e533ffa6040",
+   "decision_policy": "9776c631a261839c500d528f8257cdb9ef72e4a98e5f672e11df1de94ccabc09",
+   "fusion": "hierarchical_escalation:9776c631a261",
+   "assurance": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053"
+  },
+  "human_review": null,
+  "final_decision": "ABSTAIN",
+  "epistemics": {},
+  "component_telemetry": [],
+  "bundle_hash": "c5c7d65e17dcd255c48f1776ced0b51cb94309931a8337e03dc9a6679d8acbdf",
+  "proposed_decision": "ABSTAIN",
+  "assurance": {
+   "proposed_decision": "ABSTAIN",
+   "final_decision": "ABSTAIN",
+   "automation_allowed": false,
+   "assurance_status": "RESTRICTED",
+   "evidence_assurance": {
+    "state": "INSUFFICIENT",
+    "material_path_count": 1,
+    "verified_path_count": 0,
+    "coverage": 0.0,
+    "verified_evidence_ids": [],
+    "supported_claims": [],
+    "diagnostics": [
+     "No material path has complete verified provenance."
+    ]
+   },
+   "evidence_fragility": {
+    "state": "NOT_ESTIMABLE",
+    "largest_single_evidence_impact": null,
+    "decision_flip_count": 0,
+    "decision_flip_rate": null,
+    "severity_change_count": 0,
+    "affected_dimensions": [],
+    "affected_claims": [],
+    "ablations": []
+   },
+   "distribution_validity": {
+    "state": "UNKNOWN",
+    "reference_name": null,
+    "reference_version": null,
+    "reference_scope": null,
+    "evaluated_feature_count": 0,
+    "outside_feature_count": 0,
+    "reporting_availability_rate": 0.21666666666666667,
+    "diagnostics": [
+     "No frozen development or validation reference profile was supplied."
+    ]
+   },
+   "decision_sufficient_evidence": {
+    "evidence_ids": [],
+    "method": "NOT_ESTIMABLE",
+    "exact": false,
+    "preserves_proposed_decision": false,
+    "evaluated_subsets": 0,
+    "baseline_decision": "ABSTAIN"
+   },
+   "policy_status": "HEURISTIC_POLICY",
+   "calibration_status": "UNCALIBRATED",
+   "reason_codes": [
+    "INSUFFICIENT_VERIFIED_EVIDENCE",
+    "EVIDENCE_FRAGILITY_NOT_ESTIMABLE",
+    "DISTRIBUTION_VALIDITY_UNKNOWN",
+    "ASSURANCE_POLICY_UNCALIBRATED",
+    "PROPOSED_DECISION_WITHHELD"
+   ],
+   "policy_version": "assurance-policy-v0.4.0-development",
+   "policy_hash": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
+   "certificate_hash": "6b53b62438b72a60d9384b2c2ab6632d218e6c152875dab79fedef827140d6a9",
+   "diagnostics": {
+    "authorization_blockers": [
+     "evidence",
+     "fragility_unknown",
+     "distribution_unknown"
+    ],
+    "runtime_failures": [],
+    "reliability": null,
+    "probability": null
+   }
+  },
+  "decision_sufficient_evidence": {
+   "evidence_ids": [],
+   "method": "NOT_ESTIMABLE",
+   "exact": false,
+   "preserves_proposed_decision": false,
+   "evaluated_subsets": 0,
+   "baseline_decision": "ABSTAIN"
+  },
+  "policy_version": "assurance-policy-v0.4.0-development",
+  "policy_hash": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
+  "calibration_status": "UNCALIBRATED",
+  "replay": {
+   "deterministic": true,
+   "component_versions": {
+    "rules": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
+    "scoring": "1f9e90b86bd627f47b39e0ed0aec6cb488993ad2b8be8dae9c200e533ffa6040",
+    "decision_policy": "9776c631a261839c500d528f8257cdb9ef72e4a98e5f672e11df1de94ccabc09",
+    "fusion": "hierarchical_escalation:9776c631a261",
+    "assurance": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053"
+   }
+  },
+  "certificate_version": "decision-certificate-v0.4",
+  "certificate_hash": "c5c7d65e17dcd255c48f1776ced0b51cb94309931a8337e03dc9a6679d8acbdf"
+ }
+}

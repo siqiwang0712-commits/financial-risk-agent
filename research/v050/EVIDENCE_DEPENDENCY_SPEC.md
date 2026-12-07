@@ -1,0 +1,7 @@
+# Failure semantics
+
+Node keys identify version-specific representations. Namespaced source IDs denote shared origins, provider IDs denote failure domains. Assign aliases the same underlying raw parent or source. Use distinct IDs for a restatement. Timestamps must include an offset, parents cannot be later, and the topological sorter rejects cycles. Invalid or explicitly failed nodes are removed before AND/OR propagation. Graph construction trusts the caller's edge and identity mapping. Verify these against an independent manifest before interpreting results.
+
+active(failed) propagates arbitrary joint removals. group selects an entire source or provider. minimum exhausts up to 16 intervention groups with positive integer fees and returns cost, selected actions and counterfactual value, or None. With support=True purchase raw nodes, leave the rest unavailable and compare with the full baseline, including the empty purchase. Otherwise disrupt baseline. Pass a deterministic decision function. Equal-cost choices retain the first by size and lexical order. Complexity O(2^a (nodes+edges+decision cost)) plus set construction. No approximation beyond this limit.
+
+proposal calls the existing financial recomputation with the same path count and fusion policy. Compare its decision component before and after failure. It does not rerun models, re-verify quotes, change issuer trust or write final decisions. Multiple aliases may still increase path count if incorrectly mapped. No independence is inferred.

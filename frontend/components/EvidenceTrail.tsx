@@ -36,10 +36,9 @@ export function EvidenceTrail({ conclusions }: Props) {
   if (!conclusions.length) {
     return (
       <div className="emptyState">
-        <b>No evidence-supported material risk conclusion was admitted.</b>
+        <b>No material claim passed verification.</b>
         <p>
-          The claim verifier admits a conclusion only when every material input carries verified
-          provenance. An empty trail here means nothing cleared that bar - not that no risk exists.
+          Each material input needs a verified source. An empty trail leaves the risk unresolved.
         </p>
       </div>
     );
@@ -56,10 +55,12 @@ export function EvidenceTrail({ conclusions }: Props) {
           </div>
 
           <div className="trailMechanism">
-            <small>Tool / rationale</small>
+            <small>Source of the claim</small>
             <b>{conclusion.tool}</b>
             <p>{conclusion.rationale}</p>
-            <span className="confidenceChip">claim support index (not a probability) {conclusion.confidence}</span>
+            <span className="confidenceChip">
+              claim support index (not a probability) {conclusion.confidence}
+            </span>
           </div>
 
           <div className="trailEvidence">

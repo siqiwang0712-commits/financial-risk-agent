@@ -1,6 +1,6 @@
 # Technical Deep Dive
 
-Current scope: FinRisk v0.4.2 Security & Reliability Patch, source release 2026-10-19.
+FinRisk v0.5 shares its Python engine across the [public gateway](../docs/ONLINE.md), enterprise workspace and SDK.
 Analysis → proposal → evidence verification → AssuranceResult → authorized final →
 Decision Certificate. Neither models, rules nor the Agent has final authority.
 

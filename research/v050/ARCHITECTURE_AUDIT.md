@@ -1,0 +1,8 @@
+# Authority and build inventory
+
+Reviewed the main tree (665 tracked paths) by call-site search and targeted source inspection. This is not a line-by-line security certification. Paths below start in backend/finrisk.
+
+* pipeline.py:166–188 and agent/orchestrator.py:327–358 call evaluate then authorize. assurance/engine.py:207–232,377–386 binds the expected policy and rejects missing or invalid results. assurance/certificate.py checks content and replay. A party able to replace all trusted input cannot be authenticated by an unkeyed hash.
+* API, enterprise persistence, UI and report are consumers. Search with git grep -nE 'assurance.evaluate|\.authorize\(|authorized_final_decision' backend. No additional issuance path was found in this search. A displayed value, serialized assertion and proposal each need separate trust checks. Keep planner and calibration outputs outside this path.
+* Avoid another financial fusion engine. Reuse fragility._recompute for scenario comparisons. Keep the scientific graph separate from the serialized v0.4.2 schema. frontend/components/AssurancePanel.tsx used substring tone matching, which could color UNVERIFIED green.
+* Release 417259710 (2026-10-19), main and v0.4.2 point to 6a6f2053dd168d74aa97533ad901af47a7a5023a. GitHub push runs 39262085073, 39251499691, 39249891205 (CI) and 39251499380 (Container Release) succeeded on that SHA. .github/workflows/ci.yml specifies 90% backend coverage. A workflow conclusion supplies neither a measured percentage here nor a fresh registry digest. scripts/verify_v042.py:12–31 pins source metadata and development identities. Keep release metadata unchanged.

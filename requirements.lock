@@ -5,7 +5,7 @@ annotated-doc==0.0.4
 annotated-types==0.6.0
 anyio==4.14.2
 build==1.6.1
-certifi==2026.6.17
+certifi==2026.10.18
 charset-normalizer==3.4.7
 click==8.4.1
 colorama==0.4.6
@@ -30,7 +30,7 @@ numpy==2.4.6; python_version == "3.11"
 numpy==2.5.3; python_version == "3.12"
 packaging==26.0
 pip==26.2.0
-pillow==12.3.0
+pillow==13.0.0
 pluggy==1.6.0
 psycopg==3.3.5
 psycopg-binary==3.3.5
@@ -52,7 +52,7 @@ ruff==0.16.6
 scikit-learn==1.9.1
 scipy==1.17.1; python_version == "3.11"
 scipy==1.18.1; python_version == "3.12"
-setuptools==83.0.0
+setuptools==84.2.1
 six==1.17.0
 starlette==1.6.0
 threadpoolctl==3.7.0

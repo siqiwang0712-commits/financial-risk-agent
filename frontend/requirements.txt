@@ -1,0 +1,1 @@
+finrisk-agent @ https://github.com/siqiwang0712-commits/financial-risk-agent/archive/25d104373ce2009ba6197d82a32b27a149a0a5e1.zip

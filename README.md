@@ -1,264 +1,66 @@
-<div align="center">
+<img align="right" src="docs/assets/finrisk-guardian-logo.png" width="96" height="96" alt="FinRisk Guardian">
 
-<img src="docs/assets/finrisk-guardian-logo.png" alt="FinRisk Guardian logo" width="180" />
+# FinRisk v0.5
 
-<img src="docs/assets/finrisk-platform.svg" alt="FinRisk — evidence-grounded financial risk intelligence" width="100%" />
+Evidence-grounded financial analysis and risk review.
 
-# FinRisk
+[Analyze online](https://financial-risk-agent.vercel.app/analyze) · [Read a complete sample](https://financial-risk-agent.vercel.app/examples) · [Private workspace](docs/WORKSPACE.md) · [Research](research/v050/README.md) · [简体中文](README.zh-CN.md)
 
-### Evidence-grounded financial-risk analysis & decision assurance — v0.4.2
+Choose OpenAI or DeepSeek, enter your own key and a ticker such as AAPL, then select **Analyze company**. FinRisk retrieves annual SEC filings, compares financial statements and checks disclosure quotes. Download the PDF, metrics CSV, analysis JSON and decision certificate before leaving the page. No account or installation is required.
 
-[![CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml)
-[![Python 3.11–3.12](https://img.shields.io/badge/Python-3.11%E2%80%933.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-d45b3e)](LICENSE)
+The Apple and Home Depot reports open without a key. Both use public filings and deterministic financial analysis. Neither includes a paid model review. For Apple, operating cash flow grew 30.2% while the current ratio was only 1.02×. The report explains why liquidity still merits review.
 
-**A research system that separates financial-risk prediction from decision authorization.**
+[Online guide and deployment](docs/ONLINE.md) · [v0.5 verification](V050_FINAL_PRODUCT_AUDIT.md) · [v0.5 release notes](RELEASE_NOTES_v0.5.0.md)
 
-English | [简体中文](README.zh-CN.md)
+## Analyze a company privately
 
-Release date: **v0.4.2 — 2026-10-19** ·
-[Release notes](RELEASE_NOTES_v0.4.2.md) · [Security and validation](docs/SECURITY_HARDENING_v0.4.2.md)
+[Start a private workspace](docs/WORKSPACE.md) with a local PostgreSQL database. Choose a company or upload a searchable PDF, confirm the period and select **Analyze**. Save a review question or download a management PDF, metrics CSV, analysis JSON and decision certificate.
 
-**Security & Reliability Patch · Released 2026-10-19.**
-This records the source-version release. GitHub Release creation, tagging and container
-publication are separate actions; this documentation update does not perform them.
-v0.4.1 research evidence is preserved. Default Assurance remains
-`HEURISTIC_POLICY / UNCALIBRATED`; E5 remains blocked/unfrozen.
+The operator configures one OpenAI key for optional disclosure review. Employees sign in with individual workspace codes. A [developer integration](docs/API_REFERENCE.md) uses one FinRisk access key. Live SEC retrieval needs an administrator contact. The public demo accepts no private files.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) ·
-[Research results](#research-results) · [Documentation](#documentation)
+## Quick start
 
-</div>
+Use a fresh Python 3.11 or 3.12 virtual environment. The offline example needs no API key.
 
-> [!IMPORTANT]
-> **FinRisk is a research prototype.** v0.4 implements an Assurance Runtime, but that
-> implementation is not external validation. Its 0–100 risk index is an expert-designed,
-> `UNCALIBRATED` heuristic—not a bankruptcy probability, credit rating, fraud finding,
-> or investment recommendation. No production deployment, external validation,
-> regulatory approval, or production SLA is claimed.
-
-## What is FinRisk?
-
-FinRisk is an evidence-grounded financial-risk analysis and decision-assurance research
-system for corporate filings. It checks whether a proposed assessment is sufficiently
-supported to be issued under a versioned policy. It combines
-structured SEC/XBRL facts and annual-report PDFs with deterministic financial metrics,
-traditional screening models, versioned expert rules, and a constrained LLM that
-interprets narrative disclosures.
-
-Models, rules, fusion and Agent reasoning may produce a `proposed_decision`. They cannot
-authorize a final decision. The independent Assurance Runtime evaluates verified evidence,
-single-evidence fragility, reference-distribution validity, disagreement, calibration
-status and policy maturity. Only a valid, hash-bound `AssuranceResult` can produce
-`final_decision` and a replayable Decision Certificate.
-
-This is the v0.3.x → v0.4 shift: v0.3.x provided evidence-grounded financial-risk
-analysis; v0.4 makes decision authorization a separate, fail-closed runtime layer.
-Severity, evidence support, fragility, distribution validity, model disagreement and
-calibration remain separate quantities rather than one persuasive confidence score.
-
-### What v0.4.2 changes
-
-This patch hardens provider credential/redirect handling, untrusted document metadata,
-bounded request admission and worker reclamation. It rejects semantically inconsistent
-Assurance states, certificate downgrades and persisted evidence corruption. Verified material
-paths require source evidence and source IDs; identical paths cannot inflate coverage
-or dependency counts. The frontend fails closed on missing authorization, and release
-verification binds the tested and scanned candidate images to promotion.
-
-Historical v0.4.1 research references remain unchanged. Existing v0.4.2 diagnostics are
-retrospective development or synthetic engineering evidence, not external validation.
-See the [closeout audit](docs/RELEASE_AUDIT_v0.4.2.md).
-
-## Why FinRisk?
-
-Annual reports, 10-Ks and 20-Fs scatter material evidence across XBRL facts, financial
-statements, footnotes, MD&A, risk factors and auditor language. A defensible assessment
-must reconcile periods, units and restatements; calculate metrics consistently; test
-management narrative against the numbers; and retain a source trail.
-
-An unrestricted LLM is not a reliable financial-risk oracle. It can transpose columns,
-lose units, improvise arithmetic, accept optimistic language, or state conclusions that
-the filing does not support. FinRisk assigns each responsibility to the component best
-suited to it:
-
-| Responsibility | System owner |
-|---|---|
-| Authoritative values, units, periods and restatements | XBRL ingestion and deterministic normalization |
-| Ratios, trends, scenarios and model formulas | Tested deterministic tools |
-| MD&A, notes and audit-language interpretation | Schema-constrained LLM |
-| Risk patterns and thresholds | Versioned rules and policy |
-| Risk score, severity and proposed disposition | Rules, models, fusion and Agent reasoning |
-| Final decision authorization | Assurance Runtime only |
-| Immutable decision record | Decision Certificate |
-
-> **Prediction components may propose a financial-risk decision. Only the Assurance
-> layer may authorize the final decision.**
-
-## How it works
-
-<img src="docs/assets/assurance-architecture.svg" alt="FinRisk v0.4 assurance-controlled decision architecture" width="100%" />
-
-```text
-Financial filing
-        ↓
-Ingestion / normalization
-        ↓
-Metrics / rules / models / constrained LLM / Agent
-        ↓
-Risk fusion → PROPOSED DECISION
-        ↓
-AssuranceEngine → AssuranceResult
-  evidence · fragility · distribution validity · admission policy
-        ↓
-Authorized final_decision: PASS / FLAG / REVIEW / ABSTAIN
-        ↓
-Decision Certificate
+```sh
+git clone -b preview/v0.5-statistical-assurance https://github.com/siqiwang0712-commits/financial-risk-agent.git
+cd financial-risk-agent
+python -m pip install -c requirements.lock ".[research]"
+python examples/preview.py
 ```
 
-The runtime enforces four responsibility boundaries:
+The example bounds the error rate of a hypothetical policy, compares query orders and verifies an abstention. The package still reports the stable version.
 
-1. **Interface Layer** — FastAPI and the Next.js Workbench present inputs, workflow and
-   proof; they do not calculate financial risk.
-2. **Prediction Layer** — deterministic tools and constrained Agent reasoning calculate
-   financial signals and propose a disposition; they have no final-decision authority.
-3. **Assurance Layer** — evidence assurance, deterministic ablation, distribution-validity
-   diagnostics and versioned admission policy authorize, restrict or refuse the proposal.
-4. **Certificate Layer** — input/document digests, component versions, proposal, assurance,
-   final decision and replay metadata are content-hashed into an immutable certificate.
+## How much does shared error cost?
 
-`FinRiskPipeline` remains the shared calculation owner for API, Agent and tool registry.
-`AssuranceEngine` is the sole authorization owner. The enforced invariant is:
+In the [paired experiment](https://financial-risk-agent.vercel.app/lab), each reading is wrong 20% of the time. The fees are 1 and 2 units. To cover half the cases with at most 10% conditional error costs 41/24 units when joint error is known to be 4%. One policy covering the whole 0–4% interval costs 41/22 units, a 9.09% premium.
 
-```text
-No valid AssuranceResult → no authorized final_decision
+```python
+from finrisk.assurance.sdk import robust_pair
+
+print(robust_pair(.2, 0, .04, .1, .5))  # expected fee, single-read mass, two-read mass
 ```
 
-Material claims trace from source document, location, period, XBRL concept, unit and raw
-value through normalization, metric, rule/model and fusion contribution into the proposal
-and its assurance decision. These are computational dependencies, not causal claims.
+These are [model costs](research/robust/THEORY.md). At 70% coverage, each law admits its own policy and no single policy works for all of them.
 
-Read the [v0.4.2 Assurance architecture](docs/assurance_architecture.md),
-[full platform boundary](docs/enterprise_platform.md),
-[three-layer migration map](docs/three_layer_migration.md), and
-[decision-grade controls](docs/decision_grade_controls.md).
+In the [historical development experiment](FINAL_ROBUST_ASSURANCE_REPORT.md), RACE and nominal planning each met both constraints with positive coverage in five of nine settings. At the 10% limit, RACE exceeded 20% conditional error at every tested budget. The exposed data cannot establish independent performance.
 
-## Key capabilities
+## Evidence and authority
 
-- SEC Company Facts and inline-XBRL normalization with filing, period, unit, taxonomy,
-  accession and restatement provenance.
-- Page-aware annual-report PDF analysis with bounded, killable processing.
-- Cross-source reconciliation without silent averaging or missing-value substitution.
-- Liquidity, leverage, profitability, cash-flow, working-capital and multi-period trends;
-  explicit deterministic scenario shocks and temporal trajectory comparisons.
-- Altman Z, Beneish M, Piotroski-style F and Ohlson O screening with applicability checks.
-- 68 versioned rule definitions: 43 enabled and 25 explicitly disabled for missing
-  producers, with inspectable single-factor and cross-factor signals.
-- Typed Agent planning, tool use, structured state, evidence retrieval, contradiction
-  checks, reflection and synthesis that propose—but cannot authorize—dispositions.
-- Quote verification, evidence-state tracking and source-to-decision provenance graphs.
-- Deterministic evidence ablation with score impact, decision flips and affected claims.
-- Exact or explicitly approximate Decision-Sufficient Evidence sets.
-- Conservative distribution-validity states that fail closed outside known conditions.
-- Separate financial-value and reporting-observability vectors; missingness cannot silently
-  raise financial severity.
-- Immutable Decision Certificates, deterministic replay and mutation-detecting hashes.
-- Explicit `REVIEW` / `ABSTAIN` behavior for insufficient coverage, contradictions,
-  model disagreement, unavailable components or invalid inputs.
+The SEC adapter normalizes facts. Rules propose an assessment. Only a valid `AssuranceResult` can authorize a final decision. The runtime uses a heuristic policy and an uncalibrated index. The research planner has no decision authority. A certificate digest binds content without authenticating an issuer.
 
-The precise implemented/partial/not-implemented inventory is maintained in
-[Project Status](PROJECT_STATUS.md) and the
-[Capability Maturity Matrix](docs/capability_maturity_matrix.md).
+[FinRiskBench](research/finriskbench/README.md) separates historical extraction, injected faults and budgeted tasks. [E5](research/e5/README.md) still requires a verified exclusion list for 270 historical companies.
 
-## API at a glance
+## Reproduce and contribute
 
-The backend exposes health/readiness routes, deterministic and Agent assessment routes,
-PDF and XBRL analysis, plus tenant-scoped enterprise workflows for entities, risk cases,
-policies, snapshots, temporal risk, scenarios, fusion and audit events. Authenticated
-routes use `X-API-Key`; organization and role are resolved from the server-side hashed
-credential rather than caller headers.
+Run `python -m research.v050.core --check` to check the saved acquisition experiment. For the web interface, run `cd frontend`, `npm ci` and `npm run dev` with Node.js 22 or 24.
 
-Assessment responses distinguish `risk_score`, `risk_severity`, `proposed_decision`,
-`assurance`, `final_decision` and `decision_certificate`. Legacy `decision` fields are
-context-specific compatibility aliases; use verified Assurance and certificate state
-for final authority. Failures
-retain correlation IDs and fail closed around validation, rate limiting,
-datastore access and document processing. See the [complete API reference](docs/API_REFERENCE.md)
-for every endpoint, upload limit, error contract and bootstrap rule. With the backend
-running, interactive OpenAPI documentation is available at `http://localhost:8000/docs`.
+[Research guide](research/v050/README.md) · [Study index](research/EXPERIMENT_OVERVIEW.md) · [SDK](backend/finrisk/assurance/sdk.py) · [API](docs/API_REFERENCE.md) · [Containers](docs/CONTAINER_RELEASE.md) · [Migration](research/v050/MIGRATION_GUIDE.md)
 
-## Quick Start
+[Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Apache 2.0](LICENSE) · [Version history](CHANGELOG.md)
 
-Prerequisites for a source checkout: Python 3.11 or 3.12, Node.js 22+, npm 10+, and
-optionally Docker Desktop.
-
-### Docker
-
-The shortest development path builds the stack locally:
-
-```bash
-docker compose up --build
-```
-
-Open the Workbench at `http://localhost:3000`; the API is at
-`http://localhost:8000`.
-
-For images published by the maintainer, use `docker-compose.release.yml` and pin the
-digests from the publication run. The v0.4.2 candidate dry-run was non-publishing;
-these commands require actually published images or explicitly supplied candidate digests:
-
-```bash
-cp .env.release.example .env    # edit secrets and first-run bootstrap settings
-docker compose -f docker-compose.release.yml pull
-docker compose -f docker-compose.release.yml up -d
-```
-
-First-run administrator provisioning, PostgreSQL password lifecycle, secret files,
-health behavior, TLS, image digest pinning and GitHub attestation verification are covered
-in the [container release and deployment guide](docs/CONTAINER_RELEASE.md). Do not use the
-release stack before reading its bootstrap sequence.
-
-### Local development
-
-Backend:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-uvicorn finrisk.api:app --reload
-```
-
-Frontend, in a second terminal:
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Liveness is at `http://localhost:8000/health/live`; readiness is at
-`http://localhost:8000/health/ready`.
-
-### Synthetic offline demo
-
-```powershell
-$env:PYTHONPATH="backend"
-python scripts/run_demo.py
-```
-
-The included company fixture is explicitly `synthetic`. It validates mechanics, not
-real-world performance. For research verification and SEC source-data acquisition, use
-the [reproducibility guide](research/EXPERIMENT_REPRODUCIBILITY.md).
-
-## Verification
-
-For documentation-only checks without rerunning experiments, use the static subset
-in the [reproducibility guide](research/EXPERIMENT_REPRODUCIBILITY.md). Frontend copy
-changes also require `npm ci`, tests, lint, typecheck and build. Full release-candidate
-gates are separate and include development-diagnostic execution; do not run them
-when experiments are prohibited. Dated results are in the
-[closeout audit](docs/RELEASE_AUDIT_v0.4.2.md).
+<details>
+<summary>Historical ranking studies and statistical audits</summary>
 
 ## Research results
 
@@ -398,162 +200,6 @@ The canonical integrity, selection-bias and source-concordance results remain in
 
 ## Project maturity
 
-**v0.4.2 — Security & Reliability Patch** has a source release date of **2026-10-19**.
-This is software release status, not external financial validation or proof of a
-GitHub Release, tag or production image publication.
-The Assurance Runtime, proposal/authorization boundary, deterministic
-fragility analysis, Decision-Sufficient Evidence, distribution-validity diagnostics and
-Decision Certificate are implemented. This remains a research prototype:
-it does not change frozen E4 results, establish prospective predictive superiority,
-or freeze/run E5.
+The historical ranking studies do not measure authorization risk. See the [current evidence register](research/v050/CORE_CLOSURE_MATRIX.md).
 
-- **Validated in a limited research scope:** deterministic fixtures, automated quality
-  gates, frozen E4 artifact integrity, and B6 over B0 on 674 verified E4 outcomes.
-- **Internal development validation complete:** the Assurance authority boundary, evidence assurance,
-  deterministic fragility, sufficient-evidence search, validity states, certificate hashing,
-  replay integration, API contract, Workbench hierarchy, Python 3.11/3.12, installable
-  artifacts, and Docker/PostgreSQL restart persistence.
-- **Development reference only:** a hash-bound synthetic profile reproducibly exercises
-  `IN_REFERENCE`, `WARNING` and `OUTSIDE_REFERENCE`. v0.4.1 also adds a label-independent
-  `EMPIRICAL_DEVELOPMENT_REFERENCE_ONLY` research profile; neither is external validation,
-  and unknown real-world inputs still fail closed.
-- **Implemented, not externally validated:** XBRL/PDF reconciliation, temporal state,
-  constrained provider, Agent critic/verifier, risk-case workflow, RBAC/API keys and storage.
-- **Pending:** prospective E5, an E5-frozen reference-distribution design, calibrated
-  admission policy, external validation and production/regulatory evaluation.
-
-[Project Status](PROJECT_STATUS.md) is the authoritative maturity inventory. See the
-[v0.4.2 release notes](RELEASE_NOTES_v0.4.2.md) and [Changelog](CHANGELOG.md) for current
-scope and history. The [v0.4.2 closeout audit](docs/RELEASE_AUDIT_v0.4.2.md) separates
-engineering gates, retrospective diagnostics and residual risks.
-
-## Repository map
-
-```text
-backend/      core backend, deterministic tools, enterprise services and Agent
-frontend/     Next.js analyst Workbench
-config/       scoring, model and policy configuration
-docs/         architecture, deployment, API, controls and workflow documentation
-research/     protocols, frozen artifacts, validation, audits and limitations
-rules/        68 versioned expert rules and explicit disabled-rule registry
-tests/        unit, security, replay and integration tests
-scripts/      demo, verification, benchmark and data-build utilities
-examples/     explicitly synthetic fixtures and sample reports
-failure_lab/  injected-failure catalogue and expected fail-closed behavior
-```
-
-## Security and governance
-
-- Organization-scoped repositories and service checks enforce tenant boundaries.
-- Enterprise API credentials are hashed server-side; caller-supplied role headers are not
-  trusted.
-- Human overrides preserve the original decision, replacement, actor, reason and time.
-- Formal runs record model, prompt, rule, fusion and policy versions.
-- Accepted or resolved risk cases require a verified server-side evidence path.
-- Credentials, `.env` files, private reports, uploads, caches and generated assessments
-  are excluded from version control.
-
-These are implemented prototype controls, not certification claims. Review the full
-[threat model and readiness boundary](docs/decision_grade_controls.md),
-[enterprise platform boundary](docs/enterprise_platform.md), and
-[reproducibility/runtime integrity guide](docs/reproducibility_runtime_integrity.md)
-before any deployment.
-
-## Documentation
-
-### Understand FinRisk
-
-- [v0.4 Assurance architecture](docs/assurance_architecture.md)
-- [Architecture and enterprise boundary](docs/enterprise_platform.md)
-- [Project Status](PROJECT_STATUS.md)
-- [Decision-grade controls, governance and threat model](docs/decision_grade_controls.md)
-- [Three-layer migration map](docs/three_layer_migration.md)
-- [Capability Maturity Matrix](docs/capability_maturity_matrix.md)
-- [Intel FY2024 evidence-linked case study](docs/case_study_001.md)
-
-### Run FinRisk
-
-- [Container release and deployment](docs/CONTAINER_RELEASE.md)
-- [Reproducibility and runtime integrity](docs/reproducibility_runtime_integrity.md)
-- [Experiment reproducibility](research/EXPERIMENT_REPRODUCIBILITY.md)
-- [v0.4 internal development validation](research/v040_development/VALIDATION_REPORT.md)
-- [Risk Case workflow](docs/risk_case_workflow.md)
-- [Temporal risk intelligence](docs/temporal_risk_intelligence.md)
-
-### Research
-
-- [Experiment Overview](research/EXPERIMENT_OVERVIEW.md)
-- [Experiment Results](research/EXPERIMENT_RESULTS.md)
-- [Evaluation protocol](research/evaluation_protocol.md)
-- [Error analysis](research/error_analysis.md)
-- [Limitations](research/limitations.md)
-- [E4-S statistical audit](research/e4_statistical_audit/AUDIT_REPORT.md)
-- [E4-R robustness study](research/e4r_automated_robustness/FINAL_REPORT.md)
-- [Human–AI study protocol](research/human_ai_study_protocol.md)
-- [E5 draft — prospective validation of assured selective decisions](research/e5/README.md)
-
-### Development
-
-- [API Reference](docs/API_REFERENCE.md)
-- [Example and report semantics](examples/README.md)
-- [v0.4.2 release notes](RELEASE_NOTES_v0.4.2.md)
-- [v0.4.2 closeout audit](docs/RELEASE_AUDIT_v0.4.2.md)
-- [Contributing](CONTRIBUTING.md)
-- [Changelog](CHANGELOG.md)
-- [v0.4.1 release notes](RELEASE_NOTES_v0.4.1.md)
-- [v0.4.1 final engineering audit](docs/RELEASE_AUDIT_v0.4.1.md)
-- [v0.4.0 release notes](RELEASE_NOTES_v0.4.0.md)
-- [v0.3.4 release notes](RELEASE_NOTES_v0.3.4.md)
-- [Failure Lab](failure_lab/README.md)
-
-## Limitations
-
-Prompt injection remains possible. Certificate hashes provide content integrity, not
-issuer authentication. Worker processes are not native-code security sandboxes;
-resource controls also depend on deployment limits. The dev-only `braces` advisory
-and unfixed API base-image HIGH advisories remain documented in the
-[closeout audit](docs/RELEASE_AUDIT_v0.4.2.md); the unfiltered image is not clean.
-
-FinRisk is a research prototype. In particular, it is:
-
-- `UNCALIBRATED` and not a probability of bankruptcy, default or correctness;
-- governed by a heuristic Assurance policy, not a calibrated selective-risk guarantee;
-- unable to assert externally validated distribution validity; the bundled synthetic
-  profile is `DEVELOPMENT_REFERENCE_ONLY` and the historical empirical research profile
-  is `EMPIRICAL_DEVELOPMENT_REFERENCE_ONLY`, not an E5-frozen or production reference;
-- not a credit rating, fraud finding or investment recommendation;
-- not evidence of general population performance beyond the verified study subsets;
-- not a validated replacement for human review of material financial decisions;
-- not externally validated for production, regulatory or safety-critical use.
-
-Risk severity, evidence coverage, evidence quality, model disagreement, reliability and
-probability are different quantities. FinRisk does not collapse them into one another.
-Rules, weights, fusion thresholds and evidence-coverage confidence are not externally
-calibrated, and full-document Agent validation has not been run.
-
-Read the complete [research limitations](research/limitations.md) for selection,
-right-censoring, missingness, machine-review, model-population and reproducibility
-boundaries.
-
-## Contributing
-
-Contributions are welcome. Financial formula changes require edge-case tests and a
-primary-source rationale. New rules require a stable ID, category, severity, explicit
-conditions, bounded effect and duplication review. Synthetic fixtures must be labeled
-`synthetic`.
-
-Read [Contributing](CONTRIBUTING.md) for the full rules and verification commands.
-
-## License
-
-Released under the [Apache License 2.0](LICENSE).
-
----
-
-<div align="center">
-
-**Prediction proposes. Assurance authorizes. Evidence remains inspectable.**
-
-<sub>FinRisk studies what financial AI should automate, what it must verify, and what must remain a human decision.</sub>
-
-</div>
+</details>

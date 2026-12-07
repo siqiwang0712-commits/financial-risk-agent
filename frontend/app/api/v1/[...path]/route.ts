@@ -1,3 +1,4 @@
+import { session } from "../../../../lib/session";
 import { NextRequest, NextResponse } from "next/server";
 import {
   ALLOWED_METHODS,
@@ -27,7 +28,9 @@ function errorResponse(detail: string, status: number, correlationId: string) {
   );
 }
 
-function boundedBody(stream: ReadableStream<Uint8Array> | null): ReadableStream<Uint8Array> | undefined {
+function boundedBody(
+  stream: ReadableStream<Uint8Array> | null,
+): ReadableStream<Uint8Array> | undefined {
   if (!stream) return undefined;
   let received = 0;
   const reader = stream.getReader();
@@ -51,7 +54,9 @@ function boundedBody(stream: ReadableStream<Uint8Array> | null): ReadableStream<
       }
       controller.enqueue(chunk.value);
     },
-    async cancel(reason) { await reader.cancel(reason); },
+    async cancel(reason) {
+      await reader.cancel(reason);
+    },
   });
 }
 
@@ -70,6 +75,15 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     return errorResponse("invalid upstream path", 400, correlationId);
   }
   const headers = forwardedHeaders(request.headers, FORWARDED_REQUEST_HEADERS);
+  if (!headers.has("x-api-key")) {
+    const key = session(request, path.join("/"));
+    if (key) {
+      headers.set("x-api-key", key);
+      headers.set("x-finrisk-workspace", "1");
+    }
+  }
+  const nonce = request.headers.get("idempotency-key");
+  if (nonce) headers.set("idempotency-key", nonce);
   headers.set("x-correlation-id", correlationId);
   const declaredLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(declaredLength) && declaredLength > MAX_UPLOAD_BYTES) {
@@ -77,7 +91,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   }
   // Never materialise an untrusted multipart upload in the proxy. The bounded
   // stream enforces the same limit when content-length is absent or dishonest.
-  const body = request.method === "GET" || request.method === "HEAD" ? undefined : boundedBody(request.body);
+  const body =
+    request.method === "GET" || request.method === "HEAD" ? undefined : boundedBody(request.body);
   try {
     const response = await fetch(target, {
       method: request.method,
@@ -87,9 +102,13 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
       // declarations do not expose it yet.
       duplex: "half",
       redirect: "manual",
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      cache: "no-store",
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
     } as RequestInit & { duplex: "half" });
     const responseHeaders = forwardedHeaders(response.headers, FORWARDED_RESPONSE_HEADERS);
+    responseHeaders.set("cache-control", "private, no-store");
+    const attachment = response.headers.get("content-disposition");
+    if (attachment) responseHeaders.set("content-disposition", attachment);
     if (!responseHeaders.has("x-correlation-id")) {
       responseHeaders.set("x-correlation-id", correlationId);
     }

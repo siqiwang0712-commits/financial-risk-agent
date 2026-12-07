@@ -1,0 +1,650 @@
+{
+  "grid": {
+    "feasible": 135,
+    "infeasible": 57,
+    "max_gap": 4.440892098500626e-16
+  },
+  "parity": [
+    1.0,
+    0.0
+  ],
+  "development": {
+    "oof": "e055985e62819743a7b69c25e087e01e5c00cddce09385b5bc83552ec3f9758c",
+    "train": 447,
+    "exposed_test": 228,
+    "order": [
+      0,
+      3,
+      1,
+      2
+    ],
+    "results": [
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.1,
+        "budget": 0.5,
+        "coverage": 0.0,
+        "error_mass": 0.0,
+        "risk": null,
+        "cost": 0.0,
+        "states": 15,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.1,
+        "budget": 0.5,
+        "coverage": 0.03722674097836394,
+        "error_mass": 0.007137689179322672,
+        "risk": 0.19173553719008263,
+        "cost": 0.5035762779618684,
+        "states": 243,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.1,
+        "budget": 0.5,
+        "coverage": 0.0,
+        "error_mass": 0.0,
+        "risk": null,
+        "cost": 0.0,
+        "states": 15,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.1,
+        "budget": 0.5,
+        "coverage": 0.02464841971862834,
+        "error_mass": 0.004978260444036602,
+        "risk": 0.20197077544383998,
+        "cost": 0.49667332092406263,
+        "states": 243,
+        "residual": 1.1102230246251565e-16,
+        "valid": false
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.1,
+        "budget": 0.5,
+        "coverage": 0.09873617693522907,
+        "error_mass": 0.009873617693522909,
+        "risk": 0.10000000000000002,
+        "cost": 0.49999999999999994,
+        "states": 243,
+        "residual": 1.3877787807814457e-17,
+        "valid": true
+      },
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.1,
+        "budget": 1,
+        "coverage": 0.0,
+        "error_mass": 0.0,
+        "risk": null,
+        "cost": 0.0,
+        "states": 15,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.1,
+        "budget": 1,
+        "coverage": 0.07445348195672788,
+        "error_mass": 0.014275378358645344,
+        "risk": 0.19173553719008263,
+        "cost": 1.0071525559237369,
+        "states": 243,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.1,
+        "budget": 1,
+        "coverage": 0.0,
+        "error_mass": 0.0,
+        "risk": null,
+        "cost": 0.0,
+        "states": 15,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.1,
+        "budget": 1,
+        "coverage": 0.04929683943725668,
+        "error_mass": 0.009956520888073203,
+        "risk": 0.20197077544383998,
+        "cost": 0.9933466418481253,
+        "states": 243,
+        "residual": 2.220446049250313e-16,
+        "valid": false
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.1,
+        "budget": 1,
+        "coverage": 0.19747235387045814,
+        "error_mass": 0.019747235387045817,
+        "risk": 0.10000000000000002,
+        "cost": 0.9999999999999999,
+        "states": 243,
+        "residual": 2.7755575615628914e-17,
+        "valid": true
+      },
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.1,
+        "budget": 2,
+        "coverage": 0.0,
+        "error_mass": 0.0,
+        "risk": null,
+        "cost": 0.0,
+        "states": 15,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.1,
+        "budget": 2,
+        "coverage": 0.10614035087719298,
+        "error_mass": 0.02035087719298246,
+        "risk": 0.19173553719008268,
+        "cost": 1.9972361003975556,
+        "states": 243,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.1,
+        "budget": 2,
+        "coverage": 0.0,
+        "error_mass": 0.0,
+        "risk": null,
+        "cost": 0.0,
+        "states": 15,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.1,
+        "budget": 2,
+        "coverage": 0.06431548767033218,
+        "error_mass": 0.013210440856166837,
+        "risk": 0.2054006170936744,
+        "cost": 1.2797459154534867,
+        "states": 243,
+        "residual": 2.0816681711721685e-17,
+        "valid": false
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.1,
+        "budget": 2,
+        "coverage": 0.2847302964750142,
+        "error_mass": 0.028473029647501417,
+        "risk": 0.09999999999999999,
+        "cost": 2.000000000000001,
+        "states": 243,
+        "residual": 1.3877787807814457e-17,
+        "valid": true
+      },
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.2,
+        "budget": 0.5,
+        "coverage": 0.5000000000000002,
+        "error_mass": 0.09210526315789476,
+        "risk": 0.18421052631578944,
+        "cost": 0.5000000000000002,
+        "states": 15,
+        "residual": 0.0,
+        "valid": true
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.2,
+        "budget": 0.5,
+        "coverage": 0.5000000000000002,
+        "error_mass": 0.09210526315789476,
+        "risk": 0.18421052631578944,
+        "cost": 0.5000000000000002,
+        "states": 243,
+        "residual": 0.0,
+        "valid": true
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.2,
+        "budget": 0.5,
+        "coverage": 0.2581805379135143,
+        "error_mass": 0.04341581754754148,
+        "risk": 0.16816069057104907,
+        "cost": 0.4690451206715655,
+        "states": 15,
+        "residual": 2.275957200481571e-15,
+        "valid": true
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.2,
+        "budget": 0.5,
+        "coverage": 0.2581805379135143,
+        "error_mass": 0.0434158175475415,
+        "risk": 0.16816069057104915,
+        "cost": 0.46904512067156345,
+        "states": 243,
+        "residual": 5.551115123125783e-17,
+        "valid": true
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.2,
+        "budget": 0.5,
+        "coverage": 0.49999999999999994,
+        "error_mass": 0.0921052631578947,
+        "risk": 0.18421052631578944,
+        "cost": 0.49999999999999994,
+        "states": 243,
+        "residual": 5.551115123125783e-17,
+        "valid": true
+      },
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.2,
+        "budget": 1,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.18421052631578946,
+        "risk": 0.18421052631578944,
+        "cost": 1.0000000000000002,
+        "states": 15,
+        "residual": 2.220446049250313e-16,
+        "valid": true
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.2,
+        "budget": 1,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.18421052631578946,
+        "risk": 0.18421052631578944,
+        "cost": 1.0000000000000002,
+        "states": 243,
+        "residual": 2.220446049250313e-16,
+        "valid": true
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.2,
+        "budget": 1,
+        "coverage": 0.5163610758270286,
+        "error_mass": 0.08683163509508296,
+        "risk": 0.16816069057104907,
+        "cost": 0.938090241343131,
+        "states": 15,
+        "residual": 4.551914400963142e-15,
+        "valid": true
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.2,
+        "budget": 1,
+        "coverage": 0.5163610758270286,
+        "error_mass": 0.086831635095083,
+        "risk": 0.16816069057104915,
+        "cost": 0.9380902413431269,
+        "states": 243,
+        "residual": 1.1102230246251565e-16,
+        "valid": true
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.2,
+        "budget": 1,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.18421052631578946,
+        "risk": 0.18421052631578944,
+        "cost": 1.0000000000000002,
+        "states": 243,
+        "residual": 2.220446049250313e-16,
+        "valid": true
+      },
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.2,
+        "budget": 2,
+        "coverage": 1.0,
+        "error_mass": 0.1893687707641196,
+        "risk": 0.1893687707641196,
+        "cost": 2.013289036544851,
+        "states": 15,
+        "residual": 2.7755575615628914e-17,
+        "valid": false
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.2,
+        "budget": 2,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.24561403508771934,
+        "risk": 0.24561403508771928,
+        "cost": 2.0000000000000004,
+        "states": 243,
+        "residual": 2.220446049250313e-16,
+        "valid": false
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.2,
+        "budget": 2,
+        "coverage": 0.913280047602428,
+        "error_mass": 0.15667082425053833,
+        "risk": 0.17154740724034823,
+        "cost": 1.9702942539520882,
+        "states": 15,
+        "residual": 1.1102230246251565e-16,
+        "valid": true
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.2,
+        "budget": 2,
+        "coverage": 0.9385502278971908,
+        "error_mass": 0.1883088539969508,
+        "risk": 0.2006380142476277,
+        "cost": 1.9451920330521326,
+        "states": 243,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.2,
+        "budget": 2,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.1848315478962894,
+        "risk": 0.18483154789628936,
+        "cost": 1.9999999999999996,
+        "states": 243,
+        "residual": 1.1102230246251565e-16,
+        "valid": true
+      },
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.3,
+        "budget": 0.5,
+        "coverage": 0.5000000000000002,
+        "error_mass": 0.09210526315789476,
+        "risk": 0.18421052631578944,
+        "cost": 0.5000000000000002,
+        "states": 15,
+        "residual": 0.0,
+        "valid": true
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.3,
+        "budget": 0.5,
+        "coverage": 0.5000000000000002,
+        "error_mass": 0.09210526315789476,
+        "risk": 0.18421052631578944,
+        "cost": 0.5000000000000002,
+        "states": 243,
+        "residual": 0.0,
+        "valid": true
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.3,
+        "budget": 0.5,
+        "coverage": 0.5000000000000001,
+        "error_mass": 0.09210526315789473,
+        "risk": 0.18421052631578944,
+        "cost": 0.5000000000000001,
+        "states": 15,
+        "residual": 1.1102230246251565e-16,
+        "valid": true
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.3,
+        "budget": 0.5,
+        "coverage": 0.5000000000000001,
+        "error_mass": 0.13852110745614035,
+        "risk": 0.27704221491228065,
+        "cost": 0.5000000000000001,
+        "states": 243,
+        "residual": 2.220446049250313e-16,
+        "valid": true
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.3,
+        "budget": 0.5,
+        "coverage": 0.49999999999999994,
+        "error_mass": 0.14912280701754382,
+        "risk": 0.2982456140350877,
+        "cost": 0.49999999999999994,
+        "states": 243,
+        "residual": 0.0,
+        "valid": true
+      },
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.3,
+        "budget": 1,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.18421052631578946,
+        "risk": 0.18421052631578944,
+        "cost": 1.0000000000000002,
+        "states": 15,
+        "residual": 2.220446049250313e-16,
+        "valid": true
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.3,
+        "budget": 1,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.18421052631578946,
+        "risk": 0.18421052631578944,
+        "cost": 1.0000000000000002,
+        "states": 243,
+        "residual": 2.220446049250313e-16,
+        "valid": true
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.3,
+        "budget": 1,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.18421052631578946,
+        "risk": 0.18421052631578944,
+        "cost": 1.0000000000000002,
+        "states": 15,
+        "residual": 2.220446049250313e-16,
+        "valid": true
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.3,
+        "budget": 1,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.2770422149122807,
+        "risk": 0.27704221491228065,
+        "cost": 1.0000000000000002,
+        "states": 243,
+        "residual": 4.440892098500626e-16,
+        "valid": true
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.3,
+        "budget": 1,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.2982456140350877,
+        "risk": 0.29824561403508765,
+        "cost": 1.0000000000000002,
+        "states": 243,
+        "residual": 2.220446049250313e-16,
+        "valid": true
+      },
+      {
+        "method": "static MI/fee",
+        "epsilon": 0.3,
+        "budget": 2,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.21052631578947373,
+        "risk": 0.21052631578947367,
+        "cost": 2.061030235162374,
+        "states": 15,
+        "residual": 0.0,
+        "valid": false
+      },
+      {
+        "method": "nominal",
+        "epsilon": 0.3,
+        "budget": 2,
+        "coverage": 0.9999999999999999,
+        "error_mass": 0.19076036329762458,
+        "risk": 0.1907603632976246,
+        "cost": 1.9894329296693056,
+        "states": 243,
+        "residual": 1.1102230246251565e-16,
+        "valid": true
+      },
+      {
+        "method": "restricted",
+        "epsilon": 0.3,
+        "budget": 2,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.18421052631578946,
+        "risk": 0.18421052631578944,
+        "cost": 1.0000000000000002,
+        "states": 15,
+        "residual": 1.1102230246251565e-16,
+        "valid": true
+      },
+      {
+        "method": "RACE",
+        "epsilon": 0.3,
+        "budget": 2,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.27704221491228065,
+        "risk": 0.2770422149122806,
+        "cost": 1.0000000000000002,
+        "states": 243,
+        "residual": 4.440892098500626e-16,
+        "valid": true
+      },
+      {
+        "method": "hindsight",
+        "epsilon": 0.3,
+        "budget": 2,
+        "coverage": 1.0000000000000002,
+        "error_mass": 0.2022653721682848,
+        "risk": 0.20226537216828475,
+        "cost": 2.0,
+        "states": 243,
+        "residual": 1.1102230246251565e-16,
+        "valid": true
+      }
+    ]
+  },
+  "paired_iid": [
+    {
+      "n": 50,
+      "t": 0.02,
+      "miss": 0.01775808069797162,
+      "feasible": 0.36416968008711703,
+      "unsafe": 0.0
+    },
+    {
+      "n": 50,
+      "t": 0.04,
+      "miss": 0.014410399569311817,
+      "feasible": 0.1298857935220386,
+      "unsafe": 0.0
+    },
+    {
+      "n": 50,
+      "t": 0.08,
+      "miss": 0.032116576828015414,
+      "feasible": 0.01546647583184347,
+      "unsafe": 0.01546647583184347
+    },
+    {
+      "n": 200,
+      "t": 0.02,
+      "miss": 0.03776282258997234,
+      "feasible": 0.9506649450551761,
+      "unsafe": 0.01758794660572156
+    },
+    {
+      "n": 200,
+      "t": 0.04,
+      "miss": 0.027738672269896,
+      "feasible": 0.4501042921396621,
+      "unsafe": 0.012489138194642067
+    },
+    {
+      "n": 200,
+      "t": 0.08,
+      "miss": 0.03604778119695831,
+      "feasible": 0.00794389628260026,
+      "unsafe": 0.00794389628260026
+    },
+    {
+      "n": 1000,
+      "t": 0.02,
+      "miss": 0.04113759327282784,
+      "feasible": 0.9999999999994107,
+      "unsafe": 0.041137593272238454
+    },
+    {
+      "n": 1000,
+      "t": 0.04,
+      "miss": 0.03545943595125046,
+      "feasible": 0.9976162567589841,
+      "unsafe": 0.03307569271023546
+    },
+    {
+      "n": 1000,
+      "t": 0.08,
+      "miss": 0.04738426155883723,
+      "feasible": 0.004591508530797389,
+      "unsafe": 0.004591508530797389
+    },
+    {
+      "n": 5000,
+      "t": 0.02,
+      "miss": 0.043177700041700656,
+      "feasible": 1.0000000000000002,
+      "unsafe": 0.043177700041700656
+    },
+    {
+      "n": 5000,
+      "t": 0.04,
+      "miss": 0.04322852856747132,
+      "feasible": 1.0,
+      "unsafe": 0.04322852856747132
+    },
+    {
+      "n": 5000,
+      "t": 0.08,
+      "miss": 0.04757579988956063,
+      "feasible": 0.000521285914880258,
+      "unsafe": 0.000521285914880258
+    }
+  ]
+}

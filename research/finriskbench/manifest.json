@@ -1,0 +1,43 @@
+{
+  "sources": {
+    "corpus_manifest.json": "f048b7daedb7a990ed71cf5ed4c7c12109ef5c4782a258a9e5c8b2e755f52dfd",
+    "extraction_reference.csv": "18629a74f7f04a2e72a1b84e8b895ed01da1d9a8aac1557bcf48de998280dc30"
+  },
+  "firms": 30,
+  "filings": 90,
+  "years": {
+    "2021": 387,
+    "2022": 389,
+    "2023": 389
+  },
+  "sectors": {
+    "Technology": 96,
+    "Utilities": 78,
+    "Real Estate": 63,
+    "Aerospace": 45,
+    "Industrials": 42,
+    "Energy": 74,
+    "Airlines": 57,
+    "Media": 72,
+    "Automotive": 78,
+    "Materials": 81,
+    "Logistics": 66,
+    "Semiconductors": 45,
+    "Pharmaceuticals": 87,
+    "Consumer Staples": 87,
+    "Retail": 68,
+    "Telecommunications": 78,
+    "Retail Pharmacy": 48
+  },
+  "splits": {
+    "company_probe": 388,
+    "development": 777
+  },
+  "baseline": {
+    "tasks": 1165,
+    "issued": 1165,
+    "coverage": 1.0,
+    "value_unit_error": 0.0008583690987124463,
+    "locator_error": 0.0008583690987124463
+  }
+}

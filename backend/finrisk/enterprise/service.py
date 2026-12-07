@@ -185,6 +185,17 @@ class EnterpriseRiskService:
         )
         return self.repository.save(case, event)
 
+    def note(self, principal: Principal, case_id: str, text: str) -> RiskCase:
+        authorize(principal, "review", principal.organization_id)
+        case = self.repository.get_case(principal.organization_id, case_id)
+        if not text.strip():
+            raise ValueError("Empty review note")
+        case.updated_at = datetime.now(UTC).isoformat()
+        case.comments.append({"author": principal.user_id, "text": text.strip(), "at": case.updated_at})
+        event = self._event(case.organization_id, principal.user_id, "risk_case.commented",
+                            "risk_case", case.id, {"index": len(case.comments) - 1})
+        return self.repository.save(case, event)
+
     def add_action(self, principal: Principal, case_id: str, description: str, owner_id: str, due_date: str) -> RiskCase:
         try:
             parsed_due_date = date.fromisoformat(due_date)

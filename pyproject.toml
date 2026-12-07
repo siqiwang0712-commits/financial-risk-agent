@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools==83.0.0"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "finrisk-agent"
-version = "0.4.2"
+version = "0.5.0"
 description = "Assurance-controlled selective corporate financial risk intelligence"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -69,3 +69,6 @@ omit = ["backend/finrisk/e4_*.py"]
 
 [tool.ruff.lint.per-file-ignores]
 "backend/finrisk/sec_bulk.py" = ["F401"]
+
+[tool.setuptools.package-data]
+finrisk = ["filings.json"]

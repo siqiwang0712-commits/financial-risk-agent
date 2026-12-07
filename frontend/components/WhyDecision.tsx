@@ -22,14 +22,11 @@ const REASON_COPY: Record<string, string> = {
     "Evidence coverage fell below the policy floor. The system abstains rather than guessing.",
   CLAIM_CONTEXT_INCOMPLETE:
     "A claim was tested against fewer evidence constructs than its category requires, so it was not classified as a contradiction.",
-  HIGH_MODEL_DISAGREEMENT:
-    "Independent components disagreed beyond the policy ceiling, so the result is routed to review instead of being presented as settled.",
-  UNVALIDATED_RELIABILITY:
-    "Reliability is UNCALIBRATED. The evidence-quality index is not a probability and is not treated as one.",
+  HIGH_MODEL_DISAGREEMENT: "Component disagreement exceeded the policy limit and triggered review.",
+  UNVALIDATED_RELIABILITY: "Reliability is uncalibrated. The index describes evidence quality.",
   CRITICAL_DIMENSION_ESCALATION:
     "A single dimension reached the critical band and escalated the aggregate as a monotonic floor.",
-  AGGREGATE_CRITICAL_SCORE:
-    "The fused score itself reached the critical band.",
+  AGGREGATE_CRITICAL_SCORE: "The fused score itself reached the critical band.",
   DUPLICATE_EVIDENCE_SUPPRESSED:
     "A correlated evidence group was capped to its strongest contribution so one disclosure could not be counted repeatedly.",
 };
@@ -37,10 +34,12 @@ const REASON_COPY: Record<string, string> = {
 const FAILURE_COPY: Record<string, string> = {
   missing_evidence: "Material inputs exist but none carries verified provenance.",
   conflicting_evidence: "Narrative and numeric evidence conflict on at least one verified claim.",
-  llm_unavailable: "The narrative provider failed. The numeric result is preserved and the run degrades to review.",
+  llm_unavailable:
+    "The narrative provider failed. The numeric result is preserved and the run degrades to review.",
   parser_failure: "Filing extraction failed, so nothing downstream can be trusted.",
   stale_data: "The filing is outside the accepted recency window.",
-  rule_model_contradiction: "A configured rule and a traditional model point in opposite directions.",
+  rule_model_contradiction:
+    "A configured rule and a traditional model point in opposite directions.",
 };
 
 function verdictSentence(payload: AssessmentPayload): string {
@@ -66,7 +65,7 @@ function verdictSentence(payload: AssessmentPayload): string {
     if (blocking.length) {
       return `The system declined to decide because blocking failure state(s) were recorded: ${blocking.join(", ")}. No conclusion is asserted.`;
     }
-    return "The system declined to decide. Consult the recorded reason codes and failure states; no unsupported cause is inferred by the interface.";
+    return "The policy withheld a decision. See the recorded reasons and failures below.";
   }
   if (decision === "REVIEW") {
     return `The system routed this to human review. ${Math.max(0, material - verified)} of ${material} material paths could not be fully verified, or a recorded review condition prevented an automated disposition.`;
@@ -87,10 +86,7 @@ export function WhyDecision({ payload }: Props) {
   const verifier = agent?.role_review?.verifier;
 
   const codes = Array.from(
-    new Set([
-      ...(trace?.decision_reason_codes ?? []),
-      ...(agent?.fusion?.reason_codes ?? []),
-    ]),
+    new Set([...(trace?.decision_reason_codes ?? []), ...(agent?.fusion?.reason_codes ?? [])]),
   );
 
   const failures = [
@@ -104,12 +100,9 @@ export function WhyDecision({ payload }: Props) {
     <section className="panel whyPanel">
       <div className="panelHeading">
         <div>
-          <p className="kicker">Decision basis</p>
-          <h2>Why this decision</h2>
+          <h2>Decision rationale</h2>
         </div>
-        <p className="panelMeta">
-          {failure?.degraded ? "degraded run" : "nominal run"}
-        </p>
+        <p className="panelMeta">{failure?.degraded ? "degraded run" : "nominal run"}</p>
       </div>
 
       <p className="verdict">{verdictSentence(payload)}</p>
@@ -144,9 +137,9 @@ export function WhyDecision({ payload }: Props) {
             </ul>
           ) : (
             <p className="muted">
-              No blocking or review-level failure was recorded. Missing inputs, low coverage,
-              parser failure and provider failure are all first-class states here, so their absence
-              is meaningful.
+              No blocking or review-level failure was recorded. Missing inputs, low coverage, parser
+              failure and provider failure are all first-class states here, so their absence is
+              meaningful.
             </p>
           )}
 
@@ -154,7 +147,10 @@ export function WhyDecision({ payload }: Props) {
             <div className="verifierOutcome">
               <h4>Analyst · Critic · Verifier</h4>
               <p>
-                Verifier verdict <b className={verifier.status === "REJECTED" ? "rejected" : "accepted"}>{verifier.status}</b>
+                Verifier verdict{" "}
+                <b className={verifier.status === "REJECTED" ? "rejected" : "accepted"}>
+                  {verifier.status}
+                </b>
                 {typeof verifier.checked_claims === "number"
                   ? ` after checking ${verifier.checked_claims} claim(s)`
                   : ""}
@@ -174,24 +170,21 @@ export function WhyDecision({ payload }: Props) {
             </ul>
           ) : (
             <p className="muted">
-              Every metric required by the triggered rules was computable. Absence of a missing-value
-              note is not a completeness guarantee.
+              Every metric required by the triggered rules was computable. Absence of a
+              missing-value note is not a completeness guarantee.
             </p>
           )}
 
           <div className="coverageBreakdown">
             <h4>Evidence quality composition</h4>
-            <ul>
+            <dl className="ledger">
               {Object.entries(payload.confidence_components).map(([key, value]) => (
-                <li key={key}>
-                  <span>{key.replace(/_/g, " ")}</span>
-                  <i className="miniBar">
-                    <b style={{ width: `${Math.round(value * 100)}%` }} />
-                  </i>
-                  <em>{value.toFixed(2)}</em>
-                </li>
+                <div key={key}>
+                  <dt>{key.replace(/_/g, " ")}</dt>
+                  <dd>{value.toFixed(2)}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
             <p className="footnote">
               These components combine into the evidence-quality index. None of them is a
               probability that the decision is correct.
