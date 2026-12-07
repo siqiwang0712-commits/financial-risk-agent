@@ -28,8 +28,15 @@ def verify_historical() -> None:
         raise ValueError("v0.4.1 identities do not match their historical source")
 
 
-def build() -> dict:
-    value = previous.build()
+RELEASE = "6a6f2053dd168d74aa97533ad901af47a7a5023a"
+
+
+def released(path: Path) -> bytes:
+    return subprocess.check_output(["git", "show", f"{RELEASE}:{path.relative_to(ROOT).as_posix()}"], cwd=ROOT)
+
+
+def build(read_bytes=released) -> dict:
+    value = previous.build(read_bytes)
     value.pop("identity_sha256")
     value.update(release_identity="v0.4.2", scope="RELEASE_CANDIDATE_NOT_PUBLISHED_NOT_E5_FREEZE",
                  historical_release_source=BASE)
@@ -37,7 +44,7 @@ def build() -> dict:
         value[name]["status"] = "RELEASE_CANDIDATE_NOT_PUBLISHED"
     # The current implementation, including the changed verifier, stays bound.
     value["security_boundary_sources"] = {
-        name: previous._sha(ROOT / name)
+        name: previous._sha(ROOT / name, read_bytes)
         for name in (
             "backend/finrisk/assurance/engine.py", "backend/finrisk/assurance/semantics.py",
             "backend/finrisk/assurance/certificate.py", "backend/finrisk/assurance/evidence.py",
@@ -64,10 +71,14 @@ def main() -> int:
     args = parser.parse_args()
     verify_historical()
     expected = previous._canonical(build())
+    if OUTPUT.read_bytes() != released(OUTPUT) or OUTPUT.read_bytes() != expected:
+        raise SystemExit("historical v0.4.2 identity drift")
+    from scripts.preview_identity import check
+    check()
     if args.check:
         if not OUTPUT.is_file() or OUTPUT.read_bytes() != expected:
             raise SystemExit("v0.4.2 development runtime identity drift")
-        print("v0.4.1 historical / v0.4.2 current development identities: PASS")
+        print("v0.4.1 historical / v0.4.2 historical and live preview identities: PASS")
     else:
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT.write_bytes(expected)

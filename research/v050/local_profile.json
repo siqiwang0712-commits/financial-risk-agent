@@ -1,0 +1,102 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux",
+  "runs": [
+    {
+      "tests": 4,
+      "worlds": 16,
+      "method": "dependency",
+      "seconds": 0.0027097949996459647,
+      "peak_python_bytes": 15931,
+      "coverage": 0.375
+    },
+    {
+      "tests": 4,
+      "worlds": 16,
+      "method": "information",
+      "seconds": 0.0019463389999145875,
+      "peak_python_bytes": 11567,
+      "coverage": 0.375
+    },
+    {
+      "tests": 4,
+      "worlds": 16,
+      "method": "dp",
+      "seconds": 0.009172785999908228,
+      "peak_python_bytes": 29216,
+      "coverage": 0.375
+    },
+    {
+      "tests": 4,
+      "worlds": 16,
+      "method": "oracle",
+      "seconds": 0.022961109999414475,
+      "peak_python_bytes": 12624,
+      "coverage": 0.375
+    },
+    {
+      "tests": 6,
+      "worlds": 64,
+      "method": "dependency",
+      "seconds": 0.005234040000686946,
+      "peak_python_bytes": 12376,
+      "coverage": 0.375
+    },
+    {
+      "tests": 6,
+      "worlds": 64,
+      "method": "information",
+      "seconds": 0.004296156999771483,
+      "peak_python_bytes": 12376,
+      "coverage": 0.375
+    },
+    {
+      "tests": 6,
+      "worlds": 64,
+      "method": "dp",
+      "seconds": 0.07837640199977614,
+      "peak_python_bytes": 86848,
+      "coverage": 0.375
+    },
+    {
+      "tests": 6,
+      "worlds": 64,
+      "method": "oracle",
+      "seconds": 0.25270037300015247,
+      "peak_python_bytes": 14272,
+      "coverage": 0.375
+    },
+    {
+      "tests": 8,
+      "worlds": 256,
+      "method": "dependency",
+      "seconds": 0.021017073000621167,
+      "peak_python_bytes": 18040,
+      "coverage": 0.375
+    },
+    {
+      "tests": 8,
+      "worlds": 256,
+      "method": "information",
+      "seconds": 0.01934876900031668,
+      "peak_python_bytes": 18040,
+      "coverage": 0.375
+    },
+    {
+      "tests": 8,
+      "worlds": 256,
+      "method": "dp",
+      "seconds": 0.5887396829994032,
+      "peak_python_bytes": 190832,
+      "coverage": 0.375
+    },
+    {
+      "tests": 8,
+      "worlds": 256,
+      "method": "oracle",
+      "seconds": 2.3247340170000825,
+      "peak_python_bytes": 20208,
+      "coverage": 0.375
+    }
+  ]
+}

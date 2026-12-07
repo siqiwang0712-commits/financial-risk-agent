@@ -1,41 +1,33 @@
-<div align="center">
+# FinRisk · Evidence-Constrained Decision Intelligence
 
-<img src="docs/assets/finrisk-guardian-logo.png" alt="FinRisk Guardian logo" width="180" />
-
-<img src="docs/assets/finrisk-platform.svg" alt="FinRisk — evidence-grounded financial risk intelligence" width="100%" />
-
-# FinRisk
-
-### Evidence-grounded financial-risk analysis & decision assurance — v0.4.2
+**v0.5 Research Preview · Statistical Decision Assurance** | [简体中文](README.zh-CN.md) | [Stable v0.4.2](RELEASE_NOTES_v0.4.2.md)
 
 [![CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/Python-3.11%E2%80%933.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-d45b3e)](LICENSE)
 
-**A research system that separates financial-risk prediction from decision authorization.**
+FinRisk turns filing data into a proposed risk assessment. It checks whether the underlying evidence supports issuing that assessment and records the decision in a replayable certificate. Only a valid AssuranceResult can authorize the final decision. The 0–100 index is uncalibrated.
 
-English | [简体中文](README.zh-CN.md)
+**Four figures can depend on one filing.** In the example below, every single removal leaves enough evidence. Withdraw the filing and support disappears. The research SDK lets you inspect that dependency, plan the next check and screen fixed policies on independent calibration data. These tools have no authority to issue decisions.
 
-Release date: **v0.4.2 — 2026-10-19** ·
-[Release notes](RELEASE_NOTES_v0.4.2.md) · [Security and validation](docs/SECURITY_HARDENING_v0.4.2.md)
+## Run an offline example
 
-**Security & Reliability Patch · Released 2026-10-19.**
-This records the source-version release. GitHub Release creation, tagging and container
-publication are separate actions; this documentation update does not perform them.
-v0.4.1 research evidence is preserved. Default Assurance remains
-`HEURISTIC_POLICY / UNCALIBRATED`; E5 remains blocked/unfrozen.
+Use a Python 3.11 or 3.12 virtual environment. No API key is required.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) ·
-[Research results](#research-results) · [Documentation](#documentation)
+```sh
+python -m pip install -c requirements.lock ".[research]"
+python examples/preview.py
+```
 
-</div>
+The example computes a 4.95% one-sided upper bound for 59 hypothetical issues with zero errors, compares query orders and verifies an ABSTAIN certificate for missing source evidence. The live policy remains HEURISTIC_POLICY / UNCALIBRATED.
 
-> [!IMPORTANT]
-> **FinRisk is a research prototype.** v0.4 implements an Assurance Runtime, but that
-> implementation is not external validation. Its 0–100 risk index is an expert-designed,
-> `UNCALIBRATED` heuristic—not a bankruptcy probability, credit rating, fraud finding,
-> or investment recommendation. No production deployment, external validation,
-> regulatory approval, or production SLA is claimed.
+[Research guide](research/v050/README.md) · [Proofs and counterexamples](research/v050/THEOREM_AND_PROOF_REGISTRY.md) · [FinRiskBench](research/finriskbench/README.md) · [Quick start](#quick-start) · [Migration](research/v050/MIGRATION_GUIDE.md)
+
+![Source visibility, acquisition budgets and historical risk](research/v050/frontiers.svg)
+
+Left to right, an exact source game, 20 synthetic environments and 675 previously analyzed companies. At budget three the dependency heuristic trails information gain on coverage. See [costs, negative results and limitations](research/v050/EXPERIMENT_RESULTS.md). This is Level 1. E5 remains unfrozen on this baseline. A separate study branch records a protocol freeze with zero evaluated companies.
+
+![Workbench showing withheld authorization on bundled synthetic data](research/v050/workbench.png)
 
 ## What is FinRisk?
 

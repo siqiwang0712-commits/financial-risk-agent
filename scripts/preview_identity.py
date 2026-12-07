@@ -1,0 +1,47 @@
+"""Pin the live checkout separately from the historical release."""
+
+import json
+from pathlib import Path
+
+from scripts.generate_v042_runtime_identities import RELEASE, ROOT, build, previous
+
+FILE = ROOT / "research/v050/preview_identity.json"
+
+
+def current():
+    live = build(Path.read_bytes)
+    files = set(live["security_boundary_sources"])
+    files.update(
+        [
+            "requirements.lock",
+            ".github/workflows/ci.yml",
+            "frontend/components/AssurancePanel.tsx",
+            "scripts/preview_identity.py",
+            "scripts/generate_v042_runtime_identities.py",
+        ]
+    )
+    files.update(
+        p.relative_to(ROOT).as_posix()
+        for p in (ROOT / "backend/finrisk/assurance").glob("*.py")
+    )
+    return {
+        "base": RELEASE,
+        "status": "RESEARCH_ONLY",
+        "sources": {f: previous._sha(ROOT / f) for f in sorted(files)},
+        "policy": live["assurance_policy"],
+        "certificate": live["decision_certificate"],
+    }
+
+
+def check():
+    if json.loads(FILE.read_text()) != current():
+        raise SystemExit("preview identity drift")
+
+
+def main() -> int:
+    FILE.write_bytes(previous._canonical(current()))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

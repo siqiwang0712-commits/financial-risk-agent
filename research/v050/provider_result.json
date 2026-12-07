@@ -1,0 +1,60 @@
+{
+  "status": "RESEARCH_ONLY",
+  "archive": "5717558c2949812ed5a42fe27c2945b2c3f5642142ff6da418a8106264ee39f8",
+  "financials": {
+    "revenue": {
+      "matches": true,
+      "absent": [
+        "accession",
+        "concept",
+        "context_id",
+        "restated"
+      ]
+    },
+    "gross_profit": {
+      "matches": true,
+      "absent": [
+        "accession",
+        "concept",
+        "context_id",
+        "restated"
+      ]
+    },
+    "operating_income": {
+      "matches": true,
+      "absent": [
+        "accession",
+        "concept",
+        "context_id",
+        "restated"
+      ]
+    },
+    "net_income": {
+      "matches": true,
+      "absent": [
+        "accession",
+        "concept",
+        "context_id",
+        "restated"
+      ]
+    },
+    "eps_basic": {
+      "matches": true,
+      "absent": [
+        "accession",
+        "concept",
+        "context_id",
+        "restated"
+      ]
+    },
+    "eps_diluted": {
+      "matches": true,
+      "absent": [
+        "accession",
+        "concept",
+        "context_id",
+        "restated"
+      ]
+    }
+  }
+}

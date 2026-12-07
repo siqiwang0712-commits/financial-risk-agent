@@ -1,0 +1,257 @@
+{
+  "groups": {
+    "assets:large": {
+      "coverage": 1.0,
+      "issued": 622,
+      "locator_error": 0.001607717041800643,
+      "tasks": 622,
+      "value_unit_error": 0.001607717041800643
+    },
+    "assets:small": {
+      "coverage": 1.0,
+      "issued": 543,
+      "locator_error": 0.0,
+      "tasks": 543,
+      "value_unit_error": 0.0
+    },
+    "company_split:company_probe": {
+      "coverage": 1.0,
+      "issued": 388,
+      "locator_error": 0.0,
+      "tasks": 388,
+      "value_unit_error": 0.0
+    },
+    "company_split:development": {
+      "coverage": 1.0,
+      "issued": 777,
+      "locator_error": 0.001287001287001287,
+      "tasks": 777,
+      "value_unit_error": 0.001287001287001287
+    },
+    "missing:1": {
+      "coverage": 1.0,
+      "issued": 144,
+      "locator_error": 0.0,
+      "tasks": 144,
+      "value_unit_error": 0.0
+    },
+    "missing:10": {
+      "coverage": 1.0,
+      "issued": 24,
+      "locator_error": 0.0,
+      "tasks": 24,
+      "value_unit_error": 0.0
+    },
+    "missing:2": {
+      "coverage": 1.0,
+      "issued": 180,
+      "locator_error": 0.0,
+      "tasks": 180,
+      "value_unit_error": 0.0
+    },
+    "missing:3": {
+      "coverage": 1.0,
+      "issued": 210,
+      "locator_error": 0.0,
+      "tasks": 210,
+      "value_unit_error": 0.0
+    },
+    "missing:4": {
+      "coverage": 1.0,
+      "issued": 272,
+      "locator_error": 0.0,
+      "tasks": 272,
+      "value_unit_error": 0.0
+    },
+    "missing:5": {
+      "coverage": 1.0,
+      "issued": 150,
+      "locator_error": 0.006666666666666667,
+      "tasks": 150,
+      "value_unit_error": 0.006666666666666667
+    },
+    "missing:6": {
+      "coverage": 1.0,
+      "issued": 69,
+      "locator_error": 0.0,
+      "tasks": 69,
+      "value_unit_error": 0.0
+    },
+    "missing:7": {
+      "coverage": 1.0,
+      "issued": 20,
+      "locator_error": 0.0,
+      "tasks": 20,
+      "value_unit_error": 0.0
+    },
+    "missing:8": {
+      "coverage": 1.0,
+      "issued": 69,
+      "locator_error": 0.0,
+      "tasks": 69,
+      "value_unit_error": 0.0
+    },
+    "missing:9": {
+      "coverage": 1.0,
+      "issued": 27,
+      "locator_error": 0.0,
+      "tasks": 27,
+      "value_unit_error": 0.0
+    },
+    "sector:Aerospace": {
+      "coverage": 1.0,
+      "issued": 45,
+      "locator_error": 0.0,
+      "tasks": 45,
+      "value_unit_error": 0.0
+    },
+    "sector:Airlines": {
+      "coverage": 1.0,
+      "issued": 57,
+      "locator_error": 0.0,
+      "tasks": 57,
+      "value_unit_error": 0.0
+    },
+    "sector:Automotive": {
+      "coverage": 1.0,
+      "issued": 78,
+      "locator_error": 0.01282051282051282,
+      "tasks": 78,
+      "value_unit_error": 0.01282051282051282
+    },
+    "sector:Consumer Staples": {
+      "coverage": 1.0,
+      "issued": 87,
+      "locator_error": 0.0,
+      "tasks": 87,
+      "value_unit_error": 0.0
+    },
+    "sector:Energy": {
+      "coverage": 1.0,
+      "issued": 74,
+      "locator_error": 0.0,
+      "tasks": 74,
+      "value_unit_error": 0.0
+    },
+    "sector:Industrials": {
+      "coverage": 1.0,
+      "issued": 42,
+      "locator_error": 0.0,
+      "tasks": 42,
+      "value_unit_error": 0.0
+    },
+    "sector:Logistics": {
+      "coverage": 1.0,
+      "issued": 66,
+      "locator_error": 0.0,
+      "tasks": 66,
+      "value_unit_error": 0.0
+    },
+    "sector:Materials": {
+      "coverage": 1.0,
+      "issued": 81,
+      "locator_error": 0.0,
+      "tasks": 81,
+      "value_unit_error": 0.0
+    },
+    "sector:Media": {
+      "coverage": 1.0,
+      "issued": 72,
+      "locator_error": 0.0,
+      "tasks": 72,
+      "value_unit_error": 0.0
+    },
+    "sector:Pharmaceuticals": {
+      "coverage": 1.0,
+      "issued": 87,
+      "locator_error": 0.0,
+      "tasks": 87,
+      "value_unit_error": 0.0
+    },
+    "sector:Real Estate": {
+      "coverage": 1.0,
+      "issued": 63,
+      "locator_error": 0.0,
+      "tasks": 63,
+      "value_unit_error": 0.0
+    },
+    "sector:Retail": {
+      "coverage": 1.0,
+      "issued": 68,
+      "locator_error": 0.0,
+      "tasks": 68,
+      "value_unit_error": 0.0
+    },
+    "sector:Retail Pharmacy": {
+      "coverage": 1.0,
+      "issued": 48,
+      "locator_error": 0.0,
+      "tasks": 48,
+      "value_unit_error": 0.0
+    },
+    "sector:Semiconductors": {
+      "coverage": 1.0,
+      "issued": 45,
+      "locator_error": 0.0,
+      "tasks": 45,
+      "value_unit_error": 0.0
+    },
+    "sector:Technology": {
+      "coverage": 1.0,
+      "issued": 96,
+      "locator_error": 0.0,
+      "tasks": 96,
+      "value_unit_error": 0.0
+    },
+    "sector:Telecommunications": {
+      "coverage": 1.0,
+      "issued": 78,
+      "locator_error": 0.0,
+      "tasks": 78,
+      "value_unit_error": 0.0
+    },
+    "sector:Utilities": {
+      "coverage": 1.0,
+      "issued": 78,
+      "locator_error": 0.0,
+      "tasks": 78,
+      "value_unit_error": 0.0
+    },
+    "time_split:early": {
+      "coverage": 1.0,
+      "issued": 776,
+      "locator_error": 0.0,
+      "tasks": 776,
+      "value_unit_error": 0.0
+    },
+    "time_split:late": {
+      "coverage": 1.0,
+      "issued": 389,
+      "locator_error": 0.002570694087403599,
+      "tasks": 389,
+      "value_unit_error": 0.002570694087403599
+    },
+    "year:2021": {
+      "coverage": 1.0,
+      "issued": 387,
+      "locator_error": 0.0,
+      "tasks": 387,
+      "value_unit_error": 0.0
+    },
+    "year:2022": {
+      "coverage": 1.0,
+      "issued": 389,
+      "locator_error": 0.0,
+      "tasks": 389,
+      "value_unit_error": 0.0
+    },
+    "year:2023": {
+      "coverage": 1.0,
+      "issued": 389,
+      "locator_error": 0.002570694087403599,
+      "tasks": 389,
+      "value_unit_error": 0.002570694087403599
+    }
+  },
+  "median_assets": 96628000000.0
+}

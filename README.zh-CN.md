@@ -1,39 +1,33 @@
-<div align="center">
+# FinRisk · Evidence-Constrained Decision Intelligence
 
-<img src="docs/assets/finrisk-guardian-logo.png" alt="FinRisk Guardian 项目 Logo" width="180" />
-
-<img src="docs/assets/finrisk-platform.svg" alt="FinRisk——以证据为基础的金融风险智能平台" width="100%" />
-
-# FinRisk
-
-### 证据驱动的金融风险分析与决策保证——v0.4.2
+**v0.5 研究预览 · Statistical Decision Assurance**　|　[English](README.md)　|　[正式版 v0.4.2](RELEASE_NOTES_v0.4.2.md)
 
 [![CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml)
 [![Python 3.11–3.12](https://img.shields.io/badge/Python-3.11%E2%80%933.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-d45b3e)](LICENSE)
 
-**一个把金融风险预测与决策授权明确分开的研究系统。**
+FinRisk 从 SEC 申报文件计算风险指标，检查证据能否支持模型建议，并记录授权或拒绝的原因。只有通过当前策略验证的 AssuranceResult 才能产生最终决定。0–100 分指数未经概率校准。
 
-[English](README.md) | 简体中文
+**四个数字可能来自同一份文件。** 在研究示例中，逐项删除任何一个数字都不会改变结论，但撤销整份文件会使证据不足。新 SDK 可以模拟这类失效、比较下一项检查的价值，并在独立校准假设下筛选策略。它不会改动正式授权路径。
 
-发布日期：**v0.4.2 · 2026-10-19** ·
-[发布说明](RELEASE_NOTES_v0.4.2.md) · [安全与验证记录](docs/SECURITY_HARDENING_v0.4.2.md)
+## 离线演示
 
-**Security & Reliability Patch · 2026-10-19 发布。**
-这里记录源码版本的发布状态；创建 GitHub Release、tag 和发布容器镜像是独立操作，本次文档更新
-不执行这些操作。v0.4.1 历史研究证据
-保持不变。默认 Assurance 仍为 `HEURISTIC_POLICY / UNCALIBRATED`，E5 仍被阻塞且未冻结。
+在 Python 3.11 或 3.12 虚拟环境内执行，无需 API 密钥。
 
-[快速开始](#快速开始) · [工作原理](#工作原理) ·
-[研究概览](#研究概览) · [文档导航](#文档导航)
+```sh
+python -m pip install -c requirements.lock ".[research]"
+python examples/preview.py
+```
 
-</div>
+演示给出 59 次授权且零错误的单侧上界 4.95%，展示互补证据的查询顺序，并验证缺少原始引文时的 ABSTAIN 证书。该数字来自数学示例。当前策略仍为 HEURISTIC_POLICY / UNCALIBRATED。
 
-> [!IMPORTANT]
-> **FinRisk 是研究原型。** v0.4 已实现 Assurance Runtime，但实现本身并不等于外部验证。
-> 其 0–100 风险指数是专家设计且尚未校准
->（`UNCALIBRATED`）的启发式指标，不是破产概率、信用评级、舞弊认定或投资建议。
-> 本项目不声称已完成生产部署、外部验证、监管批准，也不承诺生产 SLA。
+[研究指南](research/v050/README.md) · [证明和反例](research/v050/THEOREM_AND_PROOF_REGISTRY.md) · [FinRiskBench](research/finriskbench/README.md) · [快速开始](#快速开始) · [迁移](research/v050/MIGRATION_GUIDE.md)
+
+![来源可见性、预算和历史风险曲线](research/v050/frontiers.svg)
+
+左图为精确计算，中图来自 20 个合成环境，右图使用已经公开分析过的 675 家公司。预算为 3 时，依赖感知启发式的平均覆盖低于信息增益策略。详见[成本、负结果和限制](research/v050/EXPERIMENT_RESULTS.md)。当前仅达到 Level 1。主分支 E5 未冻结，独立研究分支另有协议记录，评估样本仍为零。
+
+![工作台使用内置合成数据展示拒绝授权的原因](research/v050/workbench.png)
 
 ## 什么是 FinRisk？
 

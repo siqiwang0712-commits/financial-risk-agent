@@ -68,6 +68,8 @@ jobs:
         # including fail-closed tests for an incompatible replay runtime.
         if: matrix.python-version == '3.12'
         run: python -m scripts.verify_v042 --ci
+      - name: Replay research-only assurance experiments and filing certificates
+        run: python -m research.v050.check
   frontend:
     runs-on: ubuntu-latest
     defaults:

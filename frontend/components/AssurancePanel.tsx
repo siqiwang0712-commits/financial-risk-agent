@@ -6,7 +6,7 @@ interface Props {
 }
 
 function State({ label, value }: { label: string; value: string }) {
-  const tone = /VERIFIED|STABLE|IN_REFERENCE|PASSED/.test(value)
+  const tone = /^(VERIFIED|STABLE|IN_REFERENCE|PASSED)$/.test(value)
     ? "ok"
     : /FAILED|FRAGILE|OUTSIDE|INSUFFICIENT/.test(value)
       ? "bad"
@@ -53,9 +53,9 @@ export function AssurancePanel({ assurance, certificate }: Props) {
       <details>
         <summary>Evidence fragility</summary>
         <p>
-          Largest single-evidence score impact: <b>{fragility.largest_single_evidence_impact ?? "N/A"}</b> · Decision flips: <b>{fragility.decision_flip_count}</b>
+          Largest single-evidence score impact: <b>{fragility.largest_single_evidence_impact ?? "N/A"}</b> · Proposal flips: <b>{fragility.decision_flip_count}</b>
         </p>
-        <p>This deterministic ablation does not rerun the LLM or acquire new evidence.</p>
+        <p>Each check removes one evidence item and recomputes the proposal. Shared-source outages and statistical risk bounds are outside this certificate.</p>
       </details>
 
       <details>
