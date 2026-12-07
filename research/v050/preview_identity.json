@@ -37,7 +37,7 @@
   "backend/finrisk/assurance/evidence.py": "3048a7bbd2c22ced6b269ee9e0a38218704a78bfea905fb4f11e09fc756c3277",
   "backend/finrisk/assurance/evidence_graph.py": "3b9feb32e58972d0bce25b1579c3c08ed6ab95f37989c5f9685b9e21ff7e5930",
   "backend/finrisk/assurance/fragility.py": "011e84dcf077d2d213686d558be6fba26600c08cd1f0fd787fb46eeec3eaefc8",
-  "backend/finrisk/assurance/frontier.py": "5e032e52e4bfefe1565aa1da1457cc6f8663704752b7f9ed62d9d63e361033af",
+  "backend/finrisk/assurance/frontier.py": "0e354c343e999abd8fab58994ef9978df5a978f43f00282f2c3e0bc8df5f4c69",
   "backend/finrisk/assurance/policy.py": "44f2f20502ee9e5fa5c59ded5618812f117852a053f172ba69e67d327ed9ce2c",
   "backend/finrisk/assurance/provider.py": "d54c439ee724630b479602f60911638644abbac04297cd4261e80f01150b2f7f",
   "backend/finrisk/assurance/reason_codes.py": "7b4cc2c9d6ee5a491b933fcbcaf0827eee0e2c2d2afd9e9d6f6a577eb70adf9f",

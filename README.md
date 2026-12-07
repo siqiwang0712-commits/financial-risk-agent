@@ -8,6 +8,14 @@
 
 FinRisk turns filing data into a proposed risk assessment. It checks whether the underlying evidence supports issuing that assessment and records the decision in a replayable certificate. Only a valid AssuranceResult can authorize the final decision. The 0–100 index is uncalibrated.
 
+[Interactive lab](https://financial-risk-agent.vercel.app/#lab) · [Mathematics](research/v050/CORE_THEORY.md) · [Evidence and release status](research/v050/CORE_CLOSURE_MATRIX.md)
+
+**What is a second check worth?** In a two-signal model it can leave full-coverage accuracy unchanged and still make a low-error subset affordable. On 675 exposed historical model outputs, optimizing query order improved coverage over information gain in 12 of 36 budget and risk settings. The other 24 tied. Both methods knew the empirical outcome table. This is an offline optimization result.
+
+![Coverage across two fee schedules and three risk caps](research/v050/core.svg)
+
+Each column has its own risk cap. The first uses a smaller vertical scale. Curves overlap where methods tie. [Reproduce the grid](research/v050/CORE_PROTOCOL.md) with `python -m research.v050.core --check` after installing the research extra.
+
 **Four figures can depend on one filing.** In the example below, every single removal leaves enough evidence. Withdraw the filing and support disappears. The research SDK lets you inspect that dependency, plan the next check and screen fixed policies on independent calibration data. These tools have no authority to issue decisions.
 
 ## Run an offline example

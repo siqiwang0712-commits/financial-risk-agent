@@ -2,6 +2,7 @@
 
 import math
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 
@@ -84,7 +85,11 @@ def frontier(
         and math.isclose(math.fsum(w.weight for w in worlds), 1, rel_tol=1e-12)
     ):
         raise ValueError("invalid planning problem")
-    rows, cols, values, actions = [], [], [], []
+    rows, cols, values = [], [], []
+    actions: list[tuple[tuple[tuple[int, int], ...], str, int, float, int, int]] = []
+    queue: list[
+        tuple[tuple[tuple[int, int], ...], Sequence[Scenario], int | None, float]
+    ]
     queue = [((), worlds, None, 1.0)]
 
     def stats(group):

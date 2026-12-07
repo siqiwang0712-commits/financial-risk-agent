@@ -28,3 +28,19 @@
 @media(max-width:980px){.labGrid{grid-template-columns:1fr}.appHeader .brand small{display:none}.branches{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.lab section{padding:40px 5vw}.labNav button{flex:1 1 42%}.labGrid>div{padding:20px}.heroEyebrow{line-height:1.6}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+/* Override the three-column assurance hierarchy at the same specificity. */
+@media(max-width:980px){
+  .decisionHero.assuranceHierarchy{grid-template-columns:minmax(0,1fr);gap:18px}
+  .decisionHero.assuranceHierarchy>div,.caseSection .tabBody{min-width:0;overflow-wrap:anywhere}
+  .caseSection .tabBody{overflow-x:auto}
+  .appHeader .appNav{display:flex;gap:14px;flex-wrap:wrap}
+}
+@media(max-width:720px){
+  .appHeader{flex-wrap:wrap;gap:12px;padding-block:14px}
+  .appHeader .appNav{order:3;width:100%;gap:10px;justify-content:space-between}
+  .appHeader .appNav a{font-size:10px;padding:6px 0}
+  .heroConsole,.heroCopy,.consoleEntity>*{min-width:0;overflow-wrap:anywhere}
+  .consoleEntity,.consoleScore,.heroConsole>header,.heroConsole>footer{flex-wrap:wrap}
+  .showcaseHero{grid-template-columns:minmax(0,1fr)}
+  .lab section,.caseSection{scroll-margin-top:130px}
+}
