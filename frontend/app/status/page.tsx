@@ -22,8 +22,7 @@ export default function Page() {
           </p>
           <p>
             The <Link href="/filings">filing audit</Link> reads cached facts. The workbench shows a
-            synthetic company. The public website does not submit filings or run a live financial
-            assessment.
+            synthetic company. The <Link href="/analyze">online review</Link> retrieves public annual reports. Private uploads stay in the enterprise workspace.
           </p>
           <p>
             Scores do not estimate default probabilities or credit ratings. A valid assurance result

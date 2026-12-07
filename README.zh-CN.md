@@ -2,13 +2,15 @@
 
 # FinRisk
 
-Evidence-Constrained Decision Intelligence
+基于财报证据的企业财务分析与风险复核。
 
-FinRisk 核查财报证据是否足以支持一项风险判断。决策证书记录策略允许给出的结论、暂缓判断的原因和当时可用的证据。
+[在线分析](https://financial-risk-agent.vercel.app/analyze) · [完整样例](https://financial-risk-agent.vercel.app/examples) · [私有工作区](docs/WORKSPACE.md) · [研究索引](research/v050/README.md) · [English](README.md)
 
-[v0.5 研究预览 · Level 1](https://financial-risk-agent.vercel.app/status) · [稳定版 v0.4.2](RELEASE_NOTES_v0.4.2.md) · [English](README.md)
+选择 OpenAI 或 DeepSeek，输入对应服务的 API Key 和股票代码（例如 AAPL），点击 **Analyze company**。系统读取 SEC 年报、比较两期数据并核对披露原文。无需注册或安装软件。离开页面前可下载 PDF 报告、指标 CSV、分析 JSON 和决策证书。
 
-打开[财报审计](https://financial-risk-agent.vercel.app/filings)，可以看到 Apple 的缓存金额与资产负债表一致，日期却有出入。查看[暂缓判断的证书](https://financial-risk-agent.vercel.app/certificates)，或在[工作台](https://financial-risk-agent.vercel.app/workbench)追踪一个合成案例的判断过程。
+Apple 和 Home Depot 样例无需密钥，采用真实财报和确定性分析，未调用付费模型。Apple 经营现金流同比增长 30.2%，但流动比率仅为 1.02 倍。报告说明了为什么短期流动性仍值得复核。
+
+[使用与部署](docs/ONLINE.md) · [v0.5 验收记录](V050_FINAL_PRODUCT_AUDIT.md) · [稳定版 v0.4.2](RELEASE_NOTES_v0.4.2.md)
 
 ## 在私有工作区分析企业
 

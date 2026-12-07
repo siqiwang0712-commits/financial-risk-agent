@@ -355,7 +355,7 @@ export function Online({ sample = false }: { sample?: boolean }) {
           "Content-Type": "application/json",
           "Idempotency-Key": crypto.randomUUID(),
         },
-        credentials: "omit",
+        credentials: "same-origin",
         redirect: "error",
         cache: "no-store",
         signal: ctl.signal,

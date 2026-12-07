@@ -2,13 +2,15 @@
 
 # FinRisk
 
-Evidence-Constrained Decision Intelligence
+Evidence-grounded financial analysis and risk review.
 
-FinRisk checks whether filing evidence supports a proposed financial assessment. A decision certificate records what the policy allowed, what it withheld and why.
+[Analyze online](https://financial-risk-agent.vercel.app/analyze) · [Read a complete sample](https://financial-risk-agent.vercel.app/examples) · [Private workspace](docs/WORKSPACE.md) · [Research](research/v050/README.md) · [简体中文](README.zh-CN.md)
 
-[v0.5 Research Preview · Level 1](https://financial-risk-agent.vercel.app/status) · [Stable v0.4.2](RELEASE_NOTES_v0.4.2.md) · [简体中文](README.zh-CN.md)
+Choose OpenAI or DeepSeek, enter your own key and a ticker such as AAPL, then select **Analyze company**. FinRisk retrieves annual SEC filings, compares financial statements and checks disclosure quotes. Download the PDF, metrics CSV, analysis JSON and decision certificate before leaving the page. No account or installation is required.
 
-Open the [filing audit](https://financial-risk-agent.vercel.app/filings). Apple’s cached amounts agree with its balance sheet, but their dates differ. Inspect the [saved abstention](https://financial-risk-agent.vercel.app/certificates) or follow a synthetic case in the [workbench](https://financial-risk-agent.vercel.app/workbench).
+The Apple and Home Depot reports open without a key. Both use public filings and deterministic financial analysis. Neither includes a paid model review. For Apple, operating cash flow grew 30.2% while the current ratio was only 1.02×. The report explains why liquidity still merits review.
+
+[Online guide and deployment](docs/ONLINE.md) · [v0.5 verification](V050_FINAL_PRODUCT_AUDIT.md) · [Stable v0.4.2](RELEASE_NOTES_v0.4.2.md)
 
 ## Analyze a company privately
 
