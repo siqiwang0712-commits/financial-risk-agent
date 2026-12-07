@@ -6,7 +6,7 @@ import json
 
 from fastapi.responses import Response
 
-from .report import render_pdf
+from .report import annual_pdf, render_pdf
 
 
 def management(a):
@@ -57,11 +57,14 @@ def cell(v):
 
 def export_response(record, kind):
     a = record["assessment"]
-    f = a["filing"]
+    f = record.get("filing") or a["filing"]
     m = record["management"]
     b = record["certificate"]
     ext = kind
-    if kind == "pdf":
+    if kind == "pdf" and "overview" in record:
+        body = annual_pdf(record)
+        mime = "application/pdf"
+    elif kind == "pdf":
         buf = io.BytesIO()
         lines = [
             "FINRISK   /   MANAGEMENT REPORT",

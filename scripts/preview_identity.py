@@ -15,6 +15,11 @@ def current():
         [
             "requirements.lock",
             "backend/finrisk/acquire.py",
+            "backend/finrisk/online.py",
+            "backend/finrisk/gateway.py",
+            "backend/finrisk/inline.py",
+            "backend/finrisk/report.py",
+            "backend/finrisk/xbrl.py",
             "backend/finrisk/filings.json",
             "backend/finrisk/client.py",
             "backend/finrisk/exports.py",

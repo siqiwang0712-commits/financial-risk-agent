@@ -63,3 +63,74 @@ def render_pdf(lines,target,title):
             c.setFont("Helvetica-Bold" if line.isupper() else "Helvetica",9)
             c.drawString(40,y,line);y-=12
     footer();c.save()
+
+
+def annual_pdf(record):
+    """Render the same verified record used by the browser, including source locators."""
+    from io import BytesIO
+    from xml.sax.saxutils import escape
+
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Table,
+        TableStyle,
+    )
+
+    buf=BytesIO()
+    a,f,c=record["assessment"],record["filing"],record["certificate"]
+    doc=SimpleDocTemplate(buf,pagesize=A4,leftMargin=40,rightMargin=40,topMargin=58,bottomMargin=50,title=a["company"]+" | Annual financial review",author="FinRisk")
+    green=colors.HexColor("#123e32")
+    story=[]
+    def para(s,size=10):
+        return Paragraph(escape(str(s)),ParagraphStyle("report",fontName="Times-Bold" if size>12 else "Helvetica",fontSize=size,leading=size*1.3,textColor=green,spaceBefore=8 if size>12 else 0,spaceAfter=5,keepWithNext=size>12))
+    def put(s,size=10): story.append(para(s,size))
+    def table(rows,width):
+        style=TableStyle([("BACKGROUND",(0,0),(-1,0),green),("TEXTCOLOR",(0,0),(-1,0),colors.white),("FONTSIZE",(0,0),(-1,-1),8),("VALIGN",(0,0),(-1,-1),"TOP"),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.HexColor("#edf3ef"),colors.white]),("TOPPADDING",(0,0),(-1,-1),3),("BOTTOMPADDING",(0,0),(-1,-1),1)])
+        story.append(Table([rows[0]]+[[para(x,8) for x in row] for row in rows[1:]],colWidths=width,repeatRows=1,style=style))
+    def frame(canvas,doc):
+        canvas.setFillColor(green)
+        canvas.setFont("Helvetica-Bold",9)
+        canvas.drawString(46,810,"FINRISK     /     ANNUAL FINANCIAL REVIEW")
+        canvas.drawRightString(549,810,f["period"])
+        canvas.setFont("Helvetica",8)
+        canvas.drawString(46,28,f["accession"]+"   /   "+c["created_at"][:10])
+        canvas.drawRightString(549,28,str(doc.page))
+    put(a["company"],23)
+    put(f'{f["form"]}   /   Period ended {f["period"]}   /   Decision   {a["final_decision"]}')
+    put("Executive summary",15)
+    put(" ".join(record["management"]["findings"]))
+    put("Financial overview",15)
+    table([["Indicator",f["period"],(f["previous"] or {}).get("period","Previous"),"Change"]]+record["overview"],[145,119,119,119])
+    put("Amounts in USD millions. Margin changes in percentage points. Ratios use unrounded figures.",8)
+    story.append(PageBreak())
+    put("Risk findings and review priorities",18)
+    for rule in a["triggered_rules"]:
+        put(f'{rule["severity"].upper()}   /   {rule["rule_id"]}   {rule["rationale"]}')
+        put(" · ".join(map(str,rule["evidence"])),9)
+    if not a["triggered_rules"]:put("No rule triggered on the available inputs.")
+    put("Financial screens",15)
+    for v in a["models"]:put(f'{v["name"]}   {v["output"] if v["output"] is not None else "—"}   {v["interpretation"]} · {v["applicability"]}',9)
+    put("Disclosure review",15)
+    put(f'{f["model"]} / {f["narrative"]} · HTML text blocks, 6,000 characters each.')
+    for d in record["disclosures"]:
+        put(d["claim"])
+        put(f'Block {d["evidence"]["page"]} · {d["evidence"]["source_text"]}',9)
+    for q in record["excerpts"]:put(f'Filing · {q["topic"]} · block {q["page"]}   {q["text"]}',9)
+    put("Decision and evidence",15)
+    put(f'Proposal {a["proposed_decision"]}   /   Final {a["final_decision"]}   /   {c["calibration_status"]}')
+    put(" · ".join(a["assurance"]["reason_codes"]),8)
+    put(f["url"],8)
+    put(c["policy_version"]+"   /   "+c["certificate_hash"],8)
+    story.append(PageBreak())
+    put("Appendix   /   Calculations",18)
+    table([["Indicator","Value","Formula or limitation"]]+[[k,format(v["value"],".7g") if v["value"] is not None else "—",v["formula"] if v["value"] is not None else v["missing_reason"]] for k,v in a["metrics"].items()],[140,92,270])
+    put("Source amounts   /   USD",15)
+    for s in f["derivations"]+f["conflicting_facts"]:put(s,8)
+    table([["XBRL concept","Period end","Context","USD"]]+[[v["concept"],v["end"],v["context"] or "Unmatched",f'{v["amount"]:,.0f}'] for v in f["facts"]],[242,75,78,107])
+    doc.build(story,onFirstPage=frame,onLaterPages=frame)
+    return buf.getvalue()

@@ -176,7 +176,7 @@ def analyze_worker(queue, root, params, pdf):
                 )
             name, fy, current, previous, refs, meta, pages = data
             state = agent.run(
-                name, fy, current, previous, pages, meta["url"], source_map=refs
+                name, fy, current, previous, pages, meta["url"], entity_type=meta.get("entity_type", "industrial"), source_map=refs
             )
         if state.status == "FAILED":
             raise SelectionError(

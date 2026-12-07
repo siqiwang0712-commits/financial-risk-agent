@@ -1,5 +1,6 @@
 """Source selection for the workspace. Annual facts stay bound to the chosen filing."""
 
+import hashlib
 import json
 import re
 from collections import defaultdict
@@ -8,6 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from .domain import Evidence
+from .inline import inline_index
 from .xbrl import SEC_ARCHIVES, SecClient, parse_companyfacts
 
 CACHE = json.loads(Path(__file__).with_name("filings.json").read_text())
@@ -106,6 +108,12 @@ def resolve(client, query):
         for r in rows
         if key.casefold() in (r["ticker"].casefold(), r["title"].casefold())
     }
+    if not matches and len(key) >= 3:
+        matches = {
+            client._normalize_cik(r["cik_str"])
+            for r in rows
+            if re.match(re.escape(key) + r"\b", r["title"], re.IGNORECASE)
+        }
     if len(matches) != 1:
         raise SelectionError(
             "Company name is ambiguous or unknown. Supply an exact ticker or CIK."
@@ -113,7 +121,9 @@ def resolve(client, query):
     return matches.pop()
 
 
-def annual(client: SecClient, query, year=None, accession=None):
+def annual(
+    client: SecClient, query, year=None, accession=None, *, progress=lambda _: None
+):
     cik = resolve(client, query)
     sub = client.submissions(cik)
     raw = client.companyfacts(cik)
@@ -121,6 +131,7 @@ def annual(client: SecClient, query, year=None, accession=None):
         raise SelectionError("SEC issuer identifiers disagree.")
     recent = sub["filings"]["recent"]
     filings = {}
+    amendments = []
     if accession:
         if accession not in recent["accessionNumber"]:
             raise SelectionError("No matching accession in recent filings.")
@@ -149,6 +160,17 @@ def annual(client: SecClient, query, year=None, accession=None):
             continue
         if year and end.year > year:
             continue
+        if form == "10-K/A" and not accession:
+            amendments.append(
+                {
+                    "accession": acc,
+                    "period": str(end),
+                    "filed": str(filed),
+                    "url": f"{SEC_ARCHIVES}/{int(cik)}/{acc.replace('-', '')}/{doc}",
+                    "form": form,
+                }
+            )
+            continue
         if end.year not in filings or filed.isoformat() > filings[end.year]["filed"]:
             filings[end.year] = {
                 "period": str(end),
@@ -163,67 +185,210 @@ def annual(client: SecClient, query, year=None, accession=None):
             "No matching annual filing. Quarterly and annual figures cannot be combined."
         )
     filing = filings[fy]
-    # Filter before alias resolution so an amendment or another context cannot win by date.
-    for taxonomy in raw["facts"].values():
-        for concept in taxonomy.values():
-            units = concept["units"]
-            concept["units"] = {
-                "USD": [
-                    v
-                    for v in units.get("USD", [])
-                    if any(
-                        v.get("accn") == r["accession"]
-                        and v.get("end") == r["period"]
-                        and v.get("filed") == r["filed"]
-                        and v.get("form") == r["form"]
-                        for y, r in filings.items()
-                        if y in (fy, fy - 1)
-                    )
-                ]
-            }
-    values = parse_companyfacts(raw, [fy, fy - 1])
+    progress("Normalizing financial facts")
+    gaap = raw["facts"].get("us-gaap", {})
+    for amendment in sorted(amendments, key=lambda r: r["filed"]):
+        # Many amendments only add signatures or governance disclosures.
+        if (
+            amendment["period"] == filing["period"]
+            and amendment["filed"] >= filing["filed"]
+            and all(
+                any(
+                    x.get("accn") == amendment["accession"]
+                    and x.get("end") == filing["period"]
+                    for x in gaap.get(k, {}).get("units", {}).get("USD", [])
+                )
+                for k in (
+                    "Assets",
+                    "NetIncomeLoss",
+                    "NetCashProvidedByUsedInOperatingActivities",
+                )
+            )
+        ):
+            filing = filings[fy] = amendment
+    pages = {}
+    index = {}
+    digest = None
+    try:
+        html = client.get_bytes(filing["url"])
+        digest = hashlib.sha256(html).hexdigest()
+        index = inline_index(html, cik)
+        parser = FilingText()
+        parser.feed(html.decode("utf-8", "replace"))
+        body = " ".join(" ".join(parser.parts).split())
+        pages = {
+            i + 1: body[j : j + 6000] for i, j in enumerate(range(0, len(body), 6000))
+        }
+    except (OSError, RuntimeError, ValueError):
+        pass
+    prior = filings.get(fy - 1)
+    if (
+        prior
+        and not 350
+        <= (
+            date.fromisoformat(filing["period"]) - date.fromisoformat(prior["period"])
+        ).days
+        <= 378
+    ):
+        prior = None
+
+    # Normalize the year to period end only after binding all issuer/filing fields.
+    # Prefer comparative columns from the selected report as one coherent vintage.
+    def extract(report, period):
+        bound = {}
+        for k, concept in gaap.items():
+            rows = [
+                dict(v, fy=int(period[:4]))
+                for v in concept["units"].get("USD", [])
+                if v.get("accn") == report["accession"]
+                and v.get("end") == period
+                and v.get("filed") == report["filed"]
+                and v.get("form") == report["form"]
+                and not v.get("segment")
+                and not v.get("dimensions")
+            ]
+            if rows:
+                bound[k] = {"units": {"USD": rows}}
+        return parse_companyfacts(
+            {"cik": cik, "facts": {"us-gaap": bound}}, [int(period[:4])]
+        )
+
+    values = extract(filing, filing["period"])
+    comparative = False
+    changed = []
+    if prior:
+        old = extract(prior, prior["period"])
+        latest = extract(filing, prior["period"])
+        comparative = all(
+            any(v.line_item == k for v in latest)
+            for k in ("total_assets", "net_income")
+        )
+        if comparative:
+            original = {v.line_item: v.value for v in old}
+            changed = [
+                v.line_item
+                for v in latest
+                if v.line_item in original and v.value != original[v.line_item]
+            ]
+        values += latest if comparative else old
     figures = defaultdict(dict)
     refs = defaultdict(list)
     conflicts = []
+    facts = []
     for v in values:
-        if v.restated:
-            conflicts.append(v.line_item)
-            continue
         if v.source_type == "sec_xbrl_derived":
             continue
+        source = filing if v.accession == filing["accession"] else prior
+        concept = f"{v.taxonomy}:{v.concept}"
+        matches = (
+            index.get((concept, v.period_start, v.period_end), {})
+            if source is filing
+            else {}
+        )
+        if v.restated or (matches and (len(matches) != 1 or v.value not in matches)):
+            conflicts.append(f"{v.fiscal_year} {v.line_item}")
+            continue
+        context = matches.get(v.value)
         figures[v.fiscal_year][v.line_item] = v.value
+        facts.append(
+            {
+                "item": v.line_item,
+                "amount": v.value,
+                "concept": concept,
+                "context": context,
+                "start": v.period_start,
+                "end": v.period_end,
+                "unit": "USD",
+                "accession": v.accession,
+                "url": source["url"],
+            }
+        )
         refs[v.line_item].append(
             Evidence(
-                filings[v.fiscal_year]["url"],
+                source["url"],
                 0,
                 v.source_text,
                 v.fiscal_year,
                 value=v.value,
                 unit="USD",
                 period=v.period_end,
-                verification_status="located",
+                verified=bool(context),
+                verification_status="verified" if context else "located",
             )
         )
-    if not figures[fy]:
-        raise SelectionError(
-            "No compatible USD facts in that accession. Try the original filing or a PDF."
+    derivations = []
+    for y, amounts in figures.items():
+
+        def derive(key, left, right, sign=1, amounts=amounts, y=y):
+            amounts[key] = amounts[left] + sign * amounts[right]
+            refs[key] = [
+                e for item in (left, right) for e in refs[item] if e.fiscal_year == y
+            ] + [e for e in refs[key] if e.fiscal_year != y]
+            derivations.append(
+                f"{y} {key} = {left} {'+' if sign == 1 else '-'} {right}"
+            )
+
+        if (
+            "gross_profit" not in amounts
+            and {"revenue", "cost_of_revenue"} <= amounts.keys()
+        ):
+            derive("gross_profit", "revenue", "cost_of_revenue", -1)
+        # LongTermDebt includes current maturities, but excludes short borrowings.
+        short = next(
+            (
+                f
+                for f in facts
+                if f["item"] == "short_term_debt" and f["end"][:4] == str(y)
+            ),
+            None,
         )
+        if short and short["concept"].endswith(":LongTermDebtCurrent"):
+            amounts.pop("short_term_debt")
+        if "short_term_debt" not in amounts and "commercial_paper" in amounts:
+            amounts["short_term_debt"] = amounts["commercial_paper"]
+            refs["short_term_debt"] = [
+                e for e in refs["short_term_debt"] if e.fiscal_year != y
+            ] + [e for e in refs["commercial_paper"] if e.fiscal_year == y]
+        if "total_debt" in amounts:
+            amounts["term_debt"] = amounts.pop("total_debt")
+            refs["term_debt"].extend(
+                e for e in refs["total_debt"] if e.fiscal_year == y
+            )
+        elif {"current_maturities", "long_term_debt"} <= amounts.keys():
+            derive("term_debt", "current_maturities", "long_term_debt")
+        if "term_debt" in amounts and "short_term_debt" in amounts:
+            derive("total_debt", "term_debt", "short_term_debt")
+        elif (
+            "current_maturities" in amounts
+            and "long_term_debt" in amounts
+            and "short_term_debt" not in amounts
+        ):
+            amounts["short_term_debt"] = amounts["current_maturities"]
+        elif "short_term_debt" in amounts and "long_term_debt" in amounts:
+            # Without a current-maturity amount the two components are incomplete.
+            amounts["borrowings"] = amounts.pop("short_term_debt")
+    if not figures[fy]:
+        raise SelectionError("No compatible USD facts in the selected annual filing.")
+    sic = int(sub.get("sic") or 0)
     meta = {
         "source": "SEC",
         "cik": cik,
         **filing,
         "conflicting_facts": conflicts,
-        "previous": filings.get(fy - 1),
+        "previous": prior,
+        "entity_type": "financial_institution"
+        if 6000 <= sic < 6800
+        else "industrial"
+        if 2000 <= sic < 4000
+        else "non_manufacturer",
+        "sic": sic,
+        "facts": facts,
+        "derivations": derivations,
+        "comparative_columns": comparative,
+        "changed_comparatives": changed,
+        "amendments": [a for a in amendments if a["period"] == filing["period"]],
+        "html_sha256": digest,
+        "text_unavailable": not pages,
+        "text_locator": "HTML text blocks of 6000 characters, not PDF pages",
     }
-    pages = {}
-    try:
-        parser = FilingText()
-        parser.feed(client.get_bytes(filing["url"]).decode("utf-8", "replace"))
-        body = " ".join(" ".join(parser.parts).split())
-        pages = {
-            i + 1: body[j : j + 6000] for i, j in enumerate(range(0, len(body), 6000))
-        }
-    except (OSError, RuntimeError, ValueError):
-        meta["text_unavailable"] = True
-    meta["text_locator"] = "HTML text blocks of 6000 characters, not PDF pages"
     return sub["name"], fy, figures[fy], figures.get(fy - 1), dict(refs), meta, pages

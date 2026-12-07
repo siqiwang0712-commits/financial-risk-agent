@@ -38,9 +38,12 @@ CONCEPTS: dict[str, tuple[str, ...]] = {
     "shareholder_equity": ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
     "retained_earnings": ("RetainedEarningsAccumulatedDeficit",),
     "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "Revenues"),
+    "cost_of_revenue": ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"),
+    "commercial_paper": ("CommercialPaper",),
+    "current_maturities": ("LongTermDebtCurrent",),
     "gross_profit": ("GrossProfit",),
     "operating_income": ("OperatingIncomeLoss",),
-    "interest_expense": ("InterestExpenseNonOperating", "InterestAndDebtExpense"),
+    "interest_expense": ("InterestExpenseNonOperating", "InterestAndDebtExpense", "InterestExpense", "InterestExpenseDebt"),
     "pretax_income": ("IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",),
     "net_income": ("NetIncomeLoss", "ProfitLoss"),
     "operating_cash_flow": ("NetCashProvidedByUsedInOperatingActivities",),
@@ -50,6 +53,7 @@ CONCEPTS: dict[str, tuple[str, ...]] = {
 }
 
 INSTANT_ITEMS = {
+    "commercial_paper", "current_maturities",
     "cash", "accounts_receivable", "inventory", "current_assets", "total_assets",
     "accounts_payable", "current_liabilities", "short_term_debt", "long_term_debt",
     "total_debt", "total_liabilities", "shareholder_equity", "retained_earnings",
@@ -171,6 +175,7 @@ class SecClient:
                 if exc.code==403:raise RuntimeError("SEC rejected this network with HTTP 403; do not bypass Fair Access controls") from exc
                 if exc.code not in {429,500,502,503,504} or attempt>=self.max_retries:raise
                 retry_after=exc.headers.get("Retry-After")
+                if retry_after and retry_after.isdigit() and int(retry_after)>8:raise
                 time.sleep(float(retry_after) if retry_after and retry_after.isdigit() else min(2**attempt,8))
             except urllib.error.URLError:
                 if attempt>=self.max_retries:raise
@@ -312,6 +317,8 @@ def _annual_candidates(entries: list[dict[str, Any]], fiscal_year: int, instant:
         except (KeyError, TypeError, ValueError):
             continue
         if period_end.year != fiscal_year:
+            continue
+        if instant and item.get("start"):
             continue
         if not instant:
             try:
