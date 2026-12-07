@@ -1,28 +1,43 @@
-# FinRisk v0.5 private workspace audit
+# FinRisk v0.5 · Online annual review
 
-Baseline `cf025ca` on preview/v0.5-statistical-assurance. Stable package and main remain v0.4.2. This is a Level 1 research preview. The public site has no private upload capability.
+Baseline 17fb65e. Web revision fe939a7, Python package bccc00b. Stable main and the historical release remain unchanged.
 
-## Verified workflow
+## Workflow
 
-- [Local operator](docs/WORKSPACE.md) provisions a tenant, server-side credentials and individual login codes. One OpenAI key configures optional excerpt review. PostgreSQL, an SEC contact for live access, authorized file handling, backups and access provisioning remain operator responsibilities. No external provider key was used for qualification.
-- [Workspace](backend/finrisk/workspace.py) calls the existing agent and pipeline. It binds recurring SEC identities to tenant and CIK. User-confirmed PDF identities are separate. Existing arbitrary entity names are never silently merged. The service rechecks scoped snapshot hashes, bundle and assurance before each report download. Research mechanisms retain their previous authority.
-- A local analyst signed in, submitted AAPL, downloaded PDF, CSV and both JSON files, requested review and submitted a searchable test PDF. A second principal opened a case and added findings. The saved record reopened after restart. The private browser run used a migrated PostgreSQL database and production Next build. A separate [SDK](backend/finrisk/client.py) run used one FinRisk key. AAPL 2021 flagged the date mismatch. AAPL 2023 yielded 2 of 22 metrics, a current ratio of 0.988012 and ABSTAIN. These exposed historical records cannot establish validation.
-- [Tests](tests/test_workspace.py) exercise tenant isolation, role rejection, accession and period filters, replayed requests, PDF parsing, export consistency, provider error handling and the SDK. [Session tests](frontend/test/session.test.mjs) cover foreign origins, cookie tampering, membership and the public-host boundary.
+Open [Analyze](https://financial-risk-agent.vercel.app/analyze), select OpenAI or DeepSeek, enter that provider's key and a company, and choose a year end or the latest annual filing. A same-origin Python function streams progress and returns four downloads in the initiating response. No tenant, account, model secret in deployment settings or public report store is required. [Deployment and limits](docs/ONLINE.md).
 
-## Measured change
+## Source checks
 
-| Measure | Baseline | Candidate |
-|---|---:|---:|
-| Required API key and entity fields in staff upload form | 2 | 0 |
-| Primary internal navigation links | 8 | 3 |
-| Runtime / optional research dependencies | 7 / 4 | 7 / 4 |
-| First-load JavaScript at /workbench | 134 kB | 139 kB |
-| Frontend tests | 41 | 42 |
+Downloaded SEC Submissions, Company Facts and original annual documents for 16 issuer identifiers. Replayed 15 through the agent and PDF renderer. Checked current ratio and net margin against their inputs where available. 676 of 677 selected observations matched the original Inline XBRL concept, amount, unit, consolidated context, issuer and period. The unmatched observation stayed unverified. The old Google identifier 1288776 had no compatible annual USD observations. Tesla had a separate amendment. These are engineering checks without a paid provider, not a validation cohort.
 
-The old intake component was disconnected. Its form comparison does not measure actual staff time saved. The private path now has four stages, selection, confirmation, analysis and review. No new service or package dependency was required. One local cached SDK call took 0.62 seconds. No comparative runtime, image-size or user-efficiency claim is supported.
+| Period ended | Company | Core metrics out of 22 | Final |
+|---|---|---:|---|
+| 2026-09-26 | Apple | 20 | REVIEW |
+| 2026-06-30 | Microsoft | 20 | REVIEW |
+| 2026-06-30 | Procter & Gamble | 20 | REVIEW |
+| 2025-12-31 | 3M | 21 | REVIEW |
+| 2026-08-30 | Costco | 19 | REVIEW |
+| 2026-02-01 | Home Depot | 18 | REVIEW |
+| 2025-12-31 | Amazon | 17 | REVIEW |
+| 2025-12-31 | Alphabet | 17 | ABSTAIN |
+| 2025-12-31 | Tesla | 17 | ABSTAIN |
+| 2026-01-31 | Walmart | 16 | REVIEW |
+| 2025-12-31 | Coca-Cola | 15 | REVIEW |
+| 2025-12-31 | Meta | 14 | ABSTAIN |
+| 2025-12-31 | Ford | 12 | REVIEW |
+| 2025-12-31 | Exxon Mobil | 11 | REVIEW |
+| 2025-12-31 | JPMorgan Chase | 5 | REVIEW |
 
-## Qualification and limits
+The denominator excludes eight growth fields and retains all 22 base metrics, including metrics of limited relevance to banks. Four companies reached 90%. No universal coverage claim is supported.
 
-Local checks passed for 12 workspace tests, Ruff, npm clean install, lint, typecheck, frontend tests, production build, repeated PostgreSQL migration, historical verification and three saved preview replays. Chromium exercised nine public routes at nine widths and the private report at four widths. Automated checks do not establish full accessibility compliance. The final [CI run](https://github.com/siqiwang0712-commits/financial-risk-agent/actions) and Vercel source identity must be matched to the commit before promotion. The pre-change rollback target is dpl_7GnwCkMxSn8fBGVaTHc6mnyMoV7r.
+## Published reports
 
-Live SEC and hosted-model acceptance, scanned filings, full quarterly contexts, SSO, multi-replica job coordination, hard tenant spending quotas and independent calibration remain open. The automatic Compose database startup needs a Docker host. The local run used a dedicated PostgreSQL instance. The API returns synchronous results and offers cancellation on disconnect. In-flight work is limited per process. A stage timeout can still discard unfinished calculations. The client never repeats an uncertain charge automatically. Review is limited to same-tenant records and existing verified evidence. E5 remains blocked. No frozen research artifact or historical outcome was revised.
+[Apple](https://financial-risk-agent.vercel.app/examples) matched 58 of 58 observations across two years. Operating cash flow of $145.097bn less capital spending of $9.041bn left $136.056bn. Current assets of $173.857bn and current liabilities of $169.915bn imply a 1.0232 ratio. LIQ_002 triggered. The Beneish screen returned -2.5113 and the Piotroski-style proxy 9. The uncalibrated policy withheld PASS and required REVIEW. Home Depot showed a 17.6% fall in operating cash flow. Its final action was REVIEW. Both reports include filing excerpts without model interpretation. No policy or research thresholds were changed.
+
+## Verification
+
+- Vercel project prj_vDHBWWNLnLa37F02zrpDnw4WhhMk. The first Python preview could not locate policy assets. Rebuilt the wheel and verified Python 3.12 startup on the working preview dpl_CvNM5pYRsXWku1EC1XPZieYTj7Fw. Chromium submitted AAPL there with an invalid test credential and received the partial financial report. The earlier preview also served both examples and all four file formats at desktop and mobile widths.
+- Python 3.12 with PostgreSQL 16 passed 993 tests with the four slow simulations deselected, 91.91% runtime coverage. A separate full run launched during edits passed the slow tests but saw a changed identity manifest. The isolated identity rerun and final historical verification passed. Python 3.11 passed 975 tests with 15 database skips and subsequently all seven new gateway and sample tests. Frontend lint, typecheck, 42 tests, production build, Ruff, migration, E4 verification, v0.4.2 historical checks, v0.5 certificate replays and development frontier checks passed.
+- The synchronous route has no saved task recovery. Browser cancellation cannot recall a dispatched model request. Throttling and duplicate protection are local to each worker. No multi-region load or live two-customer billing test was run. OpenAI was tested with an injected transport only. Scanned documents, private submissions and quarterly filings remain outside the public form.
+- Production deployment dpl_FvFqNh9VWnfsonxDXJEZYxrP8UnF was verified on financial-risk-agent.vercel.app against fe939a7. On 2026-12-07 Chromium loaded the home page, switched between examples, downloaded all four sample files, and entered AAPL on /analyze. The one authorized live deepseek-flash request returned 6,717 reported tokens and three verified quotes from blocks 9, 23 and 24. The result was REVIEW with 20/22 indicators. All 30 CSV rows matched the JSON, the six-page PDF opened and the downloaded certificate matched the policy and frozen record. [Offline verifier](scripts/verify_online.py) also rejected a changed block. A second browser session using an invalid credential returned separate Microsoft and Apple records, cleared the retained key and exercised cancellation.
+- [GitHub Actions for the production revision](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/runs/47845967687) passed all four jobs, including both full Python suites with PostgreSQL and the coverage gate, frontend and Docker smoke. Chromium checked /, /analyze, /examples, /research, /developers, /certificates, /workbench and /status on production at widths 320, 375, 768, 1024 and 1440. All returned 200 with no document-level horizontal overflow.

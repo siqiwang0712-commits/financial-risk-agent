@@ -13,3 +13,7 @@ The Vercel project root is frontend. Its Python 3.12 function imports the shared
 POST /api/online requires same-origin JSON with company, year (integer or null), provider (openai or deepseek), key and an Idempotency-Key UUID header. A bounded NDJSON response carries progress, then one files object containing base64 pdf, csv, json and certificate fields, or an error. No retrieval endpoint or saved public account exists. The gateway caps the request body at 2 KiB, output at 4 MB and model completion at 2,200 tokens. Deduplication, concurrency, ticker caching and SEC pacing are per warm Python process. Replicas do not share counters. For higher traffic add coordinated edge limits and SEC pacing before increasing concurrency.
 
 Use the [private workspace](WORKSPACE.md) for stored reports, review assignments and confidential statements. The [research index](../research/v050/README.md) explains validation scope.
+
+## Check a downloaded record
+
+With the Python package installed in a checkout, run `python -m scripts.verify_online analysis.json certificate.json` using the two downloaded filenames. The command restores integer block numbers before hashing the frozen inputs. It verifies the current policy, certificate, assessment and input digests and checks that each displayed model quote occurs in its cited block. The presentation layer, PDF layout and truth of management statements fall outside this digest check.
