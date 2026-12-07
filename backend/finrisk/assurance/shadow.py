@@ -115,7 +115,7 @@ def observe(pipeline, assessment, *, trace, active, qualification=None):
     return formal, {
         **side,
         "formal": formal["final_decision"],
-        "policy": formal["policy_hash"],
+        "policy": formal["assurance"]["policy_hash"],
         "proposal": formal["proposed_decision"],
         "actions": trace,
         "active": sorted(active),

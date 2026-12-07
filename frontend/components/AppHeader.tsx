@@ -27,13 +27,13 @@ export function AppHeader({ origin, runtime }: Props) {
         <h1>
           Fin<span>Risk</span>
         </h1>
-        <small>Financial-risk analysis & decision assurance</small>
+        <small>Evidence-Constrained Decision Intelligence</small>
       </div>
       <nav className="appNav" aria-label="Workbench sections">
-        <a href="#why">Why</a>
-        <a href="#system">System</a>
+        <a href="#lab">Lab</a><a href="#filings">Filings</a>
+        <a href="#bench">Bench</a>
         <a href="#research">Research</a>
-        <a href="#case">Assessment</a>
+        <a href="#case">Workbench</a>
       </nav>
       <div className="headerMeta">
         <OriginBadge origin={origin} />

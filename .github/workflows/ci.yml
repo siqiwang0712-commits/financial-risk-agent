@@ -70,6 +70,8 @@ jobs:
         run: python -m scripts.verify_v042 --ci
       - name: Replay research-only assurance experiments and filing certificates
         run: python -m research.v050.check
+      - name: Verify exposed model frontiers and shadow filing replay
+        run: python -m research.v050.core --check
   frontend:
     runs-on: ubuntu-latest
     defaults:

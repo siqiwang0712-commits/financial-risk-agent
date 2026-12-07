@@ -24,7 +24,7 @@
   "version": "assurance-policy-v0.4.0-development"
  },
  "sources": {
-  ".github/workflows/ci.yml": "07f033580fa60570ea98a4262e6deafe28a6d52c684f4de0df4d4a45020ac91a",
+  ".github/workflows/ci.yml": "d5b97f5d4f53caeb6118f1e31b51a46ea6d61818b636997d03591b64925a9024",
   ".github/workflows/container-release.yml": "b6893639f7fd932907e7ff63e797e984c4b033a4ac48fe0fdaf0c3a59e78502d",
   "backend/Dockerfile": "392a3c85b3338a5f12c7c434d678f40d1a3bd040bfea2796f0ef37356ac5556f",
   "backend/finrisk/__init__.py": "31d49515fdc8be6e063f116349e9b8cef34fc7628a3bcf0fb0a1a00a00f89b50",
@@ -44,7 +44,7 @@
   "backend/finrisk/assurance/risk_control.py": "b09d597adb6b5fb96533ed0239036f431f59340ae35b7268ab526860953ac72d",
   "backend/finrisk/assurance/sdk.py": "99ed68db13772714faa7155964ed21b21234a439e655c869c26df0ffb0cb576b",
   "backend/finrisk/assurance/semantics.py": "9784ddfe7de33370dbc2bfed947fdb88a7c164061d229b461bdcd09f609ca765",
-  "backend/finrisk/assurance/shadow.py": "5b91724e0058e89ac72b8f454a5373ea56996b9a1fcad1c71815b71d436cb696",
+  "backend/finrisk/assurance/shadow.py": "55a8acf91fd23b9fb811ee7e342eb40dd90a12ca02f647bf59c7554e3abccb01",
   "backend/finrisk/assurance/shift.py": "22e649004605e7e53c464a8f811321681ab8855e017b64b1b919dd87de9eddeb",
   "backend/finrisk/enterprise/postgres.py": "501154d6c20f90d2eecb39e8c18a7d60e019b78e48d15b238d01daf840fde0e6",
   "backend/finrisk/enterprise/repository.py": "ed725fc1205a8a877d278793466aa45c9c64d550513d08585094d499a68edade",

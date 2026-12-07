@@ -1,5 +1,6 @@
 "use client";
 
+import { Lab } from "../components/Lab";
 import { useState } from "react";
 import { AgentTrace } from "../components/AgentTrace";
 import { AssurancePanel } from "../components/AssurancePanel";
@@ -42,7 +43,7 @@ const PIPELINE = [
 
 const PROJECT_URL = "https://github.com/siqiwang0712-commits/financial-risk-agent";
 const VALIDATION_URL = `${PROJECT_URL}/blob/main/research/e4/public/VALIDATION_REPORT.md`;
-const DOCUMENTATION_URL = `${PROJECT_URL}/blob/main/README.md`;
+const DOCUMENTATION_URL = `${PROJECT_URL}/blob/preview/v0.5-statistical-assurance/README.md`;
 
 export default function Page() {
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
@@ -57,14 +58,13 @@ export default function Page() {
       <main className="showcaseShell">
         <section className="showcaseHero" id="overview">
           <div className="heroCopy">
-            <p className="heroEyebrow"><span /> Evidence-grounded analysis · decision assurance</p>
+            <p className="heroEyebrow"><span /> v0.5 Research Preview · Statistical Decision Assurance</p>
             <h2>
-              Prediction proposes.{" "}
-              <em>Assurance authorizes.</em>
+              When can AI{" "}
+              <em>justify a decision?</em>
             </h2>
             <p className="heroLead">
-              FinRisk combines corporate-filing analysis with decision assurance. Models, rules and Agent
-              propose; Assurance checks evidence, fragility, distribution validity and policy before authorizing a final decision.
+              Two figures can agree because they share a source. Explore what happens when that source fails, what another check costs and when FinRisk withholds a decision.
             </p>
             <div className="heroRoute" aria-label="FinRisk input, process and output">
               <div><small>INPUT</small><span>Company filing</span></div>
@@ -74,8 +74,8 @@ export default function Page() {
               <div><small>OUTPUT</small><span>Authorized final + integrity record</span></div>
             </div>
             <div className="heroActions">
-              <a className="primaryAction" href="#case">Explore the assessment</a>
-              <a className="secondaryAction" href="#research">View validation evidence <span>↗</span></a>
+              <a className="primaryAction" href="#lab">Open the interactive lab</a>
+              <a className="secondaryAction" href="#case">Explore the workbench <span>↗</span></a>
             </div>
           </div>
 
@@ -83,7 +83,7 @@ export default function Page() {
             <header>
               <div>
                 <span className="consolePulse" />
-                ANALYSIS SNAPSHOT
+                BUNDLED DEMO · STABLE v0.4.2
               </div>
               <code>FR-2025-0042</code>
             </header>
@@ -127,15 +127,7 @@ export default function Page() {
           </aside>
         </section>
 
-        <section className="metricRibbon" aria-label="E4 study headline metrics">
-          {RESEARCH_METRICS.map((metric) => (
-            <article key={metric.label}>
-              <b>{metric.value}</b>
-              <span>{metric.label}</span>
-            </article>
-          ))}
-        </section>
-
+        <Lab />
         <section className="whySection" id="why">
           <SectionIntro
             eyebrow="Why FinRisk?"
@@ -183,11 +175,21 @@ export default function Page() {
           </div>
         </section>
 
+        <p className="e4label">Historical E4 · v0.3.4 ranking study</p>
+        <section className="metricRibbon" aria-label="E4 study headline metrics">
+          {RESEARCH_METRICS.map((metric) => (
+            <article key={metric.label}>
+              <b>{metric.value}</b>
+              <span>{metric.label}</span>
+            </article>
+          ))}
+        </section>
+
         <section className="researchSection" id="research">
           <SectionIntro
-            eyebrow="External validation · E4"
-            title="Measured on unseen companies, not polished examples."
-            copy="The locked v0.3.4 architecture was evaluated out of time on a company-disjoint SEC cohort. The positive result belongs to temporal structured signal—not to an unqualified claim about AI or default prediction."
+            eyebrow="Historical study · E4 · v0.3.4"
+            title="What did temporal features add?"
+            copy="The locked v0.3.4 architecture was evaluated out of time on a company-disjoint SEC cohort. This study measured ranking performance. It did not evaluate the v0.5 planner."
           />
           <div className="researchLayout">
             <article className="benchmarkCard">
@@ -303,7 +305,7 @@ export default function Page() {
             <span>Evidence-grounded financial risk intelligence</span>
           </div>
           <p>
-            v0.4.2 · Research prototype · Assurance policy is heuristic and UNCALIBRATED.<br />
+            v0.5 research preview · v0.4.2 runtime · Assurance policy is heuristic and UNCALIBRATED.<br />
             Not a bankruptcy probability, credit rating, investment recommendation or regulatory determination.
           </p>
         </footer>

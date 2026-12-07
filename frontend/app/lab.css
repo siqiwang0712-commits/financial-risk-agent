@@ -1,0 +1,30 @@
+.lab{background:#f5f7f4;color:#102d27}
+.lab section{padding:clamp(38px,5vw,84px) 7vw;border-bottom:1px solid #c6d3cd;scroll-margin-top:72px}
+.lab section:nth-child(2){background:#e4eee9}
+.lab h2{font:600 clamp(32px,4.5vw,64px)/1.08 Arial,sans-serif;letter-spacing:-.055em;margin:14px 0 32px;color:#102d27}
+.lab h3{font:600 clamp(22px,2.3vw,34px)/1.15 Arial,sans-serif;letter-spacing:-.035em;margin:12px 0 20px;color:inherit}
+.lab small,.e4label{font:600 12px/1.6 monospace;letter-spacing:.09em;color:#276253}
+.labGrid{display:grid;grid-template-columns:4fr 5fr;background:white;border:1px solid #bdcec7;margin:16px 0;}
+.labGrid>div{padding:clamp(20px,3vw,48px);min-width:0;overflow-wrap:anywhere}
+.labGrid>div+div{background:#102d27;color:#edf9f4}
+.lab p,.lab label,.resultRow{font:400 16px/1.6 Arial,sans-serif;color:inherit}
+.lab a{color:#12604d;text-underline-offset:4px}
+.labGrid>div+div :is(a,small,code){color:#9cebd0}
+.lab button,.lab select{font:600 14px/1.4 Arial,sans-serif;border:1px solid #8ea9a1;border-radius:6px;padding:11px 15px;color:#143f35;background:#fff;cursor:pointer;min-height:44px}
+.lab button[aria-pressed=true]{color:white;background:#11604c}
+.labNav{display:flex;gap:8px;flex-wrap:wrap}
+.lab label{display:block;margin:12px 0}
+.lab input,.lab select,.lab progress{display:block;width:100%;accent-color:#10745a;margin-top:5px}
+.lab progress{accent-color:#90e6c0;height:9px;margin:6px 0}
+.resultRow{margin:14px 0}
+.resultRow span{font:13px monospace;color:#c1e0d5}
+.lab output{display:block;font:600 clamp(24px,3vw,42px)/1.15 Arial,sans-serif;letter-spacing:-.04em;color:#a4f3ce;margin:24px 0}
+.lab pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace}
+.rootNode{text-align:center;border:1px solid #80b6a4;padding:12px;margin-bottom:18px}
+.branches{display:grid;gap:5px;grid-template-columns:repeat(4,1fr);border-top:1px solid #80b6a4;padding-top:14px}
+.branches button{padding:10px 2px}
+.lab :focus-visible,.appNav a:focus-visible{outline:3px solid #e39031;outline-offset:3px}
+.e4label{margin:0;background:var(--night);color:white;padding:20px 7vw}
+@media(max-width:980px){.labGrid{grid-template-columns:1fr}.appHeader .brand small{display:none}.branches{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.lab section{padding:40px 5vw}.labNav button{flex:1 1 42%}.labGrid>div{padding:20px}.heroEyebrow{line-height:1.6}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
