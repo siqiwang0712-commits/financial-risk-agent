@@ -6,7 +6,13 @@ interactive OpenAPI UI is available at `http://localhost:8000/docs`.
 This page describes the stable route surface and its operational contracts. Request and
 response schemas in the generated OpenAPI document remain the field-level source of truth.
 
-## v0.5 private workspace preview
+## v0.5 public website
+
+The [online gateway](ONLINE.md) runs separately from the private API. `GET /api/online` returns readiness, compatibility version and runtime version. The browser enables key submission only after a compatible health check over a secure connection.
+
+`POST /api/online` accepts same-origin JSON with a company, optional year (use null for latest), provider and personal key. Send a fresh UUIDv4 in `Idempotency-Key`. Read the newline-delimited progress events followed by four downloads or an error. The service does not store reports for later retrieval. Check provider usage before repeating an interrupted request.
+
+## v0.5 private workspace
 
 Use one member-specific FinRisk credential in X-API-Key. The [workspace guide](WORKSPACE.md) covers installation, data transfer and the SDK. The stable endpoints below remain available.
 

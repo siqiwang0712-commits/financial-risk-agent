@@ -1,6 +1,12 @@
 # FinRisk v0.5 · Online annual review
 
-Baseline 17fb65e. Web revision fe939a7, Python package bccc00b. Stable main and the historical release remain unchanged.
+**Product status · v0.5** · Python, web and OCI source version **0.5.0**. The Vercel function pins [25d1043](https://github.com/siqiwang0712-commits/financial-risk-agent/commit/25d104373ce2009ba6197d82a32b27a149a0a5e1). The stable main branch, old evidence and decision thresholds are unchanged.
+
+## December 7 version alignment
+
+Replayed the 16 identifiers below with saved SEC source documents. Fifteen produced readable reports. The comparison table now omits a prior turnover estimate when opening balances are missing. Both example PDFs fit four pages and retain the original certificate digests. The browser checks all four downloads and matches the certificate identity before displaying a live report. Tests cover fragmented UTF-8, incomplete streams, mismatched certificates and misplaced keys. The installed wheel reported package and API version 0.5.0 and verified a decision outside the checkout. The documentation check covered 120 Markdown files.
+
+The live billing evidence below belongs to the earlier deployment. This update reuses the saved analysis and does not authorize another paid request.
 
 ## Workflow
 
@@ -34,7 +40,7 @@ The denominator excludes eight growth fields and retains all 22 base metrics, in
 
 [Apple](https://financial-risk-agent.vercel.app/examples) matched 58 of 58 observations across two years. Operating cash flow of $145.097bn less capital spending of $9.041bn left $136.056bn. Current assets of $173.857bn and current liabilities of $169.915bn imply a 1.0232 ratio. LIQ_002 triggered. The Beneish screen returned -2.5113 and the Piotroski-style proxy 9. The uncalibrated policy withheld PASS and required REVIEW. Home Depot showed a 17.6% fall in operating cash flow. Its final action was REVIEW. Both reports include filing excerpts without model interpretation. No policy or research thresholds were changed.
 
-## Verification
+## Earlier deployment verification · web fe939a7, Python bccc00b
 
 - Vercel project prj_vDHBWWNLnLa37F02zrpDnw4WhhMk. The first Python preview could not locate policy assets. Rebuilt the wheel and verified Python 3.12 startup on the working preview dpl_CvNM5pYRsXWku1EC1XPZieYTj7Fw. Chromium submitted AAPL there with an invalid test credential and received the partial financial report. The earlier preview also served both examples and all four file formats at desktop and mobile widths.
 - Python 3.12 with PostgreSQL 16 passed 993 tests with the four slow simulations deselected, 91.91% runtime coverage. A separate full run launched during edits passed the slow tests but saw a changed identity manifest. The isolated identity rerun and final historical verification passed. Python 3.11 passed 975 tests with 15 database skips and subsequently all seven new gateway and sample tests. Frontend lint, typecheck, 42 tests, production build, Ruff, migration, E4 verification, v0.4.2 historical checks, v0.5 certificate replays and development frontier checks passed.
