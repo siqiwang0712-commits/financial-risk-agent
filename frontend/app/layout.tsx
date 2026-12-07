@@ -25,7 +25,7 @@ const sans = localFont({
 });
 const title = "FinRisk · Evidence-Constrained Decision Intelligence";
 const description =
-  "Study how shared errors affect decision costs, audit cached SEC filings and trace a policy decision back to its evidence.";
+  "Evidence-grounded financial analysis and risk review for public companies.";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: { default: title, template: "%s · FinRisk" },

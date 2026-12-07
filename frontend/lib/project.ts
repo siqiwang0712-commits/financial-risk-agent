@@ -5,6 +5,8 @@ export const code = repository + "/tree/" + branch;
 export const source = repository + "/blob/" + branch + "/";
 export const routes = {
   "/": "Overview",
+  "/analyze": "Analyze",
+  "/examples": "Examples",
   "/lab": "Research lab",
   "/filings": "Filing audit",
   "/workbench": "Workspace",

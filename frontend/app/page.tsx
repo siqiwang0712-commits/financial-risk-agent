@@ -34,28 +34,58 @@ export default function Home() {
       <LegacyLinks />
       <section className="opening">
         <div className="openingText">
-          <div className="eyebrow">Evidence-Constrained Decision Intelligence</div>
+          <div className="eyebrow">
+            Evidence-Constrained Decision Intelligence
+          </div>
           <h1>
             Financial review <br />
             <em>with evidence</em>
           </h1>
           <p className="lead">
-            Check the figures in a filing and see which findings need human review.
+            Review an annual SEC filing, compare two years of results and trace
+            each finding to its source.
           </p>
           <p>
-            Try a cached company here. In a private workspace, you can analyze a statement, assign
-            follow-up work and download a report with its decision certificate.
+            Use your OpenAI or DeepSeek key for disclosure analysis. Read the
+            Apple report without a key.
           </p>
           <div className="actions">
-            <Link className="primary" href="/workbench">
+            <Link className="primary" href="/analyze">
               Analyze a company <span aria-hidden>→</span>
             </Link>
+            <Link href="/examples">View a complete sample</Link>
             <Link href="/research">Explore the research</Link>
-            <Link href="/developers#workspace">Run locally</Link>
           </div>
           <Link className="edition" href="/status">
             v0.5 Research Preview · Level 1
           </Link>
+        </div>
+        <aside className="plate annualLead">
+          <div className="plateHeading">
+            Apple Inc. &nbsp; / &nbsp; 10-K &nbsp; / &nbsp; 26 Sep 2026
+          </div>
+          <h2>Cash generation outpaced earnings</h2>
+          <p>
+            Operating cash flow rose 30.2% to $145.10 billion. After capital
+            spending, $136.06 billion remained.
+          </p>
+          <p>
+            Current assets covered short-term liabilities by just 1.02×. The
+            liquidity rule calls for a closer look at upcoming payments.
+          </p>
+          <Link href="/examples">
+            Read the findings and inspect 58 source amounts →
+          </Link>
+        </aside>
+      </section>
+      <section className="spread">
+        <div>
+          <div className="eyebrow">Research</div>
+          <h2>The cost of shared errors</h2>
+          <p>
+            Two sources can repeat the same mistake. How much more evidence does
+            a decision need when their dependence is unknown?
+          </p>
         </div>
         <figure className="plate">
           <div className="plateHeading">
@@ -64,17 +94,18 @@ export default function Home() {
           <Legend />
           <Frontier dark known={known} robust={robust} q={50} limit={3} />
           <figcaption>
-            At 50% coverage, the minimum fee rises from <b>41/24</b> to <b>41/22</b> (
-            {((robust.cost! / known.cost! - 1) * 100).toFixed(2)}%) when joint error is only known
-            to lie between 0% and 4%.
+            At 50% coverage, the minimum fee rises from <b>41/24</b> to{" "}
+            <b>41/22</b> ({((robust.cost! / known.cost! - 1) * 100).toFixed(2)}
+            %) when joint error is only known to lie between 0% and 4%.
           </figcaption>
         </figure>
       </section>
       <div className="modelnote">
         <b>Model assumptions</b>
         <span>
-          Two readings with 20% error each. Fees of 1 and 2 units. Conditional error capped at 10%.
-          U is the upper endpoint, 4%. These fees are theoretical.
+          Two readings with 20% error each. Fees of 1 and 2 units. Conditional
+          error capped at 10%. U is the upper endpoint, 4%. These fees are
+          theoretical.
         </span>
         <a href={source + "research/robust/THEORY.md"}>Proof</a>
       </div>
@@ -97,17 +128,19 @@ export default function Home() {
         <h2>How FinRisk works</h2>
         <div>
           <p className="lead">
-            A financial rule or model can propose a decision. Only the assurance engine can
-            authorize it.
+            A financial rule or model can propose a decision. Only the assurance
+            engine can authorize it.
           </p>
           <p>
-            FinRisk maps filing facts to calculations, checks each material claim against its
-            sources and tests how the proposal changes when evidence is removed. The certificate
-            records the policy, the outcome and the reasons.
+            FinRisk maps filing facts to calculations, checks each material
+            claim against its sources and tests how the proposal changes when
+            evidence is removed. The certificate records the policy, the outcome
+            and the reasons.
           </p>
           <p>
-            In a development comparison, both RACE and nominal planning met the risk and budget
-            constraints with positive coverage in five of nine settings.{" "}
+            In a development comparison, both RACE and nominal planning met the
+            risk and budget constraints with positive coverage in five of nine
+            settings.{" "}
             <Link href="/research#race">Compare all five methods</Link>.
           </p>
           <Link href="/developers">Run the Python example →</Link>
