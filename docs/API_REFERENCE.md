@@ -6,6 +6,21 @@ interactive OpenAPI UI is available at `http://localhost:8000/docs`.
 This page describes the stable route surface and its operational contracts. Request and
 response schemas in the generated OpenAPI document remain the field-level source of truth.
 
+## v0.5 private workspace preview
+
+Use one member-specific FinRisk credential in X-API-Key. The [workspace guide](WORKSPACE.md) covers installation, data transfer and the SDK. The stable endpoints below remain available.
+
+| Method and path | Contract |
+|---|---|
+| GET /api/v1/workspace | Role, member, source configuration and tenant report index |
+| POST /api/v1/analyses | Exactly one of company, ticker or cik. Optional fiscal_year, accession, mode complete and source sec (default) or cache |
+| POST /api/v1/documents/analyze | Multipart workspace=true, company, fiscal_year and file. Omit entity_id in this mode |
+| GET /api/v1/analyses/{snapshot_id} | Verified record with management, assessment, inputs and certificate |
+| GET /api/v1/analyses/{snapshot_id}/{kind} | pdf, csv, json or certificate attachment |
+| POST /api/v1/enterprise/risk-cases/{case_id}/comments | Reviewer finding in text, up to 2,000 characters |
+
+The analysis POSTs are synchronous. Optional Idempotency-Key takes 12–100 letters, digits, hyphens or underscores. The service scopes completed executions to the actor and tenant. A changed request under the same key returns 409. Investigate a 409 on download as an integrity or policy mismatch. A 422 can indicate an ambiguous issuer or unsupported filing. A 429 indicates concurrency or rate limits. Check saved reports after a timeout before retrying.
+
 ## v0.4.2 decision contract
 
 Every assessment keeps calculation and authorization separate:

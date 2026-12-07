@@ -26,6 +26,7 @@ from .schemas import (
     ActionRequest,
     ApplicabilityRequest,
     CaseCreate,
+    CaseNote,
     EntityCreate,
     FusionRequest,
     OrganizationCreate,
@@ -215,6 +216,13 @@ def enterprise_router(
             ).to_dict()
         except (KeyError, PermissionError, ValueError) as exc:
             raise HTTPException(422, "risk-case override rejected") from exc
+
+    @router.post("/risk-cases/{case_id}/comments")
+    def comment(case_id: str, req: CaseNote, actor: Principal = principal_dependency):
+        try:
+            return service.note(actor, case_id, req.text).to_dict()
+        except (KeyError, PermissionError, ValueError) as exc:
+            raise HTTPException(422, "review note rejected") from exc
 
     @router.post("/risk-cases/{case_id}/actions")
     def add_action(

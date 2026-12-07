@@ -69,3 +69,6 @@ omit = ["backend/finrisk/e4_*.py"]
 
 [tool.ruff.lint.per-file-ignores]
 "backend/finrisk/sec_bulk.py" = ["F401"]
+
+[tool.setuptools.package-data]
+finrisk = ["filings.json"]

@@ -7,7 +7,7 @@ export const routes = {
   "/": "Overview",
   "/lab": "Research lab",
   "/filings": "Filing audit",
-  "/workbench": "Workbench",
+  "/workbench": "Workspace",
   "/research": "Research",
   "/benchmark": "FinRiskBench",
   "/certificates": "Certificates",

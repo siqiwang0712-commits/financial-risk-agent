@@ -9,7 +9,9 @@ export function AppHeader() {
   const path = usePathname(),
     [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const items = Object.entries(routes).filter(([href]) => href !== "/");
+  const items = Object.entries(routes).filter(([href]) =>
+    ["/workbench", "/research", "/developers"].includes(href),
+  );
   return (
     <header
       className="mast"
@@ -40,9 +42,6 @@ export function AppHeader() {
               key={href}
               href={href}
               onClick={() => setOpen(false)}
-              className={
-                ["/status", "/certificates", "/benchmark"].includes(href) ? "secondary" : ""
-              }
               aria-current={path === href ? "page" : undefined}
             >
               {name}

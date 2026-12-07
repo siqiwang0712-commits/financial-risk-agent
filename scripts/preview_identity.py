@@ -14,6 +14,14 @@ def current():
     files.update(
         [
             "requirements.lock",
+            "backend/finrisk/acquire.py",
+            "backend/finrisk/filings.json",
+            "backend/finrisk/client.py",
+            "backend/finrisk/exports.py",
+            "backend/finrisk/workspace.py",
+            "scripts/workspace.py",
+            "frontend/lib/session.ts",
+            "frontend/app/api/session/route.ts",
             ".github/workflows/ci.yml",
             "frontend/components/AssurancePanel.tsx",
             "scripts/preview_identity.py",

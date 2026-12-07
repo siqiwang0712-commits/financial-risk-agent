@@ -173,6 +173,7 @@ class StructuredLLMProvider:
         self.model = model
         self.endpoint = endpoint
         self._opener = urllib.request.build_opener(_NoCredentialRedirect())
+        self.http_timeout = 90.0
         self.max_retries = max_retries
         self.max_tokens = max_tokens
         self.log_path = log_path
@@ -193,7 +194,7 @@ class StructuredLLMProvider:
         if not self.api_key:
             raise RuntimeError("OPENAI_API_KEY is not configured; use MockNarrativeProvider for offline execution")
         request = urllib.request.Request(self.endpoint, data=json.dumps(payload).encode(), headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"})
-        with self._opener.open(request, timeout=90) as response:
+        with self._opener.open(request, timeout=self.http_timeout) as response:
             declared = response.headers.get("Content-Length")
             if declared:
                 try:

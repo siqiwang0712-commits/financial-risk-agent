@@ -57,6 +57,7 @@ from .request_boundary import RequestBodyBoundary
 from .runtime import build_runtime_components, document_limits
 from .secret_files import env_or_file as _env_or_file
 from .upload_boundary import UPLOAD_PRINCIPAL, UploadBoundary
+from .workspace import AnalysisRequest, complete, permission, read_record, records
 from .xbrl import parse_companyfacts, values_by_year
 
 
@@ -297,6 +298,8 @@ if FastAPI:
         an out-of-range literal (`1e400` parses to `inf`) made Starlette's
         `allow_nan=False` encoder raise — turning a correct rejection into a 500.
         """
+        if request.url.path == "/api/v1/analyses":
+            return JSONResponse(status_code=422, content={"detail": "Check company, filing year and source. Supply only one issuer identifier."})
         return JSONResponse(
             status_code=422,
             content={"detail": _json_safe(jsonable_encoder(exc.errors()))},
@@ -333,6 +336,8 @@ if FastAPI:
         identifier = bind_correlation_id(request.headers.get("X-Correlation-Id"))
         try:
             response = await call_next(request)
+            if request.url.path.startswith("/api/v1/"):
+                response.headers["Cache-Control"] = "private, no-store"
         except Exception as exc:  # noqa: BLE001 - public boundary must sanitize unknown failures
             if _is_datastore_unavailable(exc):
                 # A datastore outage is not an internal defect: the request was fine and
@@ -389,7 +394,7 @@ if FastAPI:
 
     protected = Depends(authenticated_principal)
 
-    def persist_agent_snapshot(state, actor: Principal, entity_id: str | None) -> None:
+    def persist_agent_snapshot(state, actor: Principal, entity_id: str | None, extra=None) -> None:
         if entity_id is None:
             if os.getenv("FINRISK_ENV", "development").lower() == "production":
                 raise HTTPException(422, "entity_id is required for persisted production analysis")
@@ -465,8 +470,8 @@ if FastAPI:
             ),
             replay={
                 "deterministic": True,
-                "input_hash": generated["input_hash"],
-                "output_hash": generated["output_hash"],
+                "input_hash": snapshot.input_hash if extra else generated["input_hash"],
+                "output_hash": snapshot.output_hash if extra else generated["output_hash"],
                 "component_versions": generated["component_versions"],
             },
             assurance_policy=pipeline.assurance.policy,
@@ -515,6 +520,7 @@ if FastAPI:
                     "decision": state.decision,
                     "reused_snapshot": reused_snapshot,
                     "reused_decision_bundle": reused_bundle,
+                    **(extra or {}),
                 },
             )
         except (KeyError, PermissionError, ValueError) as exc:
@@ -686,16 +692,50 @@ if FastAPI:
         persist_agent_snapshot(state, actor, req.entity_id)
         return state.to_dict()
 
+    @app.get("/api/v1/workspace")
+    def workspace(actor: Principal = protected):
+        recent = {}
+        for item in records(enterprise_service, actor):
+            recent.setdefault(item["snapshot_id"], {
+                **item["workspace"], "id": item["snapshot_id"], "decision": item["decision"],
+            })
+        return {"role": actor.role, "user": actor.user_id, "analyses": list(recent.values()),
+                "sec": "@" in os.getenv("FINRISK_SEC_USER_AGENT", ""),
+                "provider": os.getenv("FINRISK_LLM_PROVIDER", "mock"),
+                "pdf_excerpts": os.getenv("FINRISK_PDF_EXCERPTS") == "1"}
+
+    @app.post("/api/v1/analyses")
+    async def analyze(req: AnalysisRequest, request: Request, actor: Principal = protected):
+        return await complete(request, enterprise_service, actor, persist_agent_snapshot, ROOT, req.model_dump())
+
+    @app.get("/api/v1/analyses/{snapshot_id}")
+    def saved_analysis(snapshot_id: str, actor: Principal = protected):
+        return read_record(enterprise_service, actor, snapshot_id)
+
+    @app.get("/api/v1/analyses/{snapshot_id}/{kind}")
+    def export_analysis(snapshot_id: str, kind: Literal["pdf", "csv", "json", "certificate"], actor: Principal = protected):
+        from .exports import export_response
+
+        return export_response(read_record(enterprise_service, actor, snapshot_id), kind)
+
     @app.post("/api/v1/documents/analyze")
     async def analyze_document(
+        request: Request,
         company: Annotated[str, Form(min_length=1, max_length=300)],
         fiscal_year: Annotated[int, Form(ge=1900, le=2100)],
         file: Annotated[UploadFile, File()],
+        workspace: Annotated[bool, Form()] = False,
         entity_id: Annotated[str | None, Form()] = None,
         actor: Principal = protected,
     ):
+        workspace = workspace or request.headers.get("x-finrisk-workspace") == "1"
         try:
-            validate_analysis_entity(actor, entity_id)
+            if workspace:
+                permission(actor, "write")
+                if entity_id or not company.strip() or any(ord(c) < 32 for c in company):
+                    raise HTTPException(422, "Confirm the company name and year.")
+            else:
+                validate_analysis_entity(actor, entity_id)
             max_bytes, max_pages, max_chars, timeout_seconds = _pdf_limits()
         except RuntimeError as exc:
             structured_event(api_logger, "document.configuration_invalid")
@@ -727,6 +767,9 @@ if FastAPI:
                 # burning a thread and its memory after the request had already
                 # answered 504. Same code path everywhere also means the timeout
                 # contract is exercised locally, not only in production.
+                if workspace:
+                    return await complete(request, enterprise_service, actor, persist_agent_snapshot, ROOT,
+                                          {"source": "PDF", "company": company.strip(), "fiscal_year": fiscal_year}, path)
                 state = await _run_document_isolated(
                     ROOT, company, fiscal_year, path,
                     file.filename or "Annual Report", timeout_seconds,

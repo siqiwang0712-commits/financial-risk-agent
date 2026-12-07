@@ -39,15 +39,22 @@ def render_text_report(a:Assessment,decision:dict|None=None)->str:
 
 
 def export_pdf(a:Assessment,path:str|Path,decision:dict|None=None)->Path:
+    path=Path(path)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    render_pdf(render_text_report(a,decision).splitlines(),str(path),f"FinRisk Assessment - {a.company}")
+    return path
+
+
+def render_pdf(lines,target,title):
     try:
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfgen import canvas
     except ImportError as exc:raise RuntimeError("PDF export requires reportlab.") from exc
-    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True);c=canvas.Canvas(str(path),pagesize=A4);w,h=A4;y=h-50;page=1
-    c.setTitle(f"FinRisk Assessment - {a.company}");c.setAuthor("FinRisk-Agent")
+    c=canvas.Canvas(target,pagesize=A4);w,h=A4;y=h-50;page=1
+    c.setTitle(title);c.setAuthor("FinRisk-Agent")
     def footer():
         c.setFont("Helvetica",7);c.setFillColorRGB(.35,.35,.35);c.drawRightString(w-40,25,f"FinRisk-Agent | Page {page}");c.setFillColorRGB(0,0,0)
-    for raw in render_text_report(a,decision).splitlines():
+    for raw in lines:
         safe=raw.replace("—","-").replace("–","-")
         chunks=wrap(safe,width=92,break_long_words=True,break_on_hyphens=False) or [""]
         for line in chunks:
@@ -55,4 +62,4 @@ def export_pdf(a:Assessment,path:str|Path,decision:dict|None=None)->Path:
                 footer();c.showPage();page+=1;y=h-50
             c.setFont("Helvetica-Bold" if line.isupper() else "Helvetica",9)
             c.drawString(40,y,line);y-=12
-    footer();c.save();return path
+    footer();c.save()

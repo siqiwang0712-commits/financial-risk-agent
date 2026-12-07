@@ -59,7 +59,8 @@ INSTANT_ITEMS = {
 class SecClient:
     """Small, polite SEC JSON client with an explicit identifying User-Agent."""
 
-    def __init__(self, user_agent: str, cache_dir: Path | None = None, pause_seconds: float = 0.12, max_retries: int = 3):
+    def __init__(self, user_agent: str, cache_dir: Path | None = None, pause_seconds: float = 0.12, max_retries: int = 3, *, open_url=None):
+        self.open_url = open_url
         if "@" not in user_agent:
             raise ValueError("SEC user_agent must identify an application and contact email")
         if pause_seconds < 0 or max_retries < 0:
@@ -163,7 +164,7 @@ class SecClient:
             if delay>0:time.sleep(delay)
             try:
                 self._last_request_at=time.monotonic()
-                with urllib.request.urlopen(request, timeout=60) as response:
+                with (self.open_url or urllib.request.urlopen)(request, timeout=60) as response:
                     payload = self._json_object(self._read_bounded(response))
                 break
             except urllib.error.HTTPError as exc:
@@ -204,7 +205,7 @@ class SecClient:
                 time.sleep(delay)
             try:
                 self._last_request_at = time.monotonic()
-                with urllib.request.urlopen(request, timeout=60) as response:
+                with (self.open_url or urllib.request.urlopen)(request, timeout=60) as response:
                     raw = self._read_bounded(response)
                 break
             except urllib.error.HTTPError as exc:

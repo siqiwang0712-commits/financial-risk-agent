@@ -36,22 +36,22 @@ export default function Home() {
         <div className="openingText">
           <div className="eyebrow">Evidence-Constrained Decision Intelligence</div>
           <h1>
-            The cost of <br />
-            <em>shared errors</em>
+            Financial review <br />
+            <em>with evidence</em>
           </h1>
           <p className="lead">
-            Two sources can be equally accurate and wrong on the same cases. How often they fail
-            together changes the cost of making a decision.
+            Check the figures in a filing and see which findings need human review.
           </p>
           <p>
-            FinRisk checks the evidence behind a proposed financial assessment and records why the
-            policy issued or withheld it.
+            Try a cached company here. In a private workspace, you can analyze a statement, assign
+            follow-up work and download a report with its decision certificate.
           </p>
           <div className="actions">
-            <Link className="primary" href="/lab">
-              Run the experiment <span aria-hidden>→</span>
+            <Link className="primary" href="/workbench">
+              Analyze a company <span aria-hidden>→</span>
             </Link>
-            <Link href="/research">Read the research</Link>
+            <Link href="/research">Explore the research</Link>
+            <Link href="/developers#workspace">Run locally</Link>
           </div>
           <Link className="edition" href="/status">
             v0.5 Research Preview · Level 1

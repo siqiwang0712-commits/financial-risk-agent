@@ -10,6 +10,12 @@ FinRisk 核查财报证据是否足以支持一项风险判断。决策证书记
 
 打开[财报审计](https://financial-risk-agent.vercel.app/filings)，可以看到 Apple 的缓存金额与资产负债表一致，日期却有出入。查看[暂缓判断的证书](https://financial-risk-agent.vercel.app/certificates)，或在[工作台](https://financial-risk-agent.vercel.app/workbench)追踪一个合成案例的判断过程。
 
+## 在私有工作区分析企业
+
+按照[工作区指南](docs/WORKSPACE.md)启动本地服务和 PostgreSQL。选择公司或上传可搜索的 PDF，确认报告期后点击 **Analyze**。可以提交复核问题，或下载管理报告 PDF、指标 CSV、分析记录 JSON 和决策证书。
+
+管理员配置一枚 OpenAI 密钥即可启用适用的披露分析。员工使用个人登录口令，无需填写 API Key 或实体编号。[开发者接口](docs/API_REFERENCE.md)使用独立的 FinRisk 访问密钥。实时 SEC 查询还需要管理员提供联系信息。公开演示站不接收私有文件。
+
 ## 本地运行
 
 在新的 Python 3.11 或 3.12 虚拟环境中执行以下命令。离线示例无需 API 密钥。

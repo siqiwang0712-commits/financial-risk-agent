@@ -17,6 +17,22 @@ export default function Page() {
         Use a fresh Python 3.11 or 3.12 environment. The offline example needs no API key or
         database.
       </PageIntro>
+      <section id="workspace">
+        <h2>Private workspace</h2>
+        <p>
+          Start in the repository root on the preview branch. Use Python 3.11 or 3.12, Node 22 or 24
+          and Docker Compose for local PostgreSQL.
+        </p>
+        <pre>{`python -m pip install -c requirements.lock ".[postgres]"
+(cd frontend && npm ci && npm run build)
+python -m scripts.workspace --offline`}</pre>
+        <p>
+          Open the loopback address printed at startup and sign in with the private code file.
+          Choose Historical cache and enter AAPL. Omit <code>--offline</code> to configure OpenAI.
+          Live SEC retrieval needs a service contact. External PDF review is off by default.
+        </p>
+        <a href={source + "docs/WORKSPACE.md"}>Deployment, access and API guide</a>
+      </section>
       <section>
         <h2>Install the research branch</h2>
         <pre>{setup}</pre>

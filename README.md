@@ -10,6 +10,12 @@ FinRisk checks whether filing evidence supports a proposed financial assessment.
 
 Open the [filing audit](https://financial-risk-agent.vercel.app/filings). Apple’s cached amounts agree with its balance sheet, but their dates differ. Inspect the [saved abstention](https://financial-risk-agent.vercel.app/certificates) or follow a synthetic case in the [workbench](https://financial-risk-agent.vercel.app/workbench).
 
+## Analyze a company privately
+
+[Start a private workspace](docs/WORKSPACE.md) with a local PostgreSQL database. Choose a company or upload a searchable PDF, confirm the period and select **Analyze**. Save a review question or download a management PDF, metrics CSV, analysis JSON and decision certificate.
+
+The operator configures one OpenAI key for optional disclosure review. Employees sign in with individual workspace codes. A [developer integration](docs/API_REFERENCE.md) uses one FinRisk access key. Live SEC retrieval needs an administrator contact. The public demo accepts no private files.
+
 ## Quick start
 
 Use a fresh Python 3.11 or 3.12 virtual environment. The offline example needs no API key.
