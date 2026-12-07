@@ -1,4 +1,6 @@
-# Examples and sample reports — v0.4.2
+# Examples and sample reports — v0.5
+
+[Apple and Home Depot](https://financial-risk-agent.vercel.app/examples) are the public annual reports. Their [download files](../frontend/public/examples) include the full analysis and certificate.
 
 - `synthetic_company.json` is an explicitly synthetic engineering fixture.
 - `human_study_synthetic.csv` illustrates the study-analysis format; it is not a

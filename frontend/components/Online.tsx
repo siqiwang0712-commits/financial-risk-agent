@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState, useRef, FormEvent } from "react";
 import { Guardian } from "./Guardian";
+import { bytes, readAnnual } from "../lib/annual.mjs";
+import { release } from "../lib/project";
 import "./online.css";
 type Files = Record<string, string>;
 type Report = {
@@ -72,9 +74,6 @@ const names = {
   json: "Analysis JSON",
   certificate: "Certificate JSON",
 };
-function bytes(s: string) {
-  return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-}
 function Result({
   r,
   files,
@@ -82,12 +81,12 @@ function Result({
 }: {
   r: Report;
   files: Files;
-  example: string;
+  example?: string;
 }) {
   const { assessment: a, filing: f, management: m, certificate: c } = r;
   function save(k: string) {
     const link = document.createElement("a");
-    const url = files[k]
+    const url = !example
       ? URL.createObjectURL(
           new Blob([bytes(files[k])], {
             type:
@@ -105,7 +104,7 @@ function Result({
     link.href = url;
     link.download = r.id + "." + (k === "certificate" ? "certificate.json" : k);
     link.click();
-    if (files[k]) setTimeout(() => URL.revokeObjectURL(url), 30000);
+    if (!example) setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
   return (
     <article className="review">
@@ -163,7 +162,8 @@ function Result({
       </div>
       <p className="fine">
         USD m denotes millions. Margin changes are in percentage points. A dash
-        indicates insufficient data.
+        marks unavailable or non-comparable data. Turnover days use average
+        balances.
       </p>
       <h3>Risk findings</h3>
       {a.triggered_rules.map((x) => (
@@ -304,19 +304,23 @@ export function Online({ sample = false }: { sample?: boolean }) {
   useEffect(() => {
     const ctl = new AbortController();
     setError("");
+    setReady(false);
     setR(undefined);
     fetch(sample ? "/examples/" + example + ".json" : "/api/online", {
       signal: ctl.signal,
       cache: "no-store",
       redirect: "error",
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Unavailable");
+        return res.json();
+      })
       .then((data) => {
         if (ctl.signal.aborted) return;
         if (sample) setR(data);
         else if (
           data.ready &&
-          data.version === "0.5" &&
+          "v" + data.version === release &&
           (location.protocol === "https:" || location.hostname === "127.0.0.1")
         )
           setReady(true);
@@ -331,6 +335,14 @@ export function Online({ sample = false }: { sample?: boolean }) {
       active.current?.abort();
     };
   }, [sample, example]);
+  useEffect(() => {
+    const clear = () => {
+      if (key.current) key.current.value = "";
+      active.current?.abort();
+    };
+    window.addEventListener("pagehide", clear);
+    return () => window.removeEventListener("pagehide", clear);
+  }, []);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!ready || active.current || !key.current) return;
@@ -365,31 +377,13 @@ export function Online({ sample = false }: { sample?: boolean }) {
         setError((await res.json()).error || "Request failed.");
         return;
       }
-      const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
-      let pending = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        pending += value;
-        const lines = pending.split("\n");
-        pending = lines.pop()!;
-        for (const line of lines) {
-          const item = JSON.parse(line);
-          if (item.error) {
-            setError(item.error);
-            return;
-          }
-          if (item.stage) setStatus(item.stage);
-          if (item.files) {
-            setR(JSON.parse(new TextDecoder().decode(bytes(item.files.json))));
-            setFiles(item.files);
-            return;
-          }
-        }
+      const result = await readAnnual<Report>(res.body, setStatus);
+      ctl.signal.throwIfAborted();
+      if ("error" in result) setError(result.error);
+      else {
+        setFiles(result.files);
+        setR(result.report);
       }
-      setError(
-        "The response ended early. Check provider usage before retrying.",
-      );
     } catch {
       setError(
         ctl.signal.aborted
@@ -434,6 +428,7 @@ export function Online({ sample = false }: { sample?: boolean }) {
                   value={provider}
                   onChange={(e) => {
                     if (key.current) key.current.value = "";
+                    setKeep(false);
                     setProvider(e.target.value);
                   }}
                 >
@@ -526,7 +521,7 @@ export function Online({ sample = false }: { sample?: boolean }) {
               ? r.filing.cik === "0000320193"
                 ? "apple"
                 : "home-depot"
-              : example
+              : undefined
           }
         />
       )}

@@ -14,32 +14,36 @@ export default function Page() {
   return (
     <div className="wrap content">
       <PageIntro label="Developers" title="Run FinRisk locally">
-        Use a fresh Python 3.11 or 3.12 environment. The offline example needs no API key or
-        database.
+        Use a fresh Python 3.11 or 3.12 environment. The offline example needs
+        no API key or database.
       </PageIntro>
       <section id="workspace">
         <h2>Private workspace</h2>
         <p>
-          Start in the repository root on the preview branch. Use Python 3.11 or 3.12, Node 22 or 24
-          and Docker Compose for local PostgreSQL.
+          Start in the repository root on the v0.5 branch. Use Python 3.11 or
+          3.12, Node 22 or 24 and Docker Compose for local PostgreSQL.
         </p>
         <pre>{`python -m pip install -c requirements.lock ".[postgres]"
 (cd frontend && npm ci && npm run build)
 python -m scripts.workspace --offline`}</pre>
         <p>
-          Open the loopback address printed at startup and sign in with the private code file.
-          Choose Historical cache and enter AAPL. Omit <code>--offline</code> to configure OpenAI.
-          Live SEC retrieval needs a service contact. External PDF review is off by default.
+          Open the loopback address printed at startup and sign in with the
+          private code file. Choose Historical cache and enter AAPL. Omit{" "}
+          <code>--offline</code> to configure OpenAI. Live SEC retrieval needs a
+          service contact. External PDF review is off by default.
         </p>
-        <a href={source + "docs/WORKSPACE.md"}>Deployment, access and API guide</a>
+        <a href={source + "docs/WORKSPACE.md"}>
+          Deployment, access and API guide
+        </a>
       </section>
       <section>
         <h2>Install the research branch</h2>
         <pre>{setup}</pre>
         <Copy text={setup} label="Copy commands" />
         <p>
-          The example computes a one-sided risk bound and checks a saved abstention. The preview
-          uses the v0.4.2 package version.
+          The example computes a one-sided risk bound and checks a saved
+          abstention. Use <code>python -m scripts.verify_v050 --ci</code> to
+          check release metadata and historical evidence.
         </p>
       </section>
       <section>
@@ -47,21 +51,27 @@ python -m scripts.workspace --offline`}</pre>
         <pre>{sdk}</pre>
         <Copy text={sdk} label="Copy Python" />
         <p>
-          The result gives the expected fee and the fractions assigned to one or two purchases. An
-          infeasible target returns <code>None</code>. Only the assurance engine can authorize a
-          decision.
+          The result gives the expected fee and the fractions assigned to one or
+          two purchases. An infeasible target returns <code>None</code>. Only
+          the assurance engine can authorize a decision.
         </p>
-        <a href={source + "backend/finrisk/assurance/sdk.py"}>Python interface</a>
+        <a href={source + "backend/finrisk/assurance/sdk.py"}>
+          Python interface
+        </a>
       </section>
       <section className="spread">
         <h2>Run the website</h2>
         <div>
-          <p>In the checkout, use Node.js 22 or 24. The public examples read bundled data.</p>
+          <p>
+            In the checkout, use Node.js 22 or 24. The public examples read
+            bundled data.
+          </p>
           <pre>
             cd frontend{"\n"}npm ci{"\n"}npm run dev
           </pre>
           <p>
-            Open <code>http://localhost:3000</code>. To run the API and database, follow the{" "}
+            Open <code>http://localhost:3000</code>. To run the API and
+            database, follow the{" "}
             <a href={source + "docs/CONTAINER_RELEASE.md"}>container guide</a>.
           </p>
           <div className="crosslinks">

@@ -1,6 +1,6 @@
 # Three-layer migration map
 
-This migration map describes the implementation layers retained in v0.4.2. The
+This migration map describes the implementation layers retained in v0.5. The
 current authorization architecture is [Assurance-controlled](assurance_architecture.md):
 models/rules/Agent → proposal → AssuranceResult → authorized final → certificate.
 The three implementation layers do not grant the Agent final authority.

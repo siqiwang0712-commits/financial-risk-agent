@@ -1,8 +1,3 @@
-.annualLead h2,
-.annualLead a {
-  color: var(--mint);
-  margin: 1em 0 0.5em;
-}
 .online {
   padding-block: var(--space);
   max-width: 1050px;

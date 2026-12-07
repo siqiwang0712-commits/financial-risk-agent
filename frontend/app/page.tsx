@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LegacyLinks } from "../components/LegacyLinks";
 import { Frontier, Legend } from "../components/Frontier";
 import { paired } from "../lib/paired.mjs";
-import { source } from "../lib/project";
+import { release, source } from "../lib/project";
 
 const known = paired(20, 4, 4, 10, 50, 1, 2, 2);
 const robust = paired(20, 0, 4, 10, 50, 1, 2, 2);
@@ -57,7 +57,7 @@ export default function Home() {
             <Link href="/research">Explore the research</Link>
           </div>
           <Link className="edition" href="/status">
-            v0.5 Research Preview · Level 1
+            FinRisk {release}
           </Link>
         </div>
         <aside className="plate annualLead">

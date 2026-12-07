@@ -146,7 +146,7 @@ def annual_pdf(record):
     green = colors.HexColor("#123e32")
     story = []
 
-    def para(s, size=10):
+    def para(s, size=10, *, keep=True):
         return Paragraph(
             escape(str(s)),
             ParagraphStyle(
@@ -157,7 +157,7 @@ def annual_pdf(record):
                 textColor=green,
                 spaceBefore=8 if size > 12 else 0,
                 spaceAfter=5,
-                keepWithNext=size > 12,
+                keepWithNext=size > 12 and keep,
             ),
         )
 
@@ -210,6 +210,7 @@ def annual_pdf(record):
         f"{summary['coverage']} of {summary['total']} core indicators available. See the appendix for missing inputs.",
         8,
     )
+    story.append(CondPageBreak(110))
     put("Financial overview", 15)
     table(
         [
@@ -242,7 +243,12 @@ def annual_pdf(record):
         )
     story.append(CondPageBreak(110))
     put("Disclosure review", 15)
-    put(f"{f['model']} / {f['narrative']} · HTML text blocks, 6,000 characters each.")
+    review = (
+        "Saved filing excerpts. No model review was run."
+        if f["model"] == "disabled"
+        else f"{f['model']} / {f['narrative']}"
+    )
+    put(review + " · HTML text blocks, 6,000 characters each.")
     for d in record["disclosures"]:
         put(d["claim"])
         put(f"Block {d['evidence']['page']} · {d['evidence']['source_text']}", 9)
@@ -257,7 +263,8 @@ def annual_pdf(record):
     put(f["url"], 8)
     put(c["policy_version"] + "   /   " + c["certificate_hash"], 8)
     story.append(CondPageBreak(150))
-    put("Appendix   /   Calculations", 18)
+    # The space check protects the heading while allowing the long table to split.
+    story.append(para("Appendix   /   Calculations", 18, keep=False))
     table(
         [["Indicator", "Value", "Formula or limitation"]]
         + [

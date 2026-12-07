@@ -1,7 +1,8 @@
 # Demo Script
 
-FinRisk v0.4.2 has a source release date of 2026-10-19. Use existing synthetic
-outputs; this walkthrough neither runs research nor claims GitHub/container publication.
+Open the [v0.5 reports](https://financial-risk-agent.vercel.app/examples). Compare Apple’s operating cash flow with capital spending, inspect the current ratio and trace the liquidity rule to the filing. Switch to Home Depot and compare working capital. Download the analysis and certificate together.
+
+For a synthetic evidence exercise, open the workbench and follow these steps.
 
 1. State that the included Northstar company and all values are synthetic.
 2. Open the report page and show the 2025/2024 structured inputs.

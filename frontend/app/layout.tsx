@@ -3,7 +3,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { AppHeader } from "../components/AppHeader";
 import { Guardian } from "../components/Guardian";
-import { origin, source, routes } from "../lib/project";
+import { origin, source, routes, release } from "../lib/project";
 import "./styles.css";
 import "./forms.css";
 import "./lab.css";
@@ -23,7 +23,7 @@ const sans = localFont({
   variable: "--sans",
   display: "swap",
 });
-const title = "FinRisk · Evidence-Constrained Decision Intelligence";
+const title = `FinRisk ${release} · Financial analysis and risk review`;
 const description =
   "Evidence-grounded financial analysis and risk review for public companies.";
 export const metadata: Metadata = {
@@ -31,7 +31,13 @@ export const metadata: Metadata = {
   title: { default: title, template: "%s · FinRisk" },
   description,
   alternates: { canonical: "/" },
-  openGraph: { title, description, type: "website", url: "/", images: ["/share"] },
+  openGraph: {
+    title,
+    description,
+    type: "website",
+    url: "/",
+    images: ["/share"],
+  },
   twitter: { card: "summary_large_image", images: ["/share"] },
 };
 // Per-request rendering carries the middleware nonce to the Next bootstrap.
@@ -55,7 +61,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 FinRisk
               </div>
               <p>Evidence-Constrained Decision Intelligence</p>
-              <Link href="/status">v0.5 Research Preview · Level 1</Link>
+              <Link href="/status">FinRisk {release}</Link>
             </div>
             <nav aria-label="All pages">
               {Object.entries(routes).map(([path, name]) => (
@@ -65,7 +71,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               ))}
             </nav>
             <div className="smallprint">
-              <span>Stable runtime v0.4.2 · Heuristic policy · Uncalibrated</span>
+              <span>Heuristic policy · Uncalibrated risk index</span>
               <span>
                 <a href={source + "LICENSE"}>Apache 2.0</a> ·{" "}
                 <a href={source + "SECURITY.md"}>Security</a> ·{" "}
