@@ -26,7 +26,7 @@
  "sources": {
   ".github/workflows/ci.yml": "07f033580fa60570ea98a4262e6deafe28a6d52c684f4de0df4d4a45020ac91a",
   ".github/workflows/container-release.yml": "b6893639f7fd932907e7ff63e797e984c4b033a4ac48fe0fdaf0c3a59e78502d",
-  "backend/Dockerfile": "91df66b3d73645c9b77a74bfbc350d655b528d3987aa83d3e3619c7e58f9ac5f",
+  "backend/Dockerfile": "392a3c85b3338a5f12c7c434d678f40d1a3bd040bfea2796f0ef37356ac5556f",
   "backend/finrisk/__init__.py": "31d49515fdc8be6e063f116349e9b8cef34fc7628a3bcf0fb0a1a00a00f89b50",
   "backend/finrisk/api.py": "78d531d82e59942bb1e43792f2bf824c447296ac02337ba0d08075841c6cfeab",
   "backend/finrisk/assurance/__init__.py": "a029616a19bf61e2a8c751e98df59b6a61e5f69109b526ed662e3e89a7848933",
