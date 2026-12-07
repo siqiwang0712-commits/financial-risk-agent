@@ -17,7 +17,7 @@ Baseline 350c96d. A verified implementation is not independent validation. Paths
 |11|PARTIAL|cases/ and core.py reproduce all three abstentions.|No demonstrated review benefit.|
 |12|PARTIAL|provider_result.json reports missing identity fields in public sample.|No verified live provider.|
 |13|PARTIAL|assurance/sdk.py exports domain-neutral flow and sidecar interfaces.|Formal engine remains financial.|
-|14|PARTIAL|Actions artifacts 16043467962 and 16046075734 identify Debian then Alpine packages. Both Dockerfiles target these packages.|Require exact revision CI.|
+|14|VERIFIED|Actions artifacts 16043467962 and 16046075734 identify Debian then Alpine packages. Both Dockerfiles target these packages.|Both passed at f4bf320. Unpatched HIGH entries remain.|
 |15|PARTIAL|preview_identity.json binds stable policy, certificate and source files. core.json versions the development table.|No new package release.|
 |16|PARTIAL|frontend/components/Lab.tsx consumes reproduced rows, test/bounds.test.mjs checks tail inversion.|Confirm actual serving revision.|
 |17|BLOCKED|pilot.py records the evaluation design.|No independent participants or external evaluation.|
