@@ -55,7 +55,7 @@
   "backend/finrisk/runtime.py": "4d751c79bc252234470bc9e5ebf0701035c2dd0daed68809f2427bee7fd93cb6",
   "backend/finrisk/upload_boundary.py": "e23ccd32edc9cdc0eef30c9e914c4194e2f209ff578e42a5b1a7451dbdb7167d",
   "frontend/Dockerfile": "78a32fe0e192af6c4633cde40ce857280e2c73f5f065d535e2b6ceb2f3c17225",
-  "frontend/components/AssurancePanel.tsx": "c7a9c4d06e70f37e10470896c125275539beac40800ddae9cb05bb9457173cfe",
+  "frontend/components/AssurancePanel.tsx": "cb611d259993bb2977f9257b1ec0b9a60ab9994885a19e78d5a13f12f9d44b29",
   "frontend/package-lock.json": "579f8f3e9df2d4f7e77ecd131ef5808e1763e0eb04020f7e879ce5e6ae412f0b",
   "frontend/package.json": "5eb3f11e139e961ad24c619981bf4654d2ec00a1bcc7cda850a89b77a3576249",
   "pyproject.toml": "7600e441b53750f3035c2891a16f4ab539d3360ede581a48ecbd009bd24a32a5",

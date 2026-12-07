@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { pageInfo, source, setup, code } from "../../lib/project";
+import { PageIntro } from "../../components/PageIntro";
+import { Copy } from "../../components/Actions";
+export const metadata = pageInfo(
+  "/developers",
+  "Install FinRisk, run the Python SDK offline and reproduce results from the research branch.",
+);
+const sdk = `from finrisk.assurance.sdk import robust_pair
+
+cost, single, both = robust_pair(.2, 0, .04, .1, .5)
+print(cost, single, both)  # 41/22 7/44 25/44`;
+export default function Page() {
+  return (
+    <div className="wrap content">
+      <PageIntro label="Developers" title="Run FinRisk locally">
+        Use a fresh Python 3.11 or 3.12 environment. The offline example needs no API key or
+        database.
+      </PageIntro>
+      <section>
+        <h2>Install the research branch</h2>
+        <pre>{setup}</pre>
+        <Copy text={setup} label="Copy commands" />
+        <p>
+          The example computes a one-sided risk bound and checks a saved abstention. The preview
+          uses the v0.4.2 package version.
+        </p>
+      </section>
+      <section>
+        <h2>Price a paired decision</h2>
+        <pre>{sdk}</pre>
+        <Copy text={sdk} label="Copy Python" />
+        <p>
+          The result gives the expected fee and the fractions assigned to one or two purchases. An
+          infeasible target returns <code>None</code>. Only the assurance engine can authorize a
+          decision.
+        </p>
+        <a href={source + "backend/finrisk/assurance/sdk.py"}>Python interface</a>
+      </section>
+      <section className="spread">
+        <h2>Run the website</h2>
+        <div>
+          <p>In the checkout, use Node.js 22 or 24. The public examples read bundled data.</p>
+          <pre>
+            cd frontend{"\n"}npm ci{"\n"}npm run dev
+          </pre>
+          <p>
+            Open <code>http://localhost:3000</code>. To run the API and database, follow the{" "}
+            <a href={source + "docs/CONTAINER_RELEASE.md"}>container guide</a>.
+          </p>
+          <div className="crosslinks">
+            <a href={source + "docs/API_REFERENCE.md"}>API reference</a>
+            <Link href="/research#replication">Reproduction</Link>
+            <a href={source + "CONTRIBUTING.md"}>Contributing</a>
+            <a href={code}>GitHub</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
