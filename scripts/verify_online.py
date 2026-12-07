@@ -38,7 +38,7 @@ def verify(record, certificate):
     return certificate["certificate_hash"]
 
 
-if __name__ == "__main__":
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("analysis", type=Path)
     parser.add_argument("certificate", type=Path)
@@ -49,3 +49,8 @@ if __name__ == "__main__":
             json.loads(args.certificate.read_bytes()),
         )
     )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
