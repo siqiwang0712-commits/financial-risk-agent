@@ -4,9 +4,64 @@ import { useEffect, useState, useRef, FormEvent } from "react";
 import { Guardian } from "./Guardian";
 import { bytes, readAnnual } from "../lib/annual.mjs";
 import { release } from "../lib/project";
+import { account } from "../lib/account";
 import "./online.css";
+const examples: Record<string, string> = {
+  apple: "Apple",
+  microsoft: "Microsoft",
+  alphabet: "Alphabet",
+  amazon: "Amazon",
+  nvidia: "NVIDIA",
+  walmart: "Walmart",
+  "home-depot": "Home Depot",
+  ford: "Ford",
+  exxon: "Exxon Mobil",
+  jpmorgan: "JPMorgan Chase",
+};
+
 type Files = Record<string, string>;
 type Report = {
+  assessment_status: string;
+  executive_summary: string;
+  risk_assessment: {
+    rating: string;
+    score: number | null;
+    sensitivity_range: number[];
+    outlook: string;
+    scope: string;
+  };
+  risk_dimensions: {
+    name: string;
+    rating: string;
+    score: number | null;
+    trend: string;
+    executed: number;
+    applicable: number;
+    drivers: string[];
+    unresolved: string[];
+  }[];
+  industry_analysis: { name: string; focus: string; benchmark: string };
+  historical_performance: {
+    period: string;
+    url: string;
+    figures: Record<string, number | null>;
+  }[];
+  scenario_analysis: { name: string; formula: string; usd: number }[];
+  recommended_actions: string[];
+  key_risk_drivers: string[];
+  mitigating_factors: string[];
+  assurance: { authorization: string };
+  checks: {
+    id: string;
+    status: string;
+    observed: Record<string, unknown>;
+    interpretation: string;
+    conditions: unknown[];
+    sources: unknown;
+  }[];
+  evidence: { coverage: Record<string, number | null> };
+  investigation: unknown[];
+
   id: string;
   filing: {
     url: string;
@@ -118,7 +173,12 @@ function Result({
       </p>
       <div className="downloads">
         {Object.entries(names).map(([k, v]) => (
-          <button type="button" key={k} onClick={() => save(k)}>
+          <button
+            type="button"
+            key={k}
+            disabled={!example && !files[k]}
+            onClick={() => save(k)}
+          >
             {v}
           </button>
         ))}
@@ -126,10 +186,21 @@ function Result({
       <div className="brief">
         <div>
           <h3>Executive summary</h3>
+          <p>{r.executive_summary}</p>
           <p>{m.findings.join(" ")}</p>
         </div>
         <aside>
-          <b>{a.final_decision}</b>
+          <b>
+            {r.risk_assessment.rating.replaceAll("_", " ")}{" "}
+            {r.risk_assessment.score === null
+              ? ""
+              : r.risk_assessment.score + "/100"}
+          </b>
+          <p>
+            {r.assessment_status} · Outlook {r.risk_assessment.outlook}
+          </p>
+          <p>Sensitivity {r.risk_assessment.sensitivity_range.join("–")}</p>
+          <small>{r.risk_assessment.scope}</small>
           <p>
             {m.coverage} of {m.total} core indicators available
             <br />
@@ -165,17 +236,117 @@ function Result({
         marks unavailable or non-comparable data. Turnover days use average
         balances.
       </p>
-      <h3>Risk findings</h3>
-      {a.triggered_rules.map((x) => (
-        <div className="finding" key={x.rule_id}>
-          <b>{x.rationale}</b>
-          <p>
-            {x.severity} priority · {x.rule_id} · {x.evidence.join(" · ")}
-          </p>
-        </div>
+      <h3>Risk dimensions</h3>
+      <p>
+        {r.industry_analysis.name} · Review {r.industry_analysis.focus}.{" "}
+        {r.industry_analysis.benchmark}
+      </p>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Observed risk</th>
+              <th>Score</th>
+              <th>Checked</th>
+              <th>Trend</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.risk_dimensions.map((d) => (
+              <tr key={d.name}>
+                <td>{d.name.replaceAll("_", " ")}</td>
+                <td>{d.rating}</td>
+                <td>{d.score ?? "—"}</td>
+                <td>
+                  {d.executed} / {d.applicable}
+                </td>
+                <td>{d.trend}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Risk drivers and mitigating factors</h3>
+      {[...r.key_risk_drivers, ...r.mitigating_factors].map((t) => (
+        <p className="finding" key={t}>
+          {t}
+        </p>
       ))}
-      {!a.triggered_rules.length && (
-        <p>No rule triggered on the available inputs.</p>
+      <h3>Recommended actions</h3>
+      <ol>
+        {r.recommended_actions.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ol>
+      <h3>Historical performance</h3>
+      <p>USD millions · open the period to inspect the source.</p>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Revenue</th>
+              <th>Net income</th>
+              <th>Operating cash</th>
+              <th>Assets</th>
+              <th>Liabilities</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.historical_performance.map((v) => (
+              <tr key={v.period}>
+                <td>
+                  <a href={v.url}>{v.period}</a>
+                </td>
+                {[
+                  "revenue",
+                  "net_income",
+                  "operating_cash_flow",
+                  "total_assets",
+                  "total_liabilities",
+                ].map((k) => (
+                  <td key={k}>
+                    {v.figures[k] == null
+                      ? "—"
+                      : (v.figures[k]! / 1e6).toLocaleString("en-US", {
+                          maximumFractionDigits: 1,
+                        })}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Illustrative scenarios</h3>
+      {r.scenario_analysis.length ? (
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Assumption</th>
+                <th>Result · USD m</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.scenario_analysis.map((v) => (
+                <tr key={v.name}>
+                  <td>{v.name}</td>
+                  <td>{v.formula}</td>
+                  <td>
+                    {(v.usd / 1e6).toLocaleString("en-US", {
+                      maximumFractionDigits: 2,
+                    })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p>No sector-appropriate scenarios with the available inputs.</p>
       )}
       <h3>Financial screens</h3>
       {a.models.map((x) => (
@@ -226,10 +397,44 @@ function Result({
           <blockquote>{q.text}</blockquote>
         </details>
       ))}
-      <h3>Decision and evidence</h3>
+      <h3>Evidence and workflow authorization</h3>
+      <p>{r.assurance.authorization.replaceAll("_", " ")}</p>
+      <details>
+        <summary>Check ledger · {r.checks.length} checks</summary>
+        {Object.entries(r.evidence.coverage).map(([k, v]) => (
+          <p key={k}>
+            {k.replaceAll("_", " ")} ·{" "}
+            {v == null ? "—" : (v * 100).toFixed(1) + "%"}
+          </p>
+        ))}
+        {r.checks.map((c) => (
+          <details key={c.id}>
+            <summary>
+              {c.id} · {c.status}
+            </summary>
+            <p>{c.interpretation}</p>
+            <pre>{JSON.stringify(c, null, 2)}</pre>
+          </details>
+        ))}
+      </details>
+      <details>
+        <summary>Investigation priorities and source blocks</summary>
+        <pre>{JSON.stringify(r.investigation, null, 2)}</pre>
+      </details>
       <p>
         Proposal <b>{a.proposed_decision}</b> · Assurance{" "}
-        <b>{a.assurance.assurance_status}</b> · Final <b>{a.final_decision}</b>
+        <b>{a.assurance.assurance_status}</b> · Final{" "}
+        <b>
+          {r.risk_assessment.rating.replaceAll("_", " ")}{" "}
+          {r.risk_assessment.score === null
+            ? ""
+            : r.risk_assessment.score + "/100"}
+        </b>
+        <p>
+          {r.assessment_status} · Outlook {r.risk_assessment.outlook}
+        </p>
+        <p>Sensitivity {r.risk_assessment.sensitivity_range.join("–")}</p>
+        <small>{r.risk_assessment.scope}</small>
       </p>
       <p>
         {a.assurance.reason_codes
@@ -290,7 +495,13 @@ function Result({
     </article>
   );
 }
-export function Online({ sample = false }: { sample?: boolean }) {
+export function Online({
+  sample = false,
+  savedId,
+}: {
+  sample?: boolean;
+  savedId?: string;
+}) {
   const [ready, setReady] = useState(false),
     [example, setExample] = useState("apple"),
     [r, setR] = useState<Report>(),
@@ -306,6 +517,20 @@ export function Online({ sample = false }: { sample?: boolean }) {
     setError("");
     setReady(false);
     setR(undefined);
+    if (savedId) {
+      account("get", { id: savedId })
+        .then((data) => {
+          if (ctl.signal.aborted || !data.files) return;
+          setFiles(data.files);
+          setR(JSON.parse(new TextDecoder().decode(bytes(data.files.json))));
+        })
+        .catch(() =>
+          setError(
+            "Could not open this report. Check your account and history.",
+          ),
+        );
+      return () => ctl.abort();
+    }
     fetch(sample ? "/examples/" + example + ".json" : "/api/online", {
       signal: ctl.signal,
       cache: "no-store",
@@ -334,7 +559,7 @@ export function Online({ sample = false }: { sample?: boolean }) {
       ctl.abort();
       active.current?.abort();
     };
-  }, [sample, example]);
+  }, [sample, example, savedId]);
   useEffect(() => {
     const clear = () => {
       if (key.current) key.current.value = "";
@@ -381,6 +606,14 @@ export function Online({ sample = false }: { sample?: boolean }) {
       ctl.signal.throwIfAborted();
       if ("error" in result) setError(result.error);
       else {
+        if (result.saved === false)
+          setError(
+            "The archive is unavailable. Download this report before leaving.",
+          );
+        else if (!result.files.pdf)
+          setError(
+            "PDF rendering failed. All other downloads remain available.",
+          );
         setFiles(result.files);
         setR(result.report);
       }
@@ -400,25 +633,32 @@ export function Online({ sample = false }: { sample?: boolean }) {
       <div className="eyebrow">
         <Guardian size={32} /> FinRisk · Public filings
       </div>
-      <h1>{sample ? "Company reports" : "Analyze a company"}</h1>
+      <h1>
+        {sample
+          ? "Company reports"
+          : savedId
+            ? "Saved assessment"
+            : "Analyze a company"}
+      </h1>
       {sample ? (
         <div className="downloads">
-          <button
-            aria-pressed={example === "apple"}
-            onClick={() => setExample("apple")}
-          >
-            Apple
-          </button>
-          <button
-            aria-pressed={example === "home-depot"}
-            onClick={() => setExample("home-depot")}
-          >
-            Home Depot
-          </button>
+          {Object.entries(examples).map(([slug, label]) => (
+            <button
+              key={slug}
+              aria-pressed={example === slug}
+              onClick={() => {
+                setR(undefined);
+                setExample(slug);
+              }}
+              disabled={example === slug}
+            >
+              {label}
+            </button>
+          ))}
           <Link href="/certificates">Insufficient evidence</Link>
           <Link href="/analyze">Run a new analysis →</Link>
         </div>
-      ) : (
+      ) : savedId ? null : (
         <div className="entry">
           <form autoComplete="off" onSubmit={submit}>
             <fieldset disabled={!ready || !!status}>
@@ -467,6 +707,12 @@ export function Online({ sample = false }: { sample?: boolean }) {
                 Company name or ticker
                 <input
                   name="company"
+                  defaultValue={
+                    typeof window === "undefined"
+                      ? ""
+                      : (new URLSearchParams(location.search).get("company") ??
+                        "")
+                  }
                   required
                   maxLength={100}
                   placeholder="AAPL"
@@ -504,8 +750,8 @@ export function Online({ sample = false }: { sample?: boolean }) {
             </p>
             <Link href="/examples">View a complete sample →</Link>
             <p className="fine">
-              Reports stay in this tab. Download before leaving or starting
-              another review.
+              Completed reports are saved to your personal history. An
+              interrupted analysis requires a new request and key.
             </p>
           </aside>
         </div>
@@ -513,17 +759,7 @@ export function Online({ sample = false }: { sample?: boolean }) {
       <p role="status">{status}</p>
       {error && <p role="alert">{error}</p>}
       {r && (
-        <Result
-          r={r}
-          files={files}
-          example={
-            sample
-              ? r.filing.cik === "0000320193"
-                ? "apple"
-                : "home-depot"
-              : undefined
-          }
-        />
+        <Result r={r} files={files} example={sample ? example : undefined} />
       )}
     </div>
   );

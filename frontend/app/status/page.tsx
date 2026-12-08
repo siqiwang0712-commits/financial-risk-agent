@@ -3,7 +3,7 @@ import { PageIntro } from "../../components/PageIntro";
 import { pageInfo, source, release } from "../../lib/project";
 export const metadata = pageInfo(
   "/status",
-  "Online service, supported reports and research validation for FinRisk v0.5.",
+  "Online service, supported reports and research validation for FinRisk v0.6.",
 );
 export default function Page() {
   return (
@@ -24,7 +24,7 @@ export default function Page() {
           <div className="crosslinks">
             <Link href="/analyze">Analyze a company</Link>
             <Link href="/examples">Read a report</Link>
-            <a href={source + "V050_FINAL_PRODUCT_AUDIT.md"}>
+            <a href={source + "V060_FINAL_PRODUCT_AUDIT.md"}>
               Verification record
             </a>
           </div>

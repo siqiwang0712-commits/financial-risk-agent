@@ -20,7 +20,7 @@ export default function Page() {
       <section id="workspace">
         <h2>Private workspace</h2>
         <p>
-          Start in the repository root on the v0.5 branch. Use Python 3.11 or
+          Start in the repository root on the v0.6 branch. Use Python 3.11 or
           3.12, Node 22 or 24 and Docker Compose for local PostgreSQL.
         </p>
         <pre>{`python -m pip install -c requirements.lock ".[postgres]"
@@ -42,7 +42,7 @@ python -m scripts.workspace --offline`}</pre>
         <Copy text={setup} label="Copy commands" />
         <p>
           The example computes a one-sided risk bound and checks a saved
-          abstention. Use <code>python -m scripts.verify_v050 --ci</code> to
+          abstention. Use <code>python -m scripts.verify_v060 --ci</code> to
           check release metadata and historical evidence.
         </p>
       </section>

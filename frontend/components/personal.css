@@ -1,0 +1,98 @@
+.personal {
+  padding-block: clamp(2rem, 5vw, 5rem);
+  min-height: 65vh;
+  overflow-wrap: anywhere;
+}
+.personal.narrow {
+  max-width: 34rem;
+}
+.personal h1 {
+  font-size: clamp(2.3rem, 5vw, 4.1rem);
+  margin: 1rem 0 2rem;
+}
+.personal nav,
+.personal .job {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+  border-bottom: 1px solid #ccd9cf;
+  margin-bottom: 1.7rem;
+}
+.personal nav [aria-current] {
+  font-weight: 700;
+}
+.personal a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.personal form:not(.entry form) {
+  display: grid;
+  gap: 1.4rem;
+  max-width: 34rem;
+  margin: 1rem 0 2rem;
+}
+.personal label:not(.consent, .retain) {
+  display: grid;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+.personal input:not([type="checkbox"]),
+.personal select {
+  width: 100%;
+  min-width: 0;
+  max-width: 32rem;
+  padding: 0.85rem;
+  border: 1px solid #a9bbaf;
+  background: white;
+  border-radius: 4px;
+  color: #133c31;
+  font: inherit;
+}
+.personal small {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: #52695d;
+}
+.personal button {
+  border: 1px solid #315b48;
+  padding: 0.7rem 1rem;
+  background: #143f32;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.personal .job {
+  justify-content: space-between;
+  margin: 0;
+}
+.personal .job > div:first-child {
+  flex: 1;
+  min-width: 12rem;
+}
+.personal .job button,
+.personal nav button {
+  background: transparent;
+  color: #153b30;
+}
+.personal .recovery {
+  display: block;
+  background: #e2eee6;
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+}
+.personal .online {
+  padding-top: 1rem;
+  width: 100%;
+}
+.personal .scroll {
+  overflow: auto;
+}
+.personal [role="alert"] {
+  color: #963e25;
+}
+.personal button:disabled {
+  opacity: 0.65;
+}

@@ -2,12 +2,17 @@ import manifest from "../package.json";
 
 export const release = "v" + manifest.version.split(".").slice(0, 2).join(".");
 export const origin = "https://financial-risk-agent.vercel.app";
-export const repository = "https://github.com/siqiwang0712-commits/financial-risk-agent";
-export const branch = "preview/v0.5-statistical-assurance";
+export const repository =
+  "https://github.com/siqiwang0712-commits/financial-risk-agent";
+export const branch = "preview/v0.6-decision-intelligence";
 export const code = repository + "/tree/" + branch;
 export const source = repository + "/blob/" + branch + "/";
 export const routes = {
   "/": "Overview",
+  "/dashboard": "Dashboard",
+  "/login": "Sign in",
+  "/privacy": "Privacy",
+  "/terms": "Terms",
   "/analyze": "Analyze",
   "/examples": "Examples",
   "/lab": "Research lab",

@@ -23,7 +23,7 @@ export async function readAnnual(stream, onStage) {
           continue;
         }
         const { files } = frame;
-        for (const name of ["pdf", "csv", "json", "certificate"]) {
+        for (const name of ["csv", "json", "certificate"]) {
           if (typeof files?.[name] !== "string" || !files[name])
             throw new Error("Missing download");
         }
@@ -39,10 +39,10 @@ export async function readAnnual(stream, onStage) {
           !certificate.certificate_hash ||
           report.certificate?.certificate_hash !==
             certificate.certificate_hash ||
-          !files.pdf.startsWith("JVBERi0")
+          (files.pdf !== undefined && !files.pdf.startsWith("JVBERi0"))
         )
           throw new Error("Mismatched report");
-        return { report, files };
+        return { report, files, saved: frame.saved };
       }
       if (last) parts.push(last);
     }

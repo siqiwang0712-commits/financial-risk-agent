@@ -10,7 +10,9 @@ export function AppHeader() {
     [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const items = Object.entries(routes).filter(([href]) =>
-    ["/analyze", "/examples", "/research", "/developers"].includes(href),
+    ["/analyze", "/examples", "/research", "/developers", "/login"].includes(
+      href,
+    ),
   );
   return (
     <header
