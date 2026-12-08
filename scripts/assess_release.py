@@ -48,7 +48,7 @@ def assess():
     return gates
 
 
-if __name__ == "__main__":
+def main():
     gates = assess()
     print(json.dumps(gates, indent=2))
     if (
@@ -62,3 +62,7 @@ if __name__ == "__main__":
     print(
         "Quantitative checks passed. Review outstanding operational and independent gates before promotion."
     )
+
+
+if __name__ == "__main__":
+    main()

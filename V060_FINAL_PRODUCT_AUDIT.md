@@ -53,7 +53,7 @@ Adaptive verification recovered Amazon’s quarter-end liquidity signal at one u
 | Private hosting | [Personal Compose CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/runs/47974571646) passed HTTPS signup, PostgreSQL and gateway restart, restored watchlist and deletion. Offsite disaster recovery was not exercised. |
 | Historical research | Local v0.6 verifier, frozen E4 and derived diagnostics, v0.5 replay and identity checks passed. E5 remains unfrozen. |
 | Engineering | 1,022 Python tests passed at 90.41% coverage plus four separately executed slow tests. Ruff, frontend lint, TypeScript, 44 frontend tests and Next production build passed. CI runs both Python 3.11 and 3.12. |
-| Preview | Mobile Chromium opened all 13 examples at 390 px and downloaded all four Spirit formats. Account submission returned 503 postgres-config. |
+| Preview | On [292c845 Preview](https://financial-risk-agent-hrsjm7o0s-siqiwang0712.vercel.app/examples), Chromium opened all 13 reports at 390 px. At 768 and 1440 px no page overflow appeared. Desktop downloads matched all 52 files (CSV line endings normalized). Account submission failed and the session endpoint returned 503 postgres-config. The online endpoint returned 200 and runtime 0.6.0. |
 | Production | v0.5 unchanged. No release authorization. |
 
 Run [the quantitative gate](scripts/assess_release.py) with `python -m scripts.assess_release`. It exits unsuccessfully on the stability target. This table also requires operational evidence before any promotion.
