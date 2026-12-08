@@ -122,11 +122,22 @@ def resolve(client, query):
 
 
 def annual(
-    client: SecClient, query, year=None, accession=None, *, progress=lambda _: None
+    client: SecClient,
+    query,
+    year=None,
+    accession=None,
+    *,
+    progress=lambda _: None,
+    as_of=None,
 ):
     cik = resolve(client, query)
     sub = client.submissions(cik)
-    raw = client.companyfacts(cik)
+    cutoff = date.fromisoformat(as_of) if as_of else date.max
+    try:
+        raw = client.companyfacts(cik)
+    except (OSError, RuntimeError):
+        raw = {"cik": cik, "facts": {}}
+
     if any(client._normalize_cik(x["cik"]) != cik for x in (sub, raw)):
         raise SelectionError("SEC issuer identifiers disagree.")
     recent = sub["filings"]["recent"]
@@ -153,6 +164,7 @@ def annual(
             or not re.fullmatch(
                 r"[A-Za-z0-9][A-Za-z0-9_.-]{0,240}\.html?", doc, re.IGNORECASE
             )
+            or filed > cutoff
             or filed < end
         ):
             continue
@@ -222,6 +234,8 @@ def annual(
     except (OSError, RuntimeError, ValueError):
         pass
     prior = filings.get(fy - 1)
+    if prior and prior["filed"] > filing["filed"]:
+        prior = None
     if (
         prior
         and not 350
@@ -250,6 +264,33 @@ def annual(
             ]
             if rows:
                 bound[k] = {"units": {unit: rows}}
+        if report is filing:
+            # Fill missing standard concepts only from an unambiguous consolidated context.
+            for (concept, unit, start, end), amounts in index.items():
+                if (
+                    not concept
+                    or not concept.startswith("us-gaap:")
+                    or end != period
+                    or len(amounts) != 1
+                ):
+                    continue
+                tag = concept.split(":")[1]
+                if tag in gaap and tag in bound:
+                    continue
+                row = {
+                    "fy": int(period[:4]),
+                    "fp": "FY",
+                    "form": report["form"],
+                    "filed": report["filed"],
+                    "accn": report["accession"],
+                    "end": end,
+                    "val": float(next(iter(amounts))),
+                }
+                if start:
+                    row["start"] = start
+                bound.setdefault(tag, {"units": {}})["units"].setdefault(
+                    unit, []
+                ).append(row)
         return parse_companyfacts(
             {"cik": cik, "facts": {"us-gaap": bound}}, [int(period[:4])]
         )
@@ -293,6 +334,11 @@ def annual(
         figures[v.fiscal_year][v.line_item] = v.value
         facts.append(
             {
+                "issuer": cik,
+                "filed": source["filed"],
+                "verified": bool(context),
+                "currency": "USD" if v.original_unit == "USD" else None,
+                "amended": source["form"].endswith("/A"),
                 "item": v.line_item,
                 "amount": v.value,
                 "concept": concept,
@@ -371,6 +417,40 @@ def annual(
             amounts["borrowings"] = amounts.pop("short_term_debt")
     if not figures[fy]:
         raise SelectionError("No compatible USD facts in the selected annual filing.")
+    series = []
+    for year_key in range(fy, fy - 5, -1):
+        vintage = filings.get(year_key)
+        if not vintage or vintage["filed"] > filing["filed"]:
+            continue
+        entries = extract(vintage, vintage["period"]) if year_key < fy - 1 else []
+        data = figures.get(year_key) or {
+            v.line_item: v.value
+            for v in entries
+            if not v.restated and v.source_type != "sec_xbrl_derived"
+        }
+        if not data:
+            continue
+        src = filing if year_key == fy - 1 and comparative else vintage
+        series.append(
+            {
+                "period": vintage["period"],
+                "accession": src["accession"],
+                "filed": src["filed"],
+                "url": src["url"],
+                "figures": {
+                    k: data.get(k)
+                    for k in (
+                        "revenue",
+                        "net_income",
+                        "operating_cash_flow",
+                        "operating_income",
+                        "total_assets",
+                        "total_liabilities",
+                        "cash",
+                    )
+                },
+            }
+        )
     sic = int(sub.get("sic") or 0)
     meta = {
         "source": "SEC",
@@ -384,6 +464,8 @@ def annual(
         if 2000 <= sic < 4000
         else "non_manufacturer",
         "sic": sic,
+        "history": series,
+        "as_of": as_of or filing["filed"],
         "facts": facts,
         "derivations": derivations,
         "comparative_columns": comparative,

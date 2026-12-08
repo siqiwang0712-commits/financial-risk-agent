@@ -7,6 +7,7 @@ from dataclasses import asdict
 from .acquire import SelectionError, annual
 from .agent import FinancialRiskAgent
 from .enterprise.decision_bundle import DecisionBundle, verify_decision_bundle
+from .investigation import complete, plan
 from .llm import StructuredLLMProvider
 from .metrics import calculate_metrics
 from .workspace import Excerpts
@@ -42,6 +43,10 @@ class DisclosureProvider(StructuredLLMProvider):
             " Return JSON with at most five distinct claims. Prioritize specific causes of changes in margins, liquidity, refinancing, debt maturities, audit findings and accounting changes. "
             "Include management's mitigating evidence. Retain conditions and negations. Use short verbatim clauses for claims and exact quotes of 10-50 words. Never issue a recommendation."
         )
+        body["messages"][0]["content"] += (
+            " Check management explanations against contrary passages. Preserve the causal wording. Focus on these investigation questions. "
+            + " ".join(getattr(self, "focus", []))
+        )
         if self.model == "deepseek-flash":
             body["thinking"] = {"type": "disabled"}
             body["response_format"] = {"type": "json_object"}
@@ -52,55 +57,6 @@ class DisclosureProvider(StructuredLLMProvider):
         else:
             body["store"] = False
         return body
-
-
-TOPICS = {
-    "Liquidity": r"liquidity and capital resources|liquidity management",
-    "Financing": r"commercial paper|debt maturities|credit facilit|covenants",
-    "Operations": r"gross margin (?:decreased|increased)|operating income (?:decreased|increased)|results of operations",
-    "Cash flow": r"cash (?:provided by|used in) operating activities|capital expenditures",
-    "Accounting": r"recent accounting pronouncements|changes in accounting|critical accounting estimates",
-    "Risk": r"material weakness|substantial doubt|risk factors",
-    "Audit": r"critical audit matters|opinion on the financial statements",
-}
-
-
-def excerpts(pages):
-    selected = {}
-    quotes = []
-    for topic, pattern in TOPICS.items():
-        best = None
-        for n, block in pages.items():
-            for m in re.finditer(pattern, block, re.IGNORECASE):
-                start = m.start()
-                snippet = block[max(0, start - 360) : start + 1750]
-                score = len(
-                    re.findall(
-                        r"\b(?:million|billion|due to|believes|increased|decreased|outstanding|expects|maturities)\b",
-                        snippet,
-                        re.IGNORECASE,
-                    )
-                )
-                candidate = (score, n, start)
-                if best is None or candidate > best:
-                    best = candidate
-        if best is not None:
-            _, n, start = best
-            block = pages[n]
-            selected[n] = block
-            left = block.rfind(". ", max(0, start - 150), start)
-            right = block.find(". ", start + 65, start + 480)
-            if right > 0:
-                quotes.append(
-                    {
-                        "topic": topic,
-                        "page": n,
-                        "text": block[left + 2 if left >= 0 else start : right + 1],
-                    }
-                )
-        if len(selected) == 4:
-            break
-    return dict(sorted(selected.items())), quotes
 
 
 class Review(Excerpts):
@@ -138,6 +94,11 @@ def overview(current, previous, metrics, old):
     rows = []
     for key in (
         "revenue",
+        "gross_profit",
+        "operating_income",
+        "total_assets",
+        "total_liabilities",
+        "cash",
         "net_income",
         "operating_cash_flow",
         "capital_expenditure",
@@ -249,15 +210,30 @@ def findings(a, old=None):
     ]
 
 
-def analyze(client, company, year=None, provider=None, progress=lambda _: None):
+def analyze(
+    client,
+    company,
+    year=None,
+    provider=None,
+    progress=lambda _: None,
+    *,
+    as_of=None,
+    active=True,
+    generic=False,
+):
     progress("Retrieving financial statements")
     name, y, current, prior, refs, f, pages = annual(
-        client, company, year, progress=progress
+        client, company, year, progress=progress, as_of=as_of
     )
-    selected, quotes = excerpts(pages)
     review = Review(provider, progress)
     progress("Calculating financial indicators")
     agent = FinancialRiskAgent(provider=review)
+    progress("Investigating risk drivers")
+    checks, p, selected, quotes, trace = plan(
+        agent, current, prior, y, f, pages, refs, active, generic=generic
+    )
+    if isinstance(provider, DisclosureProvider):
+        provider.focus = [t["reason"] for t in trace if t["block"]]
     state = agent.run(
         name,
         y,
@@ -282,8 +258,8 @@ def analyze(client, company, year=None, provider=None, progress=lambda _: None):
     )
     core = [v for k, v in a["metrics"].items() if not k.endswith("_growth")]
     old = calculate_metrics(prior or {}, y - 1)
-    progress("Preparing the report")
-    return {
+    progress("Evaluating scenarios")
+    record = {
         "id": state.decision_bundle["bundle_id"],
         "assessment": a,
         "certificate": state.decision_bundle,
@@ -303,3 +279,5 @@ def analyze(client, company, year=None, provider=None, progress=lambda _: None):
             and c.evidence.source_text in selected.get(c.evidence.page, "")
         ],
     }
+    progress("Preparing the report")
+    return complete(record, checks, p, trace)

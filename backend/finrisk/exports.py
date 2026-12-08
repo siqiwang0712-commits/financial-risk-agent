@@ -121,6 +121,11 @@ def export_response(record, kind):
                 "input_units",
                 "policy",
                 "decision",
+                "rating",
+                "score",
+                "sensitivity",
+                "status",
+                "outlook",
             ]
         )
         for k, v in a["metrics"].items():
@@ -142,6 +147,11 @@ def export_response(record, kind):
                         units,
                         b["policy_version"],
                         a["final_decision"],
+                        record.get("risk_assessment", {}).get("rating"),
+                        record.get("risk_assessment", {}).get("score"),
+                        record.get("risk_assessment", {}).get("sensitivity_range"),
+                        record.get("assessment_status"),
+                        record.get("risk_assessment", {}).get("outlook"),
                     ],
                 )
             )

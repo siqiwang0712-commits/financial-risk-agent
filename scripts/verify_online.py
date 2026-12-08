@@ -13,6 +13,15 @@ from finrisk.workspace import Excerpts
 def verify(record, certificate):
     if record["certificate"] != certificate:
         raise ValueError("Certificate belongs to a different record.")
+    if (
+        record.get("schema_version") == "0.6.0"
+        or certificate.get("schema_version") == "0.6.0"
+    ):
+        from finrisk.investigation import check_record
+
+        if not check_record(record):
+            raise ValueError("Assessment digest mismatch.")
+        certificate = certificate["workflow"]
     policy = FinRiskPipeline(provider=Excerpts(None)).assurance.policy
     if not verify_decision_bundle(DecisionBundle(**certificate), policy):
         raise ValueError("Invalid certificate or incompatible policy.")

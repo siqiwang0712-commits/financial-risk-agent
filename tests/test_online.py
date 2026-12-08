@@ -23,6 +23,9 @@ from finrisk.workspace import Excerpts
 
 @pytest.fixture
 def browser(monkeypatch):
+    monkeypatch.setattr(gateway.store, "principal", lambda key: 1)
+    monkeypatch.setattr(gateway.store, "start", lambda *args: 200)
+    monkeypatch.setattr(gateway.store, "update", lambda *args: 1)
     monkeypatch.setenv("FINRISK_SEC_USER_AGENT", "FinRisk qa@example.org")
     monkeypatch.setattr(gateway, "hits", gateway.OrderedDict())
     monkeypatch.setattr(gateway, "seen", gateway.OrderedDict())
@@ -188,10 +191,10 @@ def test_public_examples(name):
     c = json.loads((folder / f"{name}.certificate.json").read_bytes())
     assert c == r["certificate"]
     assert verify_decision_bundle(
-        DecisionBundle(**c), FinRiskPipeline(provider=Excerpts(None)).assurance.policy
+        DecisionBundle(**c["workflow"]), FinRiskPipeline(provider=Excerpts(None)).assurance.policy
     )
     for key, field in (("inputs", "input_hash"), ("assessment", "output_hash")):
-        assert canonical_hash(material_decision_payload(r[key])) == c[field]
+        assert canonical_hash(material_decision_payload(r[key])) == c["workflow"][field]
     assert r["management"]["coverage"] >= 18
     assert all(v["context"] for v in r["filing"]["facts"])
     with fitz.open(folder / f"{name}.pdf") as pdf:
@@ -206,7 +209,7 @@ def test_version_and_request_identity(browser):
 
     payload = browser.get("/api/online").json()
     assert payload["runtime"] == gateway.app.version == __version__
-    assert payload["version"] == "0.5"
+    assert payload["version"] == "0.6"
     assert submit(browser, token="-" * 36).status_code == 400
     misplaced = "sk-" + "x" * 25
     result = browser.post(

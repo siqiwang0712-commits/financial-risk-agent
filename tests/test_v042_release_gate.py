@@ -45,8 +45,8 @@ def test_current_release_cannot_use_missing_or_stale_changelog(tmp_path, changel
 
 
 def test_current_release_requires_current_documentation(tmp_path):
-    (tmp_path / "CHANGELOG.md").write_text("## [0.5.0] - 2026-12-07")
-    (tmp_path / "RELEASE_NOTES_v0.5.0.md").write_text("v0.4.1")
+    (tmp_path / "CHANGELOG.md").write_text("## [0.6.0] - 2026-12-07")
+    (tmp_path / "RELEASE_NOTES_v0.6.0.md").write_text("v0.4.1")
     with pytest.raises(SystemExit, match="documentation drift"):
         verify_release_metadata(tmp_path)
 

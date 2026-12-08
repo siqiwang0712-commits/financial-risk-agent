@@ -24,7 +24,9 @@ def current():
             "frontend/requirements.txt",
             "frontend/api/online.py",
             "scripts/verify_online.py",
-            "scripts/verify_v050.py",
+            "scripts/verify_v060.py",
+            "backend/finrisk/intelligence.py", "backend/finrisk/investigation.py",
+            "frontend/api/account.py",
             "backend/finrisk/acquire.py",
             "backend/finrisk/online.py",
             "backend/finrisk/resources.py",
@@ -50,9 +52,10 @@ def current():
         p.relative_to(ROOT).as_posix()
         for p in (ROOT / "backend/finrisk/assurance").glob("*.py")
     )
+    files.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "backend/finrisk/accounts").rglob("*.py"))
     return {
         "base": RELEASE,
-        "status": "v0.5",
+        "status": "v0.6",
         "research_status": "RESEARCH_ONLY",
         "sources": {f: previous._sha(ROOT / f) for f in sorted(files)},
         "policy": live["assurance_policy"],

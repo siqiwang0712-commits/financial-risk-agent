@@ -1,6 +1,6 @@
 <img align="right" src="docs/assets/finrisk-guardian-logo.png" width="96" height="96" alt="FinRisk Guardian">
 
-# FinRisk v0.5
+# FinRisk v0.6.0
 
 基于财报证据的企业财务分析与风险复核。
 

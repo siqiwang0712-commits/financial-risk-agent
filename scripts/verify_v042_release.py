@@ -1,4 +1,4 @@
-"""Run all local v0.5.0 release gates; never push, tag, dispatch or publish."""
+"""Run all local v0.6.0 release gates; never push, tag, dispatch or publish."""
 
 from __future__ import annotations
 
@@ -41,9 +41,9 @@ def main() -> int:
             futures.append(executor.submit(gate.python_gate, python, f"Python 3.{number[-2:]}", env))
         for future in futures:
             future.result()
-    gate.research_and_docs_gate(args.python312, "scripts.verify_v050")
+    gate.research_and_docs_gate(args.python312, "scripts.verify_v060")
     gate.frontend_gate(args.npm)
-    gate.package_gate(args.python311, args.python312, "0.5.0")
+    gate.package_gate(args.python311, args.python312, "0.6.0")
     build_options = ["--network", args.build_network]
     if args.build_no_cache:
         build_options.append("--no-cache")
@@ -56,10 +56,10 @@ def main() -> int:
             build_options.extend(("--build-arg", name))
             os.environ.setdefault(name.lower(), os.environ[name])
             build_options.extend(("--build-arg", name.lower()))
-    gate.container_gate(args.docker_bin, args.python312, "0.5.0", build_options,
+    gate.container_gate(args.docker_bin, args.python312, "0.6.0", build_options,
                         prune_build_cache=args.prune_build_cache)
     gate.run("whitespace", ["git", "diff", "HEAD", "--check"])
-    print("LOCAL v0.5.0 RELEASE GATE: PASS")
+    print("LOCAL v0.6.0 RELEASE GATE: PASS")
     print("Remote ordinary CI and publish=false container dry-run must be verified separately.")
     return 0
 

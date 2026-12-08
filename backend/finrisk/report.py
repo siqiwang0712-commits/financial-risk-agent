@@ -199,12 +199,22 @@ def annual_pdf(record):
         canvas.drawString(46, 28, f["accession"] + "   /   " + c["created_at"][:10])
         canvas.drawRightString(549, 28, str(doc.page))
 
+    risk = record.get("risk_assessment")
     put(a["company"], 23)
-    put(
-        f"{f['form']}   /   Period ended {f['period']}   /   Decision   {a['final_decision']}"
-    )
+    if risk:
+        put(
+            f"{f['form']}  /  {f['period']}  /  {risk['rating']}  /  {risk['score'] if risk['score'] is not None else 'Unrated'}  /  {record['assessment_status']}"
+        )
+        put(
+            f"Outlook {risk['outlook']}  /  Sensitivity {risk['sensitivity_range'][0]} to {risk['sensitivity_range'][1]}. {risk['scope']}",
+            9,
+        )
+    else:
+        put(a["final_decision"])
     put("Executive summary", 15)
     summary = record["management"]
+    if risk:
+        put(record["executive_summary"])
     put(" ".join(summary["findings"]))
     put(
         f"{summary['coverage']} of {summary['total']} core indicators available. See the appendix for missing inputs.",
@@ -229,12 +239,65 @@ def annual_pdf(record):
         8,
     )
     story.append(CondPageBreak(150))
-    put("Risk findings and review priorities", 18)
-    for rule in a["triggered_rules"]:
-        put(f"{rule['severity'].upper()}   /   {rule['rule_id']}   {rule['rationale']}")
-        put(" · ".join(map(str, rule["evidence"])), 9)
-    if not a["triggered_rules"]:
-        put("No rule triggered on the available inputs.")
+    if risk:
+        put("Risk dimensions", 18)
+        table(
+            [["Dimension", "Rating", "Score", "Checks", "Trend"]]
+            + [
+                [
+                    d["name"].replace("_", " ").title(),
+                    d["rating"],
+                    d["score"] if d["score"] is not None else "—",
+                    f"{d['executed']} / {d['applicable']}",
+                    d["trend"],
+                ]
+                for d in record["risk_dimensions"]
+            ],
+            [135, 100, 60, 65, 142],
+        )
+        p = record["industry_analysis"]
+        put(f"{p['name']} · Review {p['focus']}. {p['benchmark']}", 9)
+        put("Risk drivers and mitigating factors", 15)
+        for line in record["key_risk_drivers"] + record["mitigating_factors"]:
+            put(line, 9)
+        put("Review priorities", 15)
+        for line in record["recommended_actions"]:
+            put(line, 9)
+        put("Historical performance · USD millions", 15)
+        table(
+            [["Period", "Revenue", "Net income", "Operating cash", "Assets"]]
+            + [
+                [row["period"]]
+                + [
+                    "—"
+                    if row["figures"].get(k) is None
+                    else f"{row['figures'][k] / 1e6:,.1f}"
+                    for k in (
+                        "revenue",
+                        "net_income",
+                        "operating_cash_flow",
+                        "total_assets",
+                    )
+                ]
+                for row in record["historical_performance"]
+            ],
+            [87, 100, 95, 115, 105],
+        )
+        put("Illustrative shocks · no forecast", 15)
+        if record["scenario_analysis"]:
+            table(
+                [["Scenario", "Assumption and formula", "Result · USD m"]]
+                + [
+                    [v["name"], v["formula"], f"{v['usd'] / 1e6:,.2f}"]
+                    for v in record["scenario_analysis"]
+                ],
+                [125, 267, 110],
+            )
+        else:
+            put("Sector-specific stress inputs unavailable.")
+    else:
+        for rule in a["triggered_rules"]:
+            put(rule["rationale"])
     put("Financial screens", 15)
     for v in a["models"]:
         put(
@@ -255,7 +318,14 @@ def annual_pdf(record):
     for q in record["excerpts"]:
         put(f"Filing · {q['topic']} · block {q['page']}   {q['text']}", 9)
     story.append(CondPageBreak(120))
-    put("Decision and evidence", 15)
+    put("Evidence and workflow authorization", 15)
+    if risk:
+        put(
+            record["assurance"]["authorization"]
+            + " · Missing checks: "
+            + ", ".join(record["evidence"]["unresolved_items"]),
+            8,
+        )
     put(
         f"Proposal {a['proposed_decision']}   /   Final {a['final_decision']}   /   {c['calibration_status']}"
     )

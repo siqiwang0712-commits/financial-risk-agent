@@ -1,4 +1,4 @@
-# FinRisk v0.5
+# FinRisk v0.6.0
 
 **Online analysis available · source version 0.5.0 · 7 December 2026**
 

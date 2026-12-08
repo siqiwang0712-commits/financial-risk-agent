@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0] - Preview
+
+- Separate observed financial risk, unresolved checks and automation authority.
+- Add annual investigations, scenario calculations and personal research accounts.
+- Preserve historical v0.5 certificate replay.
+
 ## [0.5.0] - 2026-12-07
 
 - Bring annual SEC analysis, request-scoped disclosure review and four downloadable files to the public site.

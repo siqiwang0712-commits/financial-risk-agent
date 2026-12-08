@@ -367,10 +367,18 @@ def combine(checks, p):
                 c["impact"]
                 for c in eligible
                 if c["severity"] == "critical"
+                and c["id"] != "SOL_008"
                 and (c in active or (i and c not in done))
             ),
             default=0,
         )
+        # A book deficit alone can reflect repurchases. Require simultaneous
+        # negative operating cash and a working capital deficit for a crisis floor.
+        ids = {c["id"] for c in eligible if c in active or (i and c not in done)}
+        if {"CFL_001", "LIQ_005", "SOL_008"} <= ids:
+            floor = max(floor, 80)
+        elif {"CFL_001", "LIQ_005"} <= ids:
+            floor = max(floor, 60)
         return round(max(floor, 0.55 * avg + 0.45 * peak), 1)
 
     lo, hi = aggregate(0), aggregate(1)
