@@ -1,0 +1,56 @@
+name: finrisk-personal
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finrisk
+      POSTGRES_DB: personal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a random hex password}
+    volumes:
+      - records:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "finrisk", "-d", "personal"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  gateway:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PERSONAL: "true"
+    environment:
+      FINRISK_ACCOUNTS_DATABASE_URL: postgresql://finrisk:${POSTGRES_PASSWORD}@db:5432/personal
+      FINRISK_ACCOUNT_SECRET: ${FINRISK_ACCOUNT_SECRET:?set a stable signing secret}
+      FINRISK_SEC_USER_AGENT: ${FINRISK_SEC_USER_AGENT:?provide a monitored SEC contact}
+    command: ["sh","-ec","python -c 'from finrisk.accounts.store import setup; setup()' && exec uvicorn finrisk.gateway:app --host 0.0.0.0 --port 8000 --no-access-log --proxy-headers --forwarded-allow-ips '*'"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request,json; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/online',timeout=3))['ready']"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  web:
+    build: ./frontend
+    restart: unless-stopped
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      FINRISK_SITE: ${FINRISK_SITE:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on:
+      gateway:
+        condition: service_healthy
+      web:
+        condition: service_started
+volumes:
+  records:
+  certificates:

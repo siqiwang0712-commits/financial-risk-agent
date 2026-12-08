@@ -4,12 +4,13 @@ import hashlib
 import json
 import re
 from collections import defaultdict
-from datetime import date
+from datetime import UTC, date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
 from .domain import Evidence
 from .inline import inline_index
+from .supplements import exhibit, extract_sector, updates
 from .xbrl import SEC_ARCHIVES, SecClient, parse_companyfacts
 
 CACHE = json.loads(Path(__file__).with_name("filings.json").read_text())
@@ -221,10 +222,24 @@ def annual(
     pages = {}
     index = {}
     digest = None
+    statement_url = filing["url"]
+    exhibit_digest = None
     try:
         html = client.get_bytes(filing["url"])
         digest = hashlib.sha256(html).hexdigest()
         index = inline_index(html, cik)
+        if not any(
+            k == "us-gaap:Assets" and e == filing["period"] for k, u, s, e in index
+        ) and (
+            6000 <= int(sub.get("sic") or 0) < 6500 or b"EXHIBIT 13" in html.upper()
+        ):
+            try:
+                found = exhibit(client, filing, cik, html)
+                if found:
+                    index, statement_url, extra = found
+                    exhibit_digest = hashlib.sha256(extra).hexdigest()
+            except (ValueError, RuntimeError, OSError):
+                pass
         parser = FilingText()
         parser.feed(html.decode("utf-8", "replace"))
         body = " ".join(" ".join(parser.parts).split())
@@ -298,6 +313,32 @@ def annual(
     values = extract(filing, filing["period"])
     comparative = False
     changed = []
+    # High-volume filers can exhaust the submissions window before the prior 10-K.
+    # Only admit a unique comparative fiscal end in this exact accession.
+    if not prior:
+        periods = {
+            end
+            for (tag, unit, start, end), v in index.items()
+            if tag == "us-gaap:Assets"
+            and unit == "USD"
+            and not start
+            and end
+            and len(v) == 1
+            and 350
+            <= (date.fromisoformat(filing["period"]) - date.fromisoformat(end)).days
+            <= 378
+            and end.startswith(str(fy - 1))
+        }
+        if len(periods) == 1:
+            end = periods.pop()
+            if {"total_assets", "net_income"} <= {
+                v.line_item for v in extract(filing, end) if not v.restated
+            }:
+                prior = filings[fy - 1] = {
+                    **filing,
+                    "period": end,
+                    "comparative_only": True,
+                }
     if prior:
         old = extract(prior, prior["period"])
         latest = extract(filing, prior["period"])
@@ -331,6 +372,7 @@ def annual(
             conflicts.append(f"{v.fiscal_year} {v.line_item}")
             continue
         context = matches.get(v.value)
+        fact_url = statement_url if context else source["url"]
         figures[v.fiscal_year][v.line_item] = v.value
         facts.append(
             {
@@ -347,12 +389,12 @@ def annual(
                 "end": v.period_end,
                 "unit": v.original_unit,
                 "accession": v.accession,
-                "url": source["url"],
+                "url": fact_url,
             }
         )
         refs[v.line_item].append(
             Evidence(
-                source["url"],
+                fact_url,
                 0,
                 v.source_text,
                 v.fiscal_year,
@@ -452,6 +494,14 @@ def annual(
             }
         )
     sic = int(sub.get("sic") or 0)
+    sector = []
+    if 6000 <= sic < 6500:
+        for period in [filing["period"]] + ([prior["period"]] if prior else []):
+            sector.extend(extract_sector(index, period, filing, cik, statement_url))
+    cutoff_day = as_of or (
+        filing["filed"] if year or accession else datetime.now(UTC).date().isoformat()
+    )
+    recent_updates = updates(client, recent, cik, filing, cutoff_day, FilingText)
     meta = {
         "source": "SEC",
         "cik": cik,
@@ -465,7 +515,11 @@ def annual(
         else "non_manufacturer",
         "sic": sic,
         "history": series,
-        "as_of": as_of or filing["filed"],
+        "as_of": cutoff_day,
+        "statement_url": statement_url,
+        "exhibit_sha256": exhibit_digest,
+        "sector_facts": sector,
+        "updates": recent_updates,
         "facts": facts,
         "derivations": derivations,
         "comparative_columns": comparative,

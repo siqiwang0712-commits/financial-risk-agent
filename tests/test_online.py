@@ -197,6 +197,9 @@ def test_partial(browser, monkeypatch, code, status):
         "ford",
         "exxon",
         "jpmorgan",
+        "metlife",
+        "american-airlines",
+        "spirit",
     ],
 )
 def test_public_examples(name):

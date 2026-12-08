@@ -12,8 +12,7 @@ export default function Home() {
             Financial risk, <em>understood.</em>
           </h1>
           <p className="lead">
-            Investigate public companies. Understand the risks. Make
-            better-informed decisions.
+            Evidence-driven financial intelligence for public companies.
           </p>
           <p>
             Use your OpenAI or DeepSeek key to review SEC filings. Save the
@@ -23,7 +22,7 @@ export default function Home() {
             <Link className="primary" href="/analyze">
               Start Analysis <span aria-hidden>→</span>
             </Link>
-            <Link href="/examples">View a complete sample</Link>
+            <Link href="/examples">View sample reports</Link>
             <Link href="/research">Explore the research</Link>
           </div>
           <Link className="edition" href="/status">
@@ -56,7 +55,7 @@ export default function Home() {
             it fell from 13.49% to 12.68%. Open the reports to compare cash
             flow, debt and the evidence behind each risk driver.
           </p>
-          <Link href="/examples">Browse ten annual assessments →</Link>
+          <Link href="/examples">Browse company assessments →</Link>
         </div>
       </section>
       <section className="spread">

@@ -1,4 +1,4 @@
-"""Request-scoped public annual review. No workspace principal or stored result."""
+"""Request-scoped personal filing review."""
 
 import json
 import re
@@ -253,6 +253,8 @@ def analyze(
         narrative=review.status,
         model=review.model_id,
         requests=len(review.call_logs),
+        model_latency_ms=sum(x.latency_ms for x in review.call_logs),
+        billed_cost_usd=None,
         reported_tokens=sum(x.input_tokens + x.output_tokens for x in review.call_logs)
         or None,
     )

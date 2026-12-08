@@ -156,6 +156,165 @@ TREND = {
 }
 
 
+def describe(c):
+    def display(k, v):
+        label = k.replace("_", " ")
+        if isinstance(v, bool) or not isinstance(v, (float, int)):
+            return ""
+        if k in (
+            "cash",
+            "net_income",
+            "free_cash_flow",
+            "operating_cash_flow",
+            "working_capital",
+            "shareholder_equity",
+        ):
+            return f"{label} USD {v / 1e6:,.1f}m"
+        if k.endswith(("_change", "_growth", "_margin", "_return")):
+            return f"{label} {v:.2%}"
+        return f"{label} {v:,.3g}"
+
+    figures = ", ".join(
+        filter(
+            None,
+            [
+                display(k, v)
+                for k, v in c["observed"].items()
+                if v is not None and k not in c.get("conflicts", [])
+            ],
+        )
+    )
+    return (
+        c["interpretation"].rstrip(".")
+        + "."
+        + (" Observed " + figures + "." if figures else "")
+    )
+
+
+def priorities(checks, active, p, f):
+    rows = []
+    history = f.get("previous") or {}
+    fields = (
+        ["deposits", "net_interest", "shareholder_equity"]
+        if p["name"] == "Banking"
+        else ["premiums", "claims", "investment_income"]
+        if p["financial"]
+        else [
+            "operating_cash_flow",
+            "net_income",
+            "cash",
+            "revenue",
+            "shareholder_equity",
+        ]
+    )
+    facts = {
+        (v["item"], v["end"]): v
+        for v in f["facts"] + f.get("sector_facts", [])
+        if v["verified"]
+    }
+    targets = {
+        "liquidity": "cash",
+        "profitability": "net_income",
+        "solvency_leverage": "shareholder_equity",
+        "cash_flow": "operating_cash_flow",
+        "earnings_quality": "net_income",
+    }
+    for c in [
+        *active,
+        *[
+            v
+            for v in checks
+            if v["status"] in {"CONFLICTED", "STALE", "MISSING"}
+            and v["severity"] == "critical"
+        ],
+    ]:
+        d = c["dimension"]
+        if any(r["dimension"] == d for r in rows):
+            continue
+        keys = (
+            [targets.get(d)]
+            if not p["financial"]
+            else [fields[len(rows) % len(fields)]]
+        )
+        keys += [k for k in fields if k not in keys]
+        k = next(
+            (
+                key
+                for key in keys
+                if (key, f["period"]) in facts and (key, history.get("period")) in facts
+            ),
+            None,
+        )
+        curr = facts.get((k, f["period"]))
+        prev = facts.get((k, history.get("period")))
+        comparison = (
+            f"{k.replace('_', ' ').capitalize()} moved from USD {prev['amount'] / 1e6:,.1f}m to {curr['amount'] / 1e6:,.1f}m. "
+            if curr and prev
+            else ""
+        )
+        issue = (
+            describe(c)
+            if c["status"] == "TRIGGERED"
+            else "Unresolved " + c["required"][0].replace("_", " ") + "."
+        )
+        task = ACTIONS[d]
+        if p["financial"] and d in {
+            "solvency_leverage",
+            "liquidity",
+            "business",
+            "earnings_quality",
+        }:
+            task = (
+                "Reconcile "
+                + p["focus"]
+                + " with the latest regulatory filing and identify available buffers."
+            )
+        if c["id"].startswith("SEC_"):
+            task = "Read the notice, verify the affected entity and check for a later resolution."
+        rows.append(
+            {
+                "dimension": d,
+                "priority": len(rows) + 1,
+                "title": d.replace("_", " ").title(),
+                "issue": issue,
+                "observed": c["observed"],
+                "comparison": comparison,
+                "investigation": task,
+                "rule": c["id"],
+                "source": curr["url"] if curr else f["url"],
+                "relevance": "Can set the critical floor"
+                if c["severity"] == "critical" and c["id"] != "SOL_008"
+                else "Recheck this dimension after the next filing.",
+                "text": issue + " " + comparison + task,
+            }
+        )
+        if len(rows) == 5:
+            break
+    return rows
+
+
+def transmission(shock):
+    n = shock["name"]
+    if n == "Revenue stress":
+        return "See the fixed-cost case for the effect on operating earnings."
+    if n == "Repricing cost":
+        return "Additional annual interest before any hedging or tax effects."
+    if n == "Refinancing gap":
+        return "Funding required before operating inflows or unused facilities."
+    target = (
+        "cash after investment"
+        if n in {"Cash after investment", "Capital spending shock"}
+        else "cash buffer"
+        if n in {"Deposit runoff", "Liquidity shock", "Working capital"}
+        else "income"
+    )
+    return (
+        ("Negative " if shock["usd"] < 0 else "Nonnegative ")
+        + target
+        + " under this assumption."
+    )
+
+
 def complete(record, checks, p, trace):
     a = record["assessment"]
     f = record["filing"]
@@ -199,31 +358,77 @@ def complete(record, checks, p, trace):
             and all(e["verified"] for e in metric["source_refs"])
         ):
             mitigants.append(text)
-    actions = list(dict.fromkeys(ACTIONS[c["dimension"]] for c in active))
+    if 1 in votes and -1 in votes:
+        risk["outlook"] = "MIXED"
+    sector = p.get("sector_metrics", {})
     if p["financial"]:
-        actions.insert(
-            0,
-            "Obtain sector-specific measures of "
-            + p["focus"]
-            + " before assigning a consolidated rating.",
+        direction = [
+            v
+            for k, v in sector.items()
+            if k
+            in {
+                "earnings_change",
+                "book_capital_change",
+                "premium_change",
+                "deposit_change",
+                "spread_income_change",
+                "investment_change",
+            }
+            and v is not None
+        ]
+        pos, neg = any(v > 0.02 for v in direction), any(v < -0.02 for v in direction)
+        risk["outlook"] = (
+            "UNCLEAR"
+            if len(direction) < 2
+            else "MIXED"
+            if pos and neg
+            else "IMPROVING"
+            if pos
+            else "DETERIORATING"
+            if neg
+            else "STABLE"
         )
-    for d in sorted(dims, key=lambda d: d["bounds"][1] - d["bounds"][0], reverse=True):
-        if d["unresolved"] and ACTIONS[d["name"]] not in actions:
-            actions.append(ACTIONS[d["name"]])
-    drivers = [c["id"] + " · " + c["interpretation"] for c in active]
+        for k in [
+            "deposit_change",
+            "premium_change",
+            "book_capital_change",
+            "spread_income_change",
+        ]:
+            if sector.get(k) is not None and sector[k] > 0:
+                mitigants.append(
+                    {
+                        "deposit_change": "Deposits",
+                        "premium_change": "Earned premiums",
+                        "book_capital_change": "Book equity",
+                        "spread_income_change": "Net interest income",
+                    }[k]
+                    + f" rose {sector[k]:.1%} over the year."
+                )
+    recommendations = priorities(checks, active, p, f)
+    actions = [r["text"] for r in recommendations]
+    drivers = [describe(c) for c in active]
+    shocks = scenarios(x, p)
+    for shock in shocks:
+        shock["source"] = f.get("statement_url", f["url"])
+        shock["interpretation"] = transmission(shock)
     summary = " ".join(
         [
             (
-                risk["rating"].replace("_", " ").title() + " observed risk."
+                risk["rating"].replace("_", " ").title()
+                + " observed risk. Outlook is "
+                + risk["outlook"].lower()
+                + "."
                 if risk["score"] is not None
                 else "Evidence supports only a limited assessment."
             ),
             *(drivers[:2] or ["No verified threshold breach in completed checks."]),
             *mitigants[:1],
-            *actions[:1],
+            *(r["investigation"] for r in recommendations[:1]),
         ]
     )
-    gaps = [c["id"] for c in checks if c["status"] in ("MISSING", "CONFLICTED")]
+    gaps = [
+        c["id"] for c in checks if c["status"] in ("MISSING", "CONFLICTED", "STALE")
+    ]
     auth = a["assurance"]
     record.update(
         schema_version="0.6.0",
@@ -233,6 +438,21 @@ def complete(record, checks, p, trace):
         if gaps or risk["score"] is None or f["narrative"] != "excerpts reviewed"
         else "COMPLETE",
         risk_assessment=risk,
+        assessment_confidence={
+            "stability": "UNDETERMINED"
+            if risk["score"] is None
+            else "STABLE"
+            if risk["stable"]
+            else "PROVISIONAL",
+            "as_of": f.get("as_of"),
+            "critical_gaps": [
+                c["required"][0]
+                for c in checks
+                if c["id"] in gaps and c["severity"] == "critical"
+            ],
+            "meaning": "Strict check sensitivity, without a probability guarantee.",
+        },
+        recommendations=recommendations,
         risk_dimensions=dims,
         executive_summary=summary,
         checks=checks,
@@ -241,7 +461,7 @@ def complete(record, checks, p, trace):
         key_risk_drivers=drivers,
         mitigating_factors=mitigants,
         industry_analysis=p,
-        scenario_analysis=scenarios(x, p),
+        scenario_analysis=shocks,
         recommended_actions=actions[:5],
         evidence={
             "coverage": quality,
@@ -271,7 +491,8 @@ def plan(agent, current, prior, year, meta, pages, refs, active=True, **kwargs):
         meta,
         pages if active else {},
         refs,
+        budget=4 if active else 0,
         **kwargs,
     )
     selected, quotes, trace = investigate(pages, checks, p, 4 if active else 0)
-    return checks, p, selected, quotes, trace
+    return checks, p, selected, quotes, p.pop("steps") + trace

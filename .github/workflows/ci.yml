@@ -213,3 +213,23 @@ jobs:
               status |= subprocess.run(gate.compose("docker", files, "down", "-v"), check=False).returncode
           raise SystemExit(status)
           PYCODE
+  personal-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      FINRISK_SITE: localhost
+      FINRISK_SEC_USER_AGENT: FinRisk CI validation noreply@example.invalid
+      POSTGRES_PASSWORD: ${{ github.run_id }}${{ github.run_attempt }}localtest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Start isolated personal stack
+        run: |
+          echo "FINRISK_ACCOUNT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Verify TLS, personal storage and restart
+        run: |
+          docker compose -f docker-compose.personal.yml up --build -d --wait
+          for i in {1..30}; do
+            docker compose -f docker-compose.personal.yml exec -T proxy cat /data/caddy/pki/authorities/local/root.crt > "$RUNNER_TEMP/root.crt" && break
+            sleep 2
+          done
+          python scripts/personal_smoke.py "$RUNNER_TEMP/root.crt"

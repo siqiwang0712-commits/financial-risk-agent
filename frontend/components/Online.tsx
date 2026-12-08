@@ -17,12 +17,20 @@ const examples: Record<string, string> = {
   ford: "Ford",
   exxon: "Exxon Mobil",
   jpmorgan: "JPMorgan Chase",
+  metlife: "MetLife",
+  "american-airlines": "American Airlines",
+  spirit: "Spirit Airlines · 2024",
 };
 
 type Files = Record<string, string>;
 type Report = {
   assessment_status: string;
   executive_summary: string;
+  assessment_confidence?: {
+    stability: string;
+    as_of: string;
+    critical_gaps: string[];
+  };
   risk_assessment: {
     rating: string;
     score: number | null;
@@ -40,13 +48,25 @@ type Report = {
     drivers: string[];
     unresolved: string[];
   }[];
-  industry_analysis: { name: string; focus: string; benchmark: string };
+  industry_analysis: {
+    financial?: boolean;
+    sector_metrics?: Record<string, number | null>;
+    research?: { stop: string; spent: number; candidates: number };
+    name: string;
+    focus: string;
+    benchmark: string;
+  };
   historical_performance: {
     period: string;
     url: string;
     figures: Record<string, number | null>;
   }[];
-  scenario_analysis: { name: string; formula: string; usd: number }[];
+  scenario_analysis: {
+    name: string;
+    formula: string;
+    interpretation?: string;
+    usd: number;
+  }[];
   recommended_actions: string[];
   key_risk_drivers: string[];
   mitigating_factors: string[];
@@ -64,6 +84,14 @@ type Report = {
 
   id: string;
   filing: {
+    updates?: {
+      form: string;
+      filed: string;
+      url: string;
+      items: string[];
+      unavailable?: boolean;
+    }[];
+    statement_url?: string;
     url: string;
     period: string;
     previous: { period: string } | null;
@@ -187,7 +215,16 @@ function Result({
         <div>
           <h3>Executive summary</h3>
           <p>{r.executive_summary}</p>
-          <p>{m.findings.join(" ")}</p>
+          {!r.industry_analysis.financial && <p>{m.findings.join(" ")}</p>}
+          {r.assessment_confidence?.critical_gaps.length ? (
+            <p className="fine">
+              The rating could change with evidence about{" "}
+              {r.assessment_confidence.critical_gaps
+                .map((v) => v.replaceAll("_", " "))
+                .join(", ")}
+              .
+            </p>
+          ) : null}
         </div>
         <aside>
           <b>
@@ -197,7 +234,8 @@ function Result({
               : r.risk_assessment.score + "/100"}
           </b>
           <p>
-            {r.assessment_status} · Outlook {r.risk_assessment.outlook}
+            {r.assessment_confidence?.stability ?? r.assessment_status} ·
+            Outlook {r.risk_assessment.outlook}
           </p>
           <p>Sensitivity {r.risk_assessment.sensitivity_range.join("–")}</p>
           <small>{r.risk_assessment.scope}</small>
@@ -209,6 +247,68 @@ function Result({
           </p>
         </aside>
       </div>
+      <h3>Risk drivers and mitigating factors</h3>
+      {!r.key_risk_drivers.length && !r.mitigating_factors.length && (
+        <p>No supported drivers in the completed checks.</p>
+      )}
+      {[...r.key_risk_drivers.slice(0, 5), ...r.mitigating_factors].map((t) => (
+        <p className="finding" key={t}>
+          {t}
+        </p>
+      ))}
+      <h3>Recommended actions</h3>
+      <ol>
+        {r.recommended_actions.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ol>
+      <h3>Recent evidence</h3>
+      <p>
+        As of {r.assessment_confidence?.as_of ?? f.period} · Annual figures
+        remain on their original reporting basis.
+      </p>
+      {f.statement_url && f.statement_url !== f.url && (
+        <p>
+          <a href={f.statement_url}>Audited statements in EX-13</a>
+        </p>
+      )}
+      {f.updates?.map((v) => (
+        <p key={v.url}>
+          <a href={v.url}>
+            {v.form} filed {v.filed}
+          </a>{" "}
+          {v.items.length
+            ? " · Items " + v.items.join(", ")
+            : v.unavailable
+              ? " · Document unavailable"
+              : ""}
+        </p>
+      ))}
+      {r.industry_analysis.sector_metrics && (
+        <>
+          <h3>{r.industry_analysis.name} indicators</h3>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Indicator</th>
+                  <th>Ratio or annual change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(r.industry_analysis.sector_metrics).map(
+                  ([k, v]) => (
+                    <tr key={k}>
+                      <td>{k.replaceAll("_", " ")}</td>
+                      <td>{v == null ? "—" : (v * 100).toFixed(2) + "%"}</td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       <h3>Financial overview</h3>
       <div className="scroll">
         <table>
@@ -267,18 +367,6 @@ function Result({
           </tbody>
         </table>
       </div>
-      <h3>Risk drivers and mitigating factors</h3>
-      {[...r.key_risk_drivers, ...r.mitigating_factors].map((t) => (
-        <p className="finding" key={t}>
-          {t}
-        </p>
-      ))}
-      <h3>Recommended actions</h3>
-      <ol>
-        {r.recommended_actions.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ol>
       <h3>Historical performance</h3>
       <p>USD millions · open the period to inspect the source.</p>
       <div className="scroll">
@@ -334,7 +422,15 @@ function Result({
               {r.scenario_analysis.map((v) => (
                 <tr key={v.name}>
                   <td>{v.name}</td>
-                  <td>{v.formula}</td>
+                  <td>
+                    {v.formula}
+                    {v.interpretation && (
+                      <>
+                        <br />
+                        <small>{v.interpretation}</small>
+                      </>
+                    )}
+                  </td>
                   <td>
                     {(v.usd / 1e6).toLocaleString("en-US", {
                       maximumFractionDigits: 2,
@@ -419,28 +515,26 @@ function Result({
       </details>
       <details>
         <summary>Investigation priorities and source blocks</summary>
+        {r.industry_analysis.research && (
+          <p>
+            {r.industry_analysis.research.spent} of{" "}
+            {r.industry_analysis.research.candidates} candidate checks reviewed
+            · {r.industry_analysis.research.stop}
+          </p>
+        )}
         <pre>{JSON.stringify(r.investigation, null, 2)}</pre>
       </details>
-      <p>
-        Proposal <b>{a.proposed_decision}</b> · Assurance{" "}
-        <b>{a.assurance.assurance_status}</b> · Final{" "}
-        <b>
-          {r.risk_assessment.rating.replaceAll("_", " ")}{" "}
-          {r.risk_assessment.score === null
-            ? ""
-            : r.risk_assessment.score + "/100"}
-        </b>
+      <details>
+        <summary>Workflow authorization and assurance</summary>
         <p>
-          {r.assessment_status} · Outlook {r.risk_assessment.outlook}
+          Proposed {a.proposed_decision} · {a.assurance.assurance_status}
         </p>
-        <p>Sensitivity {r.risk_assessment.sensitivity_range.join("–")}</p>
-        <small>{r.risk_assessment.scope}</small>
-      </p>
-      <p>
-        {a.assurance.reason_codes
-          .map((x) => x.toLowerCase().replace(/_/g, " "))
-          .join(" · ")}
-      </p>
+        <p>
+          {a.assurance.reason_codes
+            .map((v) => v.toLowerCase().replaceAll("_", " "))
+            .join(" · ")}
+        </p>
+      </details>
       {f.amendments.map((x) => (
         <p key={x.url}>
           <a href={x.url}>Check amendment filed {x.filed}</a>

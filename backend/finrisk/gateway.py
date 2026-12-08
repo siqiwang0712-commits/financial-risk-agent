@@ -102,7 +102,11 @@ def health():
 
 def secure(request):
     host = request.headers.get("host", "")
-    local = host.split(":")[0] in {"localhost", "127.0.0.1"} and not os.getenv("VERCEL")
+    local = (
+        request.url.scheme == "http"
+        and host.split(":")[0] in {"localhost", "127.0.0.1"}
+        and not os.getenv("VERCEL")
+    )
     return not (
         request.headers.get("origin") != ("http://" if local else "https://") + host
         or (

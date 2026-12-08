@@ -1,10 +1,37 @@
 """Observed annual risk, separate from authority to act on the assessment."""
 
-import re
-
 from .facts import build_facts
 from .metrics import calculate_metrics
 from .rules import OPS
+from .sector import sector_inputs
+
+POLICY = "annual-screen/0.6.0-r2"
+STATES = {
+    "CLEAR": "CLEARED",
+    "TRIGGERED": "CONFIRMED",
+    "MISSING": "UNRESOLVED",
+    "CONFLICTED": "CONFLICTED",
+    "NOT_APPLICABLE": "NOT_APPLICABLE",
+    "STALE": "STALE",
+}
+
+
+def logic(operator, values):
+    if not values:
+        raise ValueError("Empty rule")
+    if operator == "NOT" and len(values) == 1:
+        return None if values[0] is None else not values[0]
+    if operator not in ("AND", "OR"):
+        raise ValueError("Invalid connective")
+    decisive = operator == "OR"
+    return decisive if decisive in values else None if None in values else not decisive
+
+
+def expression(node, leaves):
+    if isinstance(node, int):
+        return leaves[node]
+    return logic(node["op"], [expression(child, leaves) for child in node["args"]])
+
 
 DIMENSIONS = (
     "liquidity",
@@ -85,7 +112,7 @@ ACTIONS = {
     "audit": "Read the signed auditor opinion and any subsequent restatement notice.",
 }
 EVENTS = {
-    "going_concern_doubt": r"(?:these conditions|these matters|these factors|these events) (?:raise|cast) substantial doubt (?:about|on) (?:our|the company.s) ability to continue as a going concern",
+    "going_concern_doubt": r"(?:these conditions(?: and events)?|these matters|these factors|these events) (?:raise|cast) substantial doubt (?:about|on) (?:our|the company.s) ability to continue as a going concern",
     "material_weakness": r"(?:we|management) (?:have |has )?identified (?:a|one or more) material weakness",
     "adverse_opinion": r"in our opinion,? .{1,100}?financial statements (?:referred to above )?do not present fairly",
     "bankruptcy": r"(?:we|the company) (?:have |has )?filed (?:a |voluntary |voluntary petitions? |petitions? )+for (?:relief|reorganization) under chapter (?:7|11)",
@@ -115,6 +142,8 @@ def profile(sic):
         weights.update(liquidity=12, cash_flow=22, earnings_quality=17)
     if name in ("Real estate / REIT", "Utilities", "Telecommunications"):
         weights.update(solvency_leverage=27, profitability=7)
+    if name in ("Banking", "Insurance"):
+        weights.update(earnings_quality=14, liquidity=20 if name == "Banking" else 0)
     return {
         "name": name,
         "weights": weights,
@@ -125,6 +154,7 @@ def profile(sic):
 
 
 def scenarios(x, p):
+    x = {**x, **p.get("sector_balances", {})}
     tests = [
         ("Revenue stress", "revenue × 0.90", ["revenue"], lambda a: a * 0.9),
         (
@@ -158,6 +188,60 @@ def scenarios(x, p):
             lambda a, b: a * 0.9 - b,
         ),
     ]
+    tests.extend(
+        [
+            (
+                "Fixed-cost demand shock",
+                "operating profit − 10% of revenue, no cost cuts",
+                ["operating_income", "revenue"],
+                lambda a, b: a - 0.1 * b,
+            ),
+            (
+                "Capital spending shock",
+                "OCF − 115% of absolute capex",
+                ["operating_cash_flow", "capital_expenditure"],
+                lambda a, b: a - 1.15 * abs(b),
+            ),
+            (
+                "Liquidity shock",
+                "80% of cash − current maturities",
+                ["cash", "current_maturities"],
+                lambda a, b: 0.8 * a - b,
+            ),
+        ]
+    )
+    if p["financial"]:
+        tests = (
+            [
+                (
+                    "Deposit runoff",
+                    "cash − 10% of deposits, no replacement funding",
+                    ["cash", "deposits"],
+                    lambda a, b: a - 0.1 * b,
+                ),
+                (
+                    "Deposit repricing",
+                    "net interest income − 1% of closing deposits",
+                    ["net_interest", "deposits"],
+                    lambda a, b: a - 0.01 * b,
+                ),
+            ]
+            if p["name"] == "Banking"
+            else [
+                (
+                    "Claims shock",
+                    "pretax income − 10% of claims, no recoveries",
+                    ["pretax_income", "claims"],
+                    lambda a, b: a - 0.1 * b,
+                ),
+                (
+                    "Investment shock",
+                    "pretax income − 15% of investment income",
+                    ["pretax_income", "investment_income"],
+                    lambda a, b: a - 0.15 * b,
+                ),
+            ]
+        )
     return [
         {
             "name": n,
@@ -166,46 +250,40 @@ def scenarios(x, p):
             "usd": round(fn(*(x[k] for k in keys)), 2),
         }
         for n, f, keys, fn in tests
-        if not p["financial"] and all(x.get(k) is not None for k in keys)
+        if all(x.get(k) is not None for k in keys)
     ]
 
 
 def evaluate(
-    rules, x, prior, y, meta, pages, refs, *, generic=False, trust_unverified=False
+    rules,
+    x,
+    prior,
+    y,
+    meta,
+    pages,
+    refs,
+    *,
+    generic=False,
+    trust_unverified=False,
+    mode="adaptive",
+    budget=4,
 ):
     p = profile(0 if generic else meta.get("sic", 0))
     m = calculate_metrics(x, y, prior)
     vals = build_facts(x, prior, y, m, [])
     if x.get("ebitda") is None or vals.get("total_debt") is None:
         vals["negative_ebitda_leverage"] = None
-    events = {}
-    for key, pat in EVENTS.items():
+    extra_rules, sector, sector_sources = sector_inputs(meta, p)
+    vals.update(sector)
+    for key in EVENTS:
         vals[key] = None
-        for page, block in pages.items():
-            match = re.search(pat, block, re.IGNORECASE)
-            if not match:
-                continue
-            sentence = block[block.rfind(".", 0, match.start()) + 1 : match.end() + 120]
-            if re.search(
-                r"\b(if|unless|could|may|hypothetical|previously|remediated|no longer|waived|cured|resolved|dismissed)\b",
-                sentence,
-                re.IGNORECASE,
-            ):
-                continue
-            events[key] = {
-                "page": page,
-                "quote": match.group(),
-                "url": meta["url"],
-                "verified": bool(meta.get("html_sha256")),
-            }
-            if events[key]["verified"]:
-                vals[key] = True
-            break
     conflicts = set(meta.get("conflicting_facts", []))
 
     def inputs(k):
+        if k in sector_sources:
+            return sector_sources[k], False
         if k in EVENTS:
-            return [events[k]] if k in events else [], False
+            return [], False
         base = k.removesuffix("_change").removesuffix("_growth")
         keys = DEPS.get(base, base).split()
         if base == "interest_coverage":
@@ -226,6 +304,12 @@ def evaluate(
                     group = [
                         {
                             "url": e.document,
+                            "issuer": meta.get("cik"),
+                            "value": e.value,
+                            "unit": e.unit,
+                            "filed": (meta.get("previous") or {}).get("filed")
+                            if e.document == (meta.get("previous") or {}).get("url")
+                            else meta.get("filed"),
                             "period": e.period,
                             "quote": e.source_text,
                             "verified": e.verified,
@@ -247,7 +331,7 @@ def evaluate(
         }
         for i, d, k in EXTRA
     ]
-    for rule in [*rules, *extras]:
+    for rule in [*rules, *extras, *extra_rules]:
         d = {"accounting": "governance", "business_going_concern": "business"}.get(
             rule["category"], rule["category"]
         )
@@ -266,42 +350,78 @@ def evaluate(
                 and rid in ("PRO_001", "PRO_007", "CFL_002", "CFL_003", "CFL_005")
             )
         )
+        if (
+            p["financial"]
+            and not rid.startswith("FIN_")
+            and d in {"liquidity", "cash_flow", "earnings_quality", "profitability"}
+        ):
+            applicable = False
         observed = {k: vals.get(k) for k in keys}
         missing = [k for k, v in observed.items() if v is None]
         src = {}
-        bad = False
+        bad = set()
+        stale = set()
         for k in keys:
             src[k], conflict = inputs(k)
-            bad |= conflict
-        verified = all(src[k] and all(e["verified"] for e in src[k]) for k in keys)
-        passed = [
-            None
-            if vals.get(c["metric"]) is None
-            else OPS[c["operator"]](vals[c["metric"]], c["value"])
-            for c in conds
-        ]
+            if conflict:
+                bad.add(k)
+            if any(
+                (e.get("filed") or "") > (meta.get("as_of") or "9999-12-31")
+                or e.get("stale")
+                for e in src[k]
+            ):
+                stale.add(k)
+
+        def decide(c, trust=False, bad=bad, stale=stale, observed=observed, src=src):
+            k = c["metric"]
+            if (
+                k in bad | stale
+                or observed[k] is None
+                or (
+                    not trust and (not src[k] or not all(e["verified"] for e in src[k]))
+                )
+            ):
+                return None
+            return OPS[c["operator"]](observed[k], c["value"])
+
+        tree = rule.get(
+            "expression",
+            {"op": rule.get("logic", "AND"), "args": list(range(len(conds)))},
+        )
+        passed = [decide(c, trust_unverified) for c in conds]
+        result = expression(tree, passed)
+        verified = expression(tree, [decide(c) for c in conds]) is not None
         status = (
             "NOT_APPLICABLE"
             if not applicable
+            else "TRIGGERED"
+            if result is True
+            else "CLEAR"
+            if result is False
             else "CONFLICTED"
             if bad
+            else "STALE"
+            if stale
             else "MISSING"
-            if missing or not (verified or trust_unverified)
-            else "TRIGGERED"
-            if all(passed)
-            else "CLEAR"
         )
         checks.append(
             {
                 "id": rid,
                 "dimension": d,
                 "status": status,
+                "evidence_state": STATES[status],
+                "expression": tree,
+                "conflicts": sorted(bad),
+                "stale": sorted(stale),
+                "dependencies": rule.get("inputs", "").split()
+                or [v for key in keys for v in DEPS.get(key, key).split()],
                 "applicable": applicable,
                 "required": keys,
                 "observed": observed,
                 "missing": missing,
                 "verified": verified,
                 "conditions": conds,
+                "rationale": rule["rationale"],
                 "condition_results": passed,
                 "sources": src,
                 "severity": rule["severity"],
@@ -318,6 +438,12 @@ def evaluate(
                 "impact": IMPACT[rule["severity"]],
             }
         )
+    from .reassessment import investigate_gaps, supplements
+
+    supplements(checks, meta, p)
+    steps, run = investigate_gaps(checks, p, meta, pages, mode, budget)
+    p["research"] = run
+    p["steps"] = steps
     return checks, p
 
 
@@ -339,8 +465,24 @@ def combine(checks, p):
         seen = [c for c in done if c["dimension"] == d]
         hits = [c for c in active if c["dimension"] == d]
         gaps = [c for c in group if c not in seen]
-        low = score([c["impact"] for c in hits])
-        high = score([c["impact"] for c in hits + gaps])
+
+        # Avoid charging twice for the same recurring funding weakness.
+        def distinct(items):
+            families = {}
+            for c in items:
+                family = (
+                    "funding"
+                    if c["id"]
+                    in {"Q_FUNDING", "LIQ_001", "LIQ_005", "FIN_DEPOSIT_CHANGE"}
+                    else "interest"
+                    if c["id"] in {"SOL_004", "SOL_005"}
+                    else c["id"]
+                )
+                families[family] = max(c["impact"], families.get(family, 0))
+            return list(families.values())
+
+        low = score(distinct(hits))
+        high = score(distinct(hits + gaps))
         dims.append(
             {
                 "name": d,
@@ -383,7 +525,16 @@ def combine(checks, p):
 
     lo, hi = aggregate(0), aggregate(1)
     covered = sum(bool(d["executed"]) for d in dims)
-    enough = (covered >= 3 and len(done) >= 8 and not p["financial"]) or lo >= 80
+    sector_done = {c["id"] for c in done if c["id"].startswith("FIN_")}
+    anchors = {
+        "FIN_BOOK_CAPITAL_CHANGE",
+        "FIN_ASSET_RETURN",
+        "FIN_DEPOSIT_CHANGE" if p["name"] == "Banking" else "FIN_PREMIUM_CHANGE",
+    }
+    sector_ok = anchors <= sector_done and len(sector_done) >= 5
+    enough = (
+        covered >= 3 and (sector_ok if p["financial"] else len(done) >= 8)
+    ) or lo >= 80
     point = lo if enough else None
 
     def fraction(n, k):
@@ -402,6 +553,7 @@ def combine(checks, p):
     }
     risk = {
         "score": point,
+        "policy": POLICY,
         "rating": rating(point),
         "sensitivity_range": [lo, hi],
         "stable": enough and rating(lo) == rating(hi),

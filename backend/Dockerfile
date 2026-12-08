@@ -20,6 +20,7 @@ ARG PYTHON_BASE=python:3.12-slim@sha256:dddfd7e07f9d15aeeca61529320492139d21cac7
 # frozen research data still does not invalidate the dependency-install layer.
 # ---------------------------------------------------------------------------
 FROM ${PYTHON_BASE} AS builder
+ARG PERSONAL=false
 WORKDIR /app
 ENV PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
@@ -31,7 +32,8 @@ RUN --mount=type=secret,id=finrisk_ca_bundle \
     if [ -f /run/secrets/finrisk_ca_bundle ]; then export PIP_CERT=/run/secrets/finrisk_ca_bundle; fi; \
     python -m venv /opt/venv \
     && /opt/venv/bin/python -m pip install --no-cache-dir pip==26.2.0 \
-    && /opt/venv/bin/python -m pip install --no-cache-dir -c requirements.lock ".[postgres]"
+    && /opt/venv/bin/python -m pip install --no-cache-dir -c requirements.lock ".[postgres]" \
+    && if [ "$PERSONAL" = true ]; then /opt/venv/bin/python -m pip install -c requirements.lock ".[accounts]"; fi
 
 # ---------------------------------------------------------------------------
 # Stage 2 — runtime. Carries the venv and the application data, nothing else:

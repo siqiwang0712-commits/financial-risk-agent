@@ -215,7 +215,17 @@ def annual_pdf(record):
     summary = record["management"]
     if risk:
         put(record["executive_summary"])
-    put(" ".join(summary["findings"]))
+    if record.get("assessment_confidence"):
+        conf = record["assessment_confidence"]
+        put(f"As of {conf['as_of']} · {conf['stability'].title()} rating", 10)
+        if conf["critical_gaps"]:
+            put(
+                "Unresolved critical checks: "
+                + ", ".join(v.replace("_", " ") for v in conf["critical_gaps"]),
+                9,
+            )
+    if not record.get("industry_analysis", {}).get("financial"):
+        put(" ".join(summary["findings"]))
     put(
         f"{summary['coverage']} of {summary['total']} core indicators available. See the appendix for missing inputs.",
         8,
@@ -257,6 +267,22 @@ def annual_pdf(record):
         )
         p = record["industry_analysis"]
         put(f"{p['name']} · Review {p['focus']}. {p['benchmark']}", 9)
+        if p.get("sector_metrics"):
+            table(
+                [["Sector indicator", "Reported change or ratio"]]
+                + [
+                    [
+                        k.replace("_", " ").title(),
+                        f"{v:.2%}" if v is not None else "Unavailable",
+                    ]
+                    for k, v in p["sector_metrics"].items()
+                ],
+                [300, 202],
+            )
+        for item in f.get("updates", []):
+            put(f"{item['form']} filed {item['filed']} · " + item["url"], 8)
+        if f.get("exhibit_sha256"):
+            put("Financial statements · " + f["statement_url"], 8)
         put("Risk drivers and mitigating factors", 15)
         for line in record["key_risk_drivers"] + record["mitigating_factors"]:
             put(line, 9)
@@ -288,7 +314,11 @@ def annual_pdf(record):
             table(
                 [["Scenario", "Assumption and formula", "Result · USD m"]]
                 + [
-                    [v["name"], v["formula"], f"{v['usd'] / 1e6:,.2f}"]
+                    [
+                        v["name"],
+                        v["formula"] + ". " + v.get("interpretation", ""),
+                        f"{v['usd'] / 1e6:,.2f}",
+                    ]
                     for v in record["scenario_analysis"]
                 ],
                 [125, 267, 110],

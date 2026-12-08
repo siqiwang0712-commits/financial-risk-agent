@@ -1,0 +1,11 @@
+{$FINRISK_SITE} {
+  @research path /api/account /api/online
+  handle @research {
+    reverse_proxy gateway:8000 {
+      flush_interval -1
+    }
+  }
+  handle {
+    reverse_proxy web:3000
+  }
+}

@@ -57,6 +57,15 @@ def test_personal_lifecycle(monkeypatch):
     row = call(a, "session").json()["jobs"][0]["id"]
     for op in ("get", "cancel", "remove"):
         assert call(b, op, id=row).status_code == 404
+    other = store.principal(b.cookies[store.COOKIE])
+    personal = json.loads(Path("frontend/public/examples/metlife.json").read_bytes())
+    assert store.start(other, token, "MetLife") == 200
+    assert store.update(other, token, "Completed", personal)
+    second = call(b, "session").json()["jobs"][0]["id"]
+    assert second != row and call(a, "get", id=second).status_code == 404
+    assert call(b, "logout").status_code == 200
+    assert call(b, "login", username=name + "b", password=pw).status_code == 200
+    assert call(b, "export").json()["reports"][0]["id"] == personal["id"]
     assert call(a, "logout").status_code == 200 and not store.principal(key)
     assert call(a, "login", **account).status_code == 200
     assert "pdf" in call(a, "get", id=row).json()["files"]
@@ -77,3 +86,25 @@ def test_personal_lifecycle(monkeypatch):
     for client in (a, b):
         assert call(client, "delete-account", current=pw).status_code == 200
         assert call(client, "session").status_code == 401
+    with store.connection_scope():
+        from finrisk.accounts.models import Job, Watch
+
+        assert not Job.objects.filter(owner_id__in=[owner, other]).exists()
+        assert not Watch.objects.filter(owner_id__in=[owner, other]).exists()
+
+
+def test_diagnostics_never_echo_connection(monkeypatch):
+    monkeypatch.setenv("FINRISK_ACCOUNT_SECRET", "a" * 42)
+    monkeypatch.setenv("FINRISK_ACCOUNTS_DATABASE_URL", "postgresql://secret.invalid")
+    for message, code in [
+        ("could not translate host", "name-resolution"),
+        ("password authentication failed", "authentication"),
+        ("startup parameter", "connection-options"),
+        ("relation missing", "migration"),
+        ("network is unreachable", "connection"),
+        ("ssl error", "tls"),
+        ("unknown", "storage"),
+    ]:
+        assert store.failure_code(RuntimeError(message + " private-value")) == code
+    monkeypatch.setenv("FINRISK_ACCOUNTS_DATABASE_URL", "bad")
+    assert store.failure_code(ValueError()) == "postgres-config"
