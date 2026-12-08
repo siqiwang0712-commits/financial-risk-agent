@@ -51,7 +51,8 @@ def main():
                     break
         except OSError:
             time.sleep(2)
-    assert call("login", username=username, password=password)["watchlist"] == ["MSFT"]
+    assert call("login", username=username, password=password)["username"] == username
+    assert call("session")["watchlist"] == ["MSFT"]
     call("delete-account", current=password)
     print("Personal Compose signup, restart, login, persistence and deletion passed.")
 
