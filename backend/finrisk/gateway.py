@@ -1,4 +1,4 @@
-"""Stateless browser gateway. Only the initiating response carries the report."""
+"""Same-origin gateway for personal sessions and streamed research."""
 
 import asyncio
 import base64
@@ -160,7 +160,16 @@ async def account(request: Request):
                     store.COOKIE, secure=True, httponly=True, samesite="strict"
                 )
         return res
-    except Exception:  # noqa: BLE001 - redact account errors
+    except Exception as exc:  # noqa: BLE001 - redact account errors
+        if os.getenv("VERCEL_ENV") == "preview":
+            return JSONResponse(
+                {
+                    "error": "Account storage unavailable.",
+                    "diagnostic": store.failure_code(exc),
+                },
+                503,
+                headers=HEADERS,
+            )
         return response(
             "Account storage unavailable. Public reports are still accessible.", 503
         )

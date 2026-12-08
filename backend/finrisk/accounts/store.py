@@ -33,9 +33,8 @@ def setup():
         cur.execute("SELECT current_schema()")
         if cur.fetchone()[0] != "finrisk_v06":
             raise RuntimeError("Invalid account schema")
-        cur.execute("SELECT to_regclass('accounts_job')")
-        if not cur.fetchone()[0]:
-            call_command("migrate", interactive=False, verbosity=0)
+        # Also apply subsequent migrations when the initial table already exists.
+        call_command("migrate", interactive=False, verbosity=0)
 
 
 @contextmanager
@@ -283,3 +282,50 @@ def update(owner, token, stage, report=None):
             .exclude(stage="Cancelled")
             .update(**data)
         )
+
+
+def failure_code(exc):
+    """Fixed operational categories only. Never return exception text, hosts or DSNs."""
+    if len(os.getenv("FINRISK_ACCOUNT_SECRET", "")) < 40:
+        return "signing-config"
+    url = os.getenv("FINRISK_ACCOUNTS_DATABASE_URL") or os.getenv("DATABASE_URL", "")
+    if not url.startswith(("postgres://", "postgresql://")):
+        return "postgres-config"
+    if isinstance(exc, ImportError):
+        return "runtime-dependency"
+    cause = exc.__cause__ or exc
+    code = getattr(cause, "sqlstate", "") or ""
+    if code == "42501":
+        return "schema-permissions"
+    if code.startswith("28"):
+        return "authentication"
+    detail = str(cause).lower()
+    for key, patterns in {
+        "name-resolution": (
+            "resolve host",
+            "translate host",
+            "name resolution",
+            "name or service",
+        ),
+        "authentication": (
+            "password authentication",
+            "authentication failed",
+            "no password",
+        ),
+        "tls": ("certificate", "ssl error", "ssl connection"),
+        "connection-options": (
+            "startup parameter",
+            "unsupported option",
+            "invalid connection option",
+        ),
+        "connection": (
+            "connection refused",
+            "timeout",
+            "network is unreachable",
+            "could not connect",
+        ),
+        "migration": ("schema", "relation ", "migration"),
+    }.items():
+        if any(pattern in detail for pattern in patterns):
+            return key
+    return "storage"
