@@ -6,6 +6,8 @@ Never commit filings without redistribution permission, personal data, `.env` fi
 
 ## Verification before review
 
+For v0.6 use an isolated PostgreSQL database and run `pytest tests/test_personal.py tests/test_online.py tests/test_intelligence.py`. Check all four exports and run `python -m scripts.verify_v060 --ci`. Document unmeasured outcomes separately from measured coverage.
+
 For a documentation/presentation-only task that explicitly forbids experiments, use
 the static checks in the [reproducibility guide](research/EXPERIMENT_REPRODUCIBILITY.md)
 and frontend checks if copy changes. Do not run research generators, refits or the

@@ -1,18 +1,20 @@
-# Annual SEC review
+# Using the v0.6 preview
 
-Open [Analyze](https://financial-risk-agent.vercel.app/analyze), select the provider that issued your key, enter the key and a listed company, then choose **Analyze company**. Prefer an exact ticker if a name is ambiguous. The year selector refers to the calendar year in which the reporting period ends. The service searches recent US GAAP annual filings in USD. The filing link identifies the selected document.
+Browse **Examples** without signing in. On a configured deployment, choose **Sign up**, pick a username (3–32 letters a–z, digits or underscores) and a password of at least 12 characters. Store the recovery code separately. There is no email reset. Use **Settings** to change your password, export your data or delete the account.
 
-The selected provider receives a bounded excerpt set for up to one billable request. FinRisk rechecks quotations and computes financial indicators separately. A failed provider request can still return the financial review. Check usage before resubmitting after a timeout. Cancel stops the browser response and requests cancellation at stage boundaries. A provider call already under way can finish. The optional reuse checkbox retains the key in the current form only. Changing provider clears it.
+Open **Analyze** and enter a ticker, company name or CIK. Select a reporting year or the latest annual filing. Choose the provider that issued your key. Optional reuse lasts within the current form. Switching providers clears the key. One bounded request may be billed. If the provider fails, read the deterministic findings and check provider usage before retrying.
 
-Download all needed files before leaving the page. The PDF summarizes the review. The CSV includes formulas and missing inputs. The JSON contains the frozen inputs and assessment. The certificate binds those two objects, excluding non-material fields under the existing policy. A digest alone does not authenticate the issuer. Read the proposed decision, assurance checks and final action separately. A REVIEW directs a human to check the evidence.
+Open **History** to revisit reports. Compare companies with similar coverage and fiscal periods. Cancellation is checked between stages. An in-flight provider call can finish. After a disconnect check history before starting a new analysis. Interrupted jobs cannot resume a paid call automatically.
 
 ## Deployment
 
-The Vercel project root is frontend. Its Python 3.12 function imports the shared Python package from the immutable Git revision in frontend/requirements.txt. Update that pin after publishing a core change. The wheel carries the same rule and policy files as the checkout. Set FINRISK_SEC_USER_AGENT to the operator's application name and monitored contact email. No operator model credential is needed. Verify GET /api/online returns ready before testing the form. Running Next alone does not launch Python.
+Install with `python -m pip install -e ".[accounts,dev,postgres,research]"`. Set the Vercel root to `frontend`. Install Node dependencies with `npm ci` there. Next alone omits the two Python functions. Deploy both on the same HTTPS origin. Pin the backend revision in frontend/requirements.txt after publishing Python changes.
 
-POST /api/online requires same-origin JSON with company, year (integer or null), provider (openai or deepseek), key and an Idempotency-Key UUIDv4 header. A bounded NDJSON response carries progress, then one files object containing base64 pdf, csv, json and certificate fields, or an error. No retrieval endpoint or saved public account exists. The gateway caps the request body at 2 KiB, output at 4 MB and model completion at 2,200 tokens. Deduplication, concurrency, ticker caching and SEC pacing are per warm Python process. Replicas do not share counters. For higher traffic add coordinated edge limits and SEC pacing before increasing concurrency.
+- Set FINRISK_ACCOUNTS_DATABASE_URL to a direct TLS PostgreSQL connection. The role needs schema creation and migration permissions in finrisk_v06. The fallback is DATABASE_URL. Prefer a separate preview database.
+- Set FINRISK_ACCOUNT_SECRET to an independent random secret of at least 40 characters. Keep it stable across instances.
+- Set FINRISK_SEC_USER_AGENT to the application name and monitored operator contact. No provider key belongs in deployment settings.
 
-Use the [private workspace](WORKSPACE.md) for stored reports, review assignments and confidential statements. The [research index](../research/v050/README.md) explains validation scope.
+The first account request initializes the schema under an advisory lock. Verify signup, login and cross-account denial in addition to gateway readiness. See [API operations](API_REFERENCE.md). Coordinate SEC pacing and request limits across replicas before increasing traffic. Use the [private workspace](WORKSPACE.md) for confidential filings.
 
 ## Check a downloaded record
 

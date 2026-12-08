@@ -2,54 +2,23 @@
 
 # FinRisk v0.6.0
 
-Evidence-grounded financial analysis and risk review.
+**Financial Decision Intelligence · branch preview**
 
-[Analyze online](https://financial-risk-agent.vercel.app/analyze) · [Read a complete sample](https://financial-risk-agent.vercel.app/examples) · [Private workspace](docs/WORKSPACE.md) · [Research](research/v050/README.md) · [简体中文](README.zh-CN.md)
+FinRisk investigates public companies using SEC annual filings. It compares cash flow, debt and earnings, shows which checks passed or triggered, and identifies missing evidence that could change the rating.
 
-Choose OpenAI or DeepSeek, enter your own key and a ticker such as AAPL, then select **Analyze company**. FinRisk retrieves annual SEC filings, compares financial statements and checks disclosure quotes. Download the PDF, metrics CSV, analysis JSON and decision certificate before leaving the page. No account or installation is required.
+[Apple report](frontend/public/examples/apple.pdf) · [Ten public examples](frontend/public/examples) · [Live site, v0.5](https://financial-risk-agent.vercel.app/) · [简体中文](README.zh-CN.md)
 
-The Apple and Home Depot reports open without a key. Both use public filings and deterministic financial analysis. Neither includes a paid model review. For Apple, operating cash flow grew 30.2% while the current ratio was only 1.02×. The report explains why liquidity still merits review.
+## Start an investigation
 
-[Online guide and deployment](docs/ONLINE.md) · [v0.5 verification](V050_FINAL_PRODUCT_AUDIT.md) · [v0.5 release notes](RELEASE_NOTES_v0.5.0.md)
+On an account-enabled deployment, create a username and password and save your recovery code. Open **Analyze**, choose OpenAI or DeepSeek, enter your own key and a ticker, company name or CIK. Review the financial drivers and scenarios, then download the PDF, CSV, JSON or certificate from your history. Public examples need no account or key.
 
-## Analyze a company privately
+The hosted preview currently serves public reports. Personal accounts await a working PostgreSQL connection. See the [setup guide](docs/ONLINE.md) and [validation record](V060_FINAL_PRODUCT_AUDIT.md).
 
-[Start a private workspace](docs/WORKSPACE.md) with a local PostgreSQL database. Choose a company or upload a searchable PDF, confirm the period and select **Analyze**. Save a review question or download a management PDF, metrics CSV, analysis JSON and decision certificate.
+## How to read a rating
 
-The operator configures one OpenAI key for optional disclosure review. Employees sign in with individual workspace codes. A [developer integration](docs/API_REFERENCE.md) uses one FinRisk access key. Live SEC retrieval needs an administrator contact. The public demo accepts no private files.
+The model reads selected disclosures. Python verifies quotations and computes ratios, check outcomes and scores. An observed score measures supported risk signals. The sensitivity range shows how missing inputs could change the result. Neither is a default probability. Workflow approval is assessed separately.
 
-## Quick start
-
-Use a fresh Python 3.11 or 3.12 virtual environment. The offline example needs no API key.
-
-```sh
-git clone -b preview/v0.5-statistical-assurance https://github.com/siqiwang0712-commits/financial-risk-agent.git
-cd financial-risk-agent
-python -m pip install -c requirements.lock ".[research]"
-python examples/preview.py
-```
-
-The example bounds the error rate of a hypothetical policy, compares query orders and verifies an abstention. The package still reports the stable version.
-
-## How much does shared error cost?
-
-In the [paired experiment](https://financial-risk-agent.vercel.app/lab), each reading is wrong 20% of the time. The fees are 1 and 2 units. To cover half the cases with at most 10% conditional error costs 41/24 units when joint error is known to be 4%. One policy covering the whole 0–4% interval costs 41/22 units, a 9.09% premium.
-
-```python
-from finrisk.assurance.sdk import robust_pair
-
-print(robust_pair(.2, 0, .04, .1, .5))  # expected fee, single-read mass, two-read mass
-```
-
-These are [model costs](research/robust/THEORY.md). At 70% coverage, each law admits its own policy and no single policy works for all of them.
-
-In the [historical development experiment](FINAL_ROBUST_ASSURANCE_REPORT.md), RACE and nominal planning each met both constraints with positive coverage in five of nine settings. At the 10% limit, RACE exceeded 20% conditional error at every tested budget. The exposed data cannot establish independent performance.
-
-## Evidence and authority
-
-The SEC adapter normalizes facts. Rules propose an assessment. Only a valid `AssuranceResult` can authorize a final decision. The runtime uses a heuristic policy and an uncalibrated index. The research planner has no decision authority. A certificate digest binds content without authenticating an issuer.
-
-[FinRiskBench](research/finriskbench/README.md) separates historical extraction, injected faults and budgeted tasks. [E5](research/e5/README.md) still requires a verified exclusion list for 270 historical companies.
+[Architecture](docs/V060_ARCHITECTURE.md) · [Paired company results](benchmarks/paired.csv) · [Private workspace](docs/WORKSPACE.md)
 
 ## Reproduce and contribute
 

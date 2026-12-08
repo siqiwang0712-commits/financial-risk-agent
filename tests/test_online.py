@@ -184,22 +184,48 @@ def test_partial(browser, monkeypatch, code, status):
     assert submit(browser, token=token).status_code == 409
 
 
-@pytest.mark.parametrize("name", ["apple", "home-depot"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "apple",
+        "home-depot",
+        "amazon",
+        "alphabet",
+        "microsoft",
+        "nvidia",
+        "walmart",
+        "ford",
+        "exxon",
+        "jpmorgan",
+    ],
+)
 def test_public_examples(name):
     folder = Path("frontend/public/examples")
     r = json.loads((folder / f"{name}.json").read_bytes())
     c = json.loads((folder / f"{name}.certificate.json").read_bytes())
     assert c == r["certificate"]
     assert verify_decision_bundle(
-        DecisionBundle(**c["workflow"]), FinRiskPipeline(provider=Excerpts(None)).assurance.policy
+        DecisionBundle(**c["workflow"]),
+        FinRiskPipeline(provider=Excerpts(None)).assurance.policy,
     )
     for key, field in (("inputs", "input_hash"), ("assessment", "output_hash")):
         assert canonical_hash(material_decision_payload(r[key])) == c["workflow"][field]
-    assert r["management"]["coverage"] >= 18
-    assert all(v["context"] for v in r["filing"]["facts"])
+    from scripts.verify_online import verify
+
+    assert verify(r, c)
+    if name in ("apple", "home-depot"):
+        assert r["management"]["coverage"] >= 18
+        assert all(v["context"] for v in r["filing"]["facts"])
+    risk = r["risk_assessment"]
     with fitz.open(folder / f"{name}.pdf") as pdf:
-        assert r["assessment"]["company"] in pdf[0].get_text()
+        page = pdf[0].get_text()
+        assert r["assessment"]["company"] in page
+        assert risk["rating"] in page
+        if risk["score"] is not None:
+            assert f"/ {risk['score']} /" in page
     for row in csv.DictReader((folder / f"{name}.csv").read_text().splitlines()):
+        assert row["rating"] == risk["rating"]
+        assert row["score"] == ("" if risk["score"] is None else str(risk["score"]))
         v = r["assessment"]["metrics"][row["metric"]]["value"]
         assert row["value"] == ("" if v is None else str(v))
 

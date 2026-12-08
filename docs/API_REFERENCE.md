@@ -1,16 +1,23 @@
 # API Reference
 
-FinRisk exposes a FastAPI application. When the backend is running locally, the
-interactive OpenAPI UI is available at `http://localhost:8000/docs`.
+## v0.6 personal website
 
-This page describes the stable route surface and its operational contracts. Request and
-response schemas in the generated OpenAPI document remain the field-level source of truth.
+The [online gateway](ONLINE.md) requires same-origin JSON and a session cookie. Send `POST /api/account` with an `op` field.
 
-## v0.5 public website
+| Operation | Additional fields |
+| --- | --- |
+| signup | username, password, consent set to true |
+| login | username, password |
+| recover | username, recovery, new password in password |
+| password | current, password |
+| delete-account | current |
+| session, logout, export | none |
+| watch, unwatch | symbol |
+| get, remove, cancel | id of an owned job |
 
-The [online gateway](ONLINE.md) runs separately from the private API. `GET /api/online` returns readiness, compatibility version and runtime version. The browser enables key submission only after a compatible health check over a secure connection.
+`GET /api/online` checks runtime readiness. Separately test the account route for database availability. Authenticated `POST /api/online` accepts company, year (integer or null), provider (openai or deepseek) and key. Send a fresh UUIDv4 in `Idempotency-Key`. Read NDJSON until files or an error. A failed PDF can leave other formats available.
 
-`POST /api/online` accepts same-origin JSON with a company, optional year (use null for latest), provider and personal key. Send a fresh UUIDv4 in `Idempotency-Key`. Read the newline-delimited progress events followed by four downloads or an error. The service does not store reports for later retrieval. Check provider usage before repeating an interrupted request.
+In schema 0.6.0 read risk_assessment, assessment_status, risk_dimensions, evidence and assurance separately. The nested assessment retains the historical workflow. The routes below describe the separate private FastAPI service.
 
 ## v0.5 private workspace
 

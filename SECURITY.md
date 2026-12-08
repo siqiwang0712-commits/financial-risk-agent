@@ -15,6 +15,10 @@ and API trust boundaries, but they do not constitute an external security audit 
 compliance claim. Deployers remain responsible for infrastructure hardening, secrets,
 network controls, monitoring, backups, and independent review.
 
+## v0.6 personal accounts
+
+Use HTTPS and a dedicated PostgreSQL role. Django authenticates passwords and sessions. The service scopes jobs and watchlists to the session owner. Keep the recovery code private. Rotate compromised credentials and review access logs without recording request bodies. Test cross-account reads, deletion and cancellation after any storage or authentication change.
+
 ## v0.5 security boundaries
 
 Public analysis uses same-origin HTTPS, request-scoped credentials and fixed provider endpoints. Keep keys out of issue reports and revoke exposed credentials. See the [online guide](docs/ONLINE.md) for retention and cancellation limits.

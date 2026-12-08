@@ -1,14 +1,6 @@
 # FinRisk v0.6.0
 
-**Online analysis available · source version 0.5.0 · 7 December 2026**
-
-Use [Analyze](https://financial-risk-agent.vercel.app/analyze) for SEC annual filings or [Examples](https://financial-risk-agent.vercel.app/examples) to inspect saved reports without a key. Private files stay in the [workspace](docs/WORKSPACE.md).
-
-The [product audit](V050_FINAL_PRODUCT_AUDIT.md) records tested providers and filings. The [research index](research/v050/README.md) covers Level 1 experiments. Risk scores remain uncalibrated. Only Assurance can authorize a decision. E5 remains pending.
-
-See the [release notes](RELEASE_NOTES_v0.5.0.md) for packaging and deployment scope.
-
----
+Financial Decision Intelligence is in preview. [Production](https://financial-risk-agent.vercel.app/) remains on v0.5.0. The [v0.6 audit](V060_FINAL_PRODUCT_AUDIT.md) covers the sample reports, PostgreSQL tests and pending hosted validation. See the [previous audit](V050_FINAL_PRODUCT_AUDIT.md) for the stable release.
 
 # Historical release records
 

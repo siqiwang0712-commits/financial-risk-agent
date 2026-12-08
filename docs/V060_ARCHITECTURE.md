@@ -11,4 +11,4 @@ Baseline c5440370afead26a923321f130b456342194133a, main and v0.5.0. Production d
 | 11–13. Annual review and private workspace share the underlying agent but format separate outputs. Annual selection previously required Company Facts and offered two vintages. | Shared decision module, dated annual series, inline recovery and a separately digest-bound product record. |
 | 14–15. Technical authorization dominates presentation. Temporary streams and private member codes do not provide a personal archive. | Public samples and account-gated research, server-checked Auth identity and ownership policies. |
 
-Frozen v0.5 logic remains available for replay. No changes to decision_policy.json, assay thresholds or historical evidence are required.
+Frozen v0.5 logic remains available for replay. No changes to decision_policy.json, assurance thresholds or historical evidence are required.
