@@ -1,0 +1,7 @@
+cik,cutoff,target,observed,rating,source,prior_day_includes_notice
+1813756,2023-11-15,1.03,SEC_1.03_0001193125-23-271902,CRITICAL,https://www.sec.gov/Archives/edgar/data/1813756/000119312523271902/d522028d8k.htm,False
+716006,2023-08-15,1.03,SEC_1.03_0001193125-23-204370,CRITICAL,https://www.sec.gov/Archives/edgar/data/716006/000119312523204370/d483482d8k.htm,False
+1759546,2023-07-03,1.03,SEC_1.03_0001104659-23-074944,CRITICAL,https://www.sec.gov/Archives/edgar/data/1759546/000110465923074944/tm2319664d1_8k.htm,False
+789019,2024-06-30,control,,VERY_LOW,https://www.sec.gov/Archives/edgar/data/789019/000095017024048288/msft-20240331.htm,
+104169,2024-08-31,control,,MODERATE,https://www.sec.gov/Archives/edgar/data/104169/000010416924000141/wmt-20240731.htm,
+1018724,2024-06-30,control,,VERY_LOW,https://www.sec.gov/Archives/edgar/data/1018724/000101872424000083/amzn-20240331.htm,

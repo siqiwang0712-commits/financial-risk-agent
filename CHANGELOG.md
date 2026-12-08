@@ -4,6 +4,9 @@
 
 - Separate observed financial risk, unresolved checks and automation authority.
 - Add annual investigations, scenario calculations and personal research accounts.
+- Verify same-accession EX-13, rounded values and quarter-end balances. Separate definitive counterevidence from missing inputs.
+- Add banking and insurance screens, decision-sensitive follow-ups, post-annual notices and owner-isolated Compose deployment.
+- Publish 13 sample bundles and paired adaptive retrieval measurements.
 - Preserve historical v0.5 certificate replay.
 
 ## [0.5.0] - 2026-12-07

@@ -6,7 +6,11 @@ Open **Analyze** and enter a ticker, company name or CIK. Select a reporting yea
 
 Open **History** to revisit reports. Compare companies with similar coverage and fiscal periods. Cancellation is checked between stages. An in-flight provider call can finish. After a disconnect check history before starting a new analysis. Interrupted jobs cannot resume a paid call automatically.
 
-## Deployment
+## Scope and deployment
+
+Latest mode includes the most recent available 10-Q or amendment after the annual report and up to four Item 1.03, 2.04 or 4.02 filings from recent submissions. A selected historical year defaults to the annual filing date. Quarterly balance snapshots remain separate from annual flows. Follow the source links before acting on a notice. The web score can change even when the annual statement stays the same.
+
+For your own server follow [the Compose guide](SELF_HOST.md). For Vercel the following configuration applies.
 
 Install with `python -m pip install -e ".[accounts,dev,postgres,research]"`. Set the Vercel root to `frontend`. Install Node dependencies with `npm ci` there. Next alone omits the two Python functions. Deploy both on the same HTTPS origin. Pin the backend revision in frontend/requirements.txt after publishing Python changes.
 

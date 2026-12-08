@@ -12,3 +12,13 @@ Baseline c5440370afead26a923321f130b456342194133a, main and v0.5.0. Production d
 | 14–15. Technical authorization dominates presentation. Temporary streams and private member codes do not provide a personal archive. | Public samples and account-gated research, server-checked Auth identity and ownership policies. |
 
 Frozen v0.5 logic remains available for replay. No changes to decision_policy.json, assurance thresholds or historical evidence are required.
+
+## Annual screen r2
+
+The deployed screening policy is annual-screen/0.6.0-r2. Check severities, SIC weights and cutoffs live in intelligence.py and sector.py. The prior implementation remains at e845e83. Replay a historical record with its original checkout. The product seal binds the entire saved record, with the v0.5 workflow certificate nested separately.
+
+Inline reconciliation binds the issuer, unit, period and context. A unique precise amount supersedes less precise summaries only when each less precise amount lies on its declared decimal grid within a strict half-unit of the precise value. Equal precision disagreements remain unresolved. Missing prior accessions can use an unambiguous comparative column. An annual EX-13 must be indexed in the same accession. Neither quarterly flows nor later filings are substituted for historical annual amounts.
+
+Each check uses three-valued logic. A decisive false conjunct or true disjunct resolves the check. The ledger keeps other conflicts and missing inputs. A missing bankruptcy disclosure never certifies absence of bankruptcy. Funding and coverage checks from the same family share a maximum impact. The upper envelope permits unresolved severe events, even when matched statement coverage is high. It is a conservative outer bound. Joint feasibility across every correlated input is not proven.
+
+The investigator indexes official filing candidates, prioritizes attainable changes to the bounds and recomputes after each verification. Its budget counts rule investigations. The document fetch and model excerpt budget are separate. Raw model prose cannot override a check. A zero observed score on a bank means no threshold crossed in a narrow funding, earnings and book-capital screen. It does not establish regulatory compliance.

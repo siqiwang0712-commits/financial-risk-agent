@@ -1,0 +1,7 @@
+cik,cutoff,target,observed,rating,source,prior_day_includes_notice
+1498710,2024-11-20,1.03,SEC_1.03_0000950103-24-016405,CRITICAL,https://www.sec.gov/Archives/edgar/data/1498710/000095010324016405/dp220813_8k.htm,False
+1657853,2020-05-29,1.03,SEC_1.03_0001104659-20-065674,CRITICAL,https://www.sec.gov/Archives/edgar/data/1657853/000110465920065674/tm2020858d1_8k.htm,False
+886158,2023-04-26,1.03,SEC_1.03_0001193125-23-111754,CRITICAL,https://www.sec.gov/Archives/edgar/data/886158/000119312523111754/d465247d8k.htm,False
+1093691,2023-11-30,going_concern_doubt,BUS_001,CRITICAL,https://www.sec.gov/Archives/edgar/data/1093691/000155837023018601/plug-20230930x10q.htm,
+320193,2024-06-30,control,,MODERATE,https://www.sec.gov/Archives/edgar/data/320193/000032019324000069/aapl-20240330.htm,
+1318605,2024-06-30,control,,MODERATE,https://www.sec.gov/Archives/edgar/data/1318605/000162828024017503/tsla-20240331.htm,

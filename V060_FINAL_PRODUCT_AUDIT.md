@@ -1,34 +1,63 @@
 # FinRisk v0.6.0 — Financial Decision Intelligence
 
-8 December 2026 · development preview · no release commit or production promotion
+8 December 2026 · **RELEASE BLOCKED**
 
-## Revisions and deployment
+The accepted production revision remains v0.5.0, c5440370afead26a923321f130b456342194133a, deployment dpl_CJ8mno1Z3enaAuBdpobFMp9Gsqif. There is no release commit, tag or production promotion. The starting branch revision was e845e83. The [tested application](https://github.com/siqiwang0712-commits/financial-risk-agent/commit/6977c10d6be8318f7733e5a7c0bbc328f349934a) pins the Python engine at da22b2e632601ab69f0e91d762b126d0f66ce323. [Protected Preview](https://financial-risk-agent-lo7k5x1hs-siqiwang0712.vercel.app/examples) dpl_CmN6rxFevj8DEYGWRNzyVSzRNDRV reported runtime 0.6.0. Later benchmark and documentation commits retain this application and backend pin. Check [branch CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/workflows/ci.yml?query=branch%3Apreview%2Fv0.6-decision-intelligence) for the current run.
 
-- Stable main and v0.5.0 baseline c5440370afead26a923321f130b456342194133a. Production dpl_CJ8mno1Z3enaAuBdpobFMp9Gsqif was left in place.
-- Application 7067fc4e0dadef0fa494b72171e94d7eb226a610 pins the Python package at f2e22600c1f42d93e5f24a9a9775bc78b84f1b67. Tested Vercel Preview dpl_Axak9YKH9Cy3zqJmPDJFsAagFYzA. The subsequent documentation and test revision does not change the deployed application logic.
-- [Architecture review](docs/V060_ARCHITECTURE.md) explains the rule ledger, industry selection, bounded disclosure search, scenario calculations and separation of risk from automation authority. The website and exports now read a common assessment. The v0.5 workflow and certificate verification remain available. Enterprise authentication remains separate. No historical research module was removed.
+## Financial results
 
-## Financial replay
+[All 109 replays](benchmarks/paired.csv) use the same annual accessions as the previous panel, including the historic Exxon Mobil issuer 34088. In the v0.5 workflow 71 needed review and 38 abstained. The starting v0.6 branch rated 92. Workflow authorization and financial ratings measure different outcomes.
 
-[Paired data](benchmarks/paired.csv) lists every company, SEC accession, source, profile and ablation. The original 15-company workflow replay produced 12 REVIEW and 3 ABSTAIN. In the expanded panel, 108 current ticker lookups supplied annual data. XOM used the prior Exxon Mobil issuer CIK 0000034088 because its successor lacked a 10-K. Both engines used the same annual inputs for all 109 rows.
+| Development measurement | Result | Interpretation |
+| --- | --- | --- |
+| Observed ratings | 109/109, 13 profiles | 28 very low, 38 low, 41 moderate, 2 high, 0 critical |
+| Matched statement amounts | 4,478/4,494 (99.64%) | Internal SEC reconciliation. Prior snapshot 4,276/4,360. The same matching rule now also covers recovered comparative columns. |
+| Independent publication check | [22/22 amounts](benchmarks/issuer_check.json) | Two years of Apple earnings statements. Same issuer, separate publication, no independent human labels. |
+| Stable grades | 0/109 and 0/10 original examples | Fails 80% sample target. All ten remain PARTIAL. Spirit is stable among the three added examples. |
+| Domain coverage | 8 banks and 9 insurers rated | All banks scored very low. Six insurers scored very low and three low. This concentration warrants validation. No regulatory solvency conclusion. |
+| Follow-up documents | 105 quarterly updates | Point-in-time balance checks and selected text. No annualization of year-to-date cash flows. |
+| Timing | 1.394 s mean | Cached engine under three-worker replay. Excludes network, model calls and PDF rendering. |
+| Paid inference, predictive accuracy and calibration | Unmeasured | No authorized fresh credentials, prospective labels or external financial reviewer. |
 
-| Measure | Observed |
+American Airlines scored 60.0 and Lucid 65.0. Apple stayed at 20.9–85 and Alphabet at 0–85. The unmodified audit opinion can clear one audit check. It cannot establish that going-concern doubt, bankruptcy or default is absent. Missing catastrophe evidence retains its impact. The upper bound is conservative and can include jointly infeasible combinations. Neither score nor stability is a probability.
+
+## Investigation value and error analysis
+
+The [first pass](benchmarks/first_pass.csv) left Citi unrated and showed no static/adaptive difference. Two reported precision levels for assets agreed after checking rounding. The revised acquisition proxy evaluates the directions supported by actual candidate records. Both changes were developed on this panel.
+
+| Verification policy | Units | Completed checks | Mean interval width | Rating differences from higher budget |
+| --- | ---: | ---: | ---: | ---: |
+| Initial | 0 | 2,797 | 56.72 | 1 |
+| Static, one unit per company | 108 | 2,902 | 56.16 | 1 |
+| Adaptive, same cap | 108 | 2,905 | 56.31 | 0 |
+| Higher budget | 195 | 2,989 | 56.03 | 0 |
+
+Adaptive verification recovered Amazon’s quarter-end liquidity signal at one unit. It completed three additional checks but had a wider mean interval than static. There is no consistent superiority claim. High budget is a reference only. Replacing sector logic with generic rules changed 12 labels. Admitting unverified figures changed one. Costs are verification units. Retrieval, paragraph selection and paid inference are separate.
+
+[Development event replay](benchmarks/events.csv) detected the 1.03 notices of Spirit, Hertz and Bed Bath & Beyond. The first pass missed Plug Power’s quarterly going-concern disclosure. Targeted quarterly text verification recovered it. [Locked replay](benchmarks/locked_results.csv) after engine freeze identified all three filed notices for WeWork, Yellow and Lordstown, with none in the three controls. All six bankruptcy cases excluded the notice one day before filing. These are purposive, known-event checks on SEC item identifiers. They do not measure advance warning, fraudulent reporting, or broad default recall. No model tuning followed locked evaluation.
+
+## Release checks
+
+| Gate | Evidence and remaining boundary |
 | --- | --- |
-| v0.5 authorization | 71 REVIEW, 38 ABSTAIN |
-| v0.6 observed risk | 16 very low, 29 low, 46 moderate, 1 high, 0 critical |
-| Rated reports | 92/109 (84.4%), below the 95% target |
-| Insufficient support | 17 banking or insurance cases |
-| CLEAR checks | 2,222 |
-| Selected amounts matching inline evidence | 4,276/4,360 (98.1%) |
-| Ratings changed when removing disclosure search / using generic profiles / allowing unverified inputs | 0 / 14 / 1 |
+| Rating and confidence | Locally verified three-valued composition and score monotonicity. Strict stability target failed. |
+| Evidence | Precision, accession-bound EX-13, local conflicts, as-of filtering and tamper rejection tested. Sixteen amounts unmatched. |
+| Dynamic research | Implemented candidate ranking, admission and reassessment with explicit stop records. The adaptive budget covers candidate checks over fetched documents. |
+| Industry | Implemented deposit, interest, allowance, premium, claims and income screens. CET1, full regulatory capital, reserve adequacy, FFO and peer rankings are not supported. |
+| Recommendations | Company and period values, rule references, comparisons and suggested investigation appear in the sealed reports. |
+| Stress | Deterministic funding, operating, cash flow, repricing, deposit and claims shocks. No calibrated transmission model. |
+| Accounts | Local PostgreSQL migration and two concurrent real SEC analyses passed. Logout, login, persisted reports, recovery, password change, export and deletion tested. |
+| Providers | Invalid credentials preserved calculations. Valid OpenAI and DeepSeek reviews, cost, billing and direct-model comparison blocked. |
+| Reports | 13 bundles checked against JSON, PDF, CSV and certificates. No horizontal text overflow in rendered PDF bounds. |
+| Isolation | Owner-filtered reads, cancellation and deletion denied across users. Origin and session tests passed. No third-party penetration test. |
+| Private hosting | [Personal Compose CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/runs/47974571646) passed HTTPS signup, PostgreSQL and gateway restart, restored watchlist and deletion. Offsite disaster recovery was not exercised. |
+| Historical research | Local v0.6 verifier, frozen E4 and derived diagnostics, v0.5 replay and identity checks passed. E5 remains unfrozen. |
+| Engineering | 1,022 Python tests passed at 90.41% coverage plus four separately executed slow tests. Ruff, frontend lint, TypeScript, 44 frontend tests and Next production build passed. CI runs both Python 3.11 and 3.12. |
+| Preview | Mobile Chromium opened all 13 examples at 390 px and downloaded all four Spirit formats. Account submission returned 503 postgres-config. |
+| Production | v0.5 unchanged. No release authorization. |
 
-Inline agreement measures consistency within SEC sources. Independent financial accuracy, event recall, false positives, false lows, human review and statistical calibration remain unmeasured. The interval describes missing-input sensitivity. Ratings can change with additional evidence. The baseline workflow actions and new risk ratings answer different questions.
+Run [the quantitative gate](scripts/assess_release.py) with `python -m scripts.assess_release`. It exits unsuccessfully on the stability target. This table also requires operational evidence before any promotion.
 
-[Public examples](frontend/public/examples) cover Apple, Microsoft, Alphabet, Amazon, NVIDIA, Walmart, Home Depot, Ford, Exxon Mobil and JPMorgan Chase. Apple scored 20.9 (LOW), Ford 54.4 (MODERATE), and JPMorgan remained UNDETERMINED. These are deterministic runs without paid model review.
+The Preview has a signing secret, no dedicated accounts URL and no usable postgres:// or postgresql:// fallback. The failure precedes TLS and migrations. Set FINRISK_ACCOUNTS_DATABASE_URL on this preview branch to a direct TLS PostgreSQL database with schema creation privileges, redeploy and verify two users. Test fresh provider credentials through the form only. Recheck billing and cancellation. Further evidence and independent event validation remain necessary even after configuration.
 
-## Verification and open gates
-
-- Local PostgreSQL migration and owner-isolation tests, 1,002 tests passed with 4 slow tests deselected and 91.46% coverage before expanding the export checks. All ten report sets subsequently passed PDF, CSV, JSON and certificate checks. Frontend lint, type checking, 44 tests, production build and local research replay passed. [Application CI](https://github.com/siqiwang0712-commits/financial-risk-agent/actions/runs/47967491627) records the remote job outcomes.
-- Local mobile Chromium exercised username signup, watchlist, Apple analysis with an invalid provider credential, four downloads, logout, login, history persistence and account deletion. Email and SMTP are outside this version. Recovery uses a code. Database ownership checks run in the service layer. No independent security audit was performed.
-- Protected preview at 390 px opened all ten examples and downloaded all four JPMorgan files. Signup returned storage unavailable. Configure or repair the preview PostgreSQL connection per the [deployment guide](docs/ONLINE.md), then retest two accounts, recovery, cancellation and deletion remotely. The precise database failure is unconfirmed.
-- No valid new OpenAI or DeepSeek key was used. Paid integrations, direct model comparisons, cost and factuality remain unverified. The investigator ranks filing passages with a bounded model call. Cross-request resumption of a paid call, quarterly and current-event ingestion, financial-sector scoring and independent outcome labels remain outstanding.
+[Architecture and historical compatibility](docs/V060_ARCHITECTURE.md) · [Replay](benchmarks/README.md) · [Self-hosting](docs/SELF_HOST.md)

@@ -1,0 +1,204 @@
+{
+  "source": "https://www.apple.com/newsroom/pdfs/fy2026q4/FY26_Q4_Consolidated_Financial_Statements.pdf",
+  "sha256": "bf4b4b934fd06703a63feb63c2e4f5b0c6bd17cb96d3a67a7188307d71034d83",
+  "results": [
+    {
+      "page": 1,
+      "item": "revenue",
+      "period": "2026-09-26",
+      "printed": "478,834",
+      "usd": 478834000000,
+      "sec": 478834000000.0,
+      "matched": true
+    },
+    {
+      "page": 1,
+      "item": "revenue",
+      "period": "2025-09-27",
+      "printed": "416,161",
+      "usd": 416161000000,
+      "sec": 416161000000.0,
+      "matched": true
+    },
+    {
+      "page": 1,
+      "item": "gross_profit",
+      "period": "2026-09-26",
+      "printed": "233,602",
+      "usd": 233602000000,
+      "sec": 233602000000.0,
+      "matched": true
+    },
+    {
+      "page": 1,
+      "item": "gross_profit",
+      "period": "2025-09-27",
+      "printed": "195,201",
+      "usd": 195201000000,
+      "sec": 195201000000.0,
+      "matched": true
+    },
+    {
+      "page": 1,
+      "item": "operating_income",
+      "period": "2026-09-26",
+      "printed": "158,063",
+      "usd": 158063000000,
+      "sec": 158063000000.0,
+      "matched": true
+    },
+    {
+      "page": 1,
+      "item": "operating_income",
+      "period": "2025-09-27",
+      "printed": "133,050",
+      "usd": 133050000000,
+      "sec": 133050000000.0,
+      "matched": true
+    },
+    {
+      "page": 1,
+      "item": "net_income",
+      "period": "2026-09-26",
+      "printed": "132,175",
+      "usd": 132175000000,
+      "sec": 132175000000.0,
+      "matched": true
+    },
+    {
+      "page": 1,
+      "item": "net_income",
+      "period": "2025-09-27",
+      "printed": "112,010",
+      "usd": 112010000000,
+      "sec": 112010000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "cash",
+      "period": "2026-09-26",
+      "printed": "36,305",
+      "usd": 36305000000,
+      "sec": 36305000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "cash",
+      "period": "2025-09-27",
+      "printed": "35,934",
+      "usd": 35934000000,
+      "sec": 35934000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "current_assets",
+      "period": "2026-09-26",
+      "printed": "173,857",
+      "usd": 173857000000,
+      "sec": 173857000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "current_assets",
+      "period": "2025-09-27",
+      "printed": "147,957",
+      "usd": 147957000000,
+      "sec": 147957000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "total_assets",
+      "period": "2026-09-26",
+      "printed": "404,548",
+      "usd": 404548000000,
+      "sec": 404548000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "total_assets",
+      "period": "2025-09-27",
+      "printed": "359,241",
+      "usd": 359241000000,
+      "sec": 359241000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "current_liabilities",
+      "period": "2026-09-26",
+      "printed": "169,915",
+      "usd": 169915000000,
+      "sec": 169915000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "current_liabilities",
+      "period": "2025-09-27",
+      "printed": "165,631",
+      "usd": 165631000000,
+      "sec": 165631000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "total_liabilities",
+      "period": "2026-09-26",
+      "printed": "292,455",
+      "usd": 292455000000,
+      "sec": 292455000000.0,
+      "matched": true
+    },
+    {
+      "page": 2,
+      "item": "total_liabilities",
+      "period": "2025-09-27",
+      "printed": "285,508",
+      "usd": 285508000000,
+      "sec": 285508000000.0,
+      "matched": true
+    },
+    {
+      "page": 3,
+      "item": "operating_cash_flow",
+      "period": "2026-09-26",
+      "printed": "145,097",
+      "usd": 145097000000,
+      "sec": 145097000000.0,
+      "matched": true
+    },
+    {
+      "page": 3,
+      "item": "operating_cash_flow",
+      "period": "2025-09-27",
+      "printed": "111,482",
+      "usd": 111482000000,
+      "sec": 111482000000.0,
+      "matched": true
+    },
+    {
+      "page": 3,
+      "item": "capital_expenditure",
+      "period": "2026-09-26",
+      "printed": "(9,041)",
+      "usd": 9041000000,
+      "sec": 9041000000.0,
+      "matched": true
+    },
+    {
+      "page": 3,
+      "item": "capital_expenditure",
+      "period": "2025-09-27",
+      "printed": "(12,715)",
+      "usd": 12715000000,
+      "sec": 12715000000.0,
+      "matched": true
+    }
+  ]
+}

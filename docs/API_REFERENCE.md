@@ -17,7 +17,7 @@ The [online gateway](ONLINE.md) requires same-origin JSON and a session cookie. 
 
 `GET /api/online` checks runtime readiness. Separately test the account route for database availability. Authenticated `POST /api/online` accepts company, year (integer or null), provider (openai or deepseek) and key. Send a fresh UUIDv4 in `Idempotency-Key`. Read NDJSON until files or an error. A failed PDF can leave other formats available.
 
-In schema 0.6.0 read risk_assessment, assessment_status, risk_dimensions, evidence and assurance separately. The nested assessment retains the historical workflow. The routes below describe the separate private FastAPI service.
+In schema 0.6.0 read risk_assessment, assessment_status, risk_dimensions, evidence and assurance separately. assessment_confidence contains stability, as_of and critical_gaps. risk_assessment.policy identifies the score version. investigation includes before/after score ranges and industry_analysis.research records the verification budget and stop reason. filing.updates carries separate quarterly balances or recent event identifiers. The nested assessment retains the historical workflow. The routes below describe the separate private FastAPI service.
 
 ## v0.5 private workspace
 

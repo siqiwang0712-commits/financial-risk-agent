@@ -4,15 +4,17 @@
 
 **财务决策分析 · v0.6.0 预览分支**
 
-FinRisk 从 SEC 年报中提取财务数据，比较现金流、盈利和偿债能力，列出风险成因、缓释因素及值得继续核查的原文证据。
+FinRisk 从 SEC 年报、近期季报和部分重大事项公告中提取证据，比较现金流、盈利和偿债能力，列出风险成因、缓释因素及值得继续核查的原文证据。
 
-[阅读苹果报告](frontend/public/examples/apple.pdf) · [十家企业样例](frontend/public/examples) · [v0.5 正式站](https://financial-risk-agent.vercel.app/) · [English](README.md)
+[阅读苹果报告](frontend/public/examples/apple.pdf) · [13 份公开样例](frontend/public/examples) · [v0.5 正式站](https://financial-risk-agent.vercel.app/) · [English](README.md)
 
 ## 如何使用
 
 公开样例无需注册或密钥。账户服务启用后，使用用户名和密码注册，妥善保存恢复码。进入 **Analyze**，选择 OpenAI 或 DeepSeek，输入自己的 API Key 和公司名称、股票代码或 CIK。分析完成后，可在历史记录中下载 PDF、CSV、JSON 和证书。
 
 当前托管预览可以阅读样例，个人账户仍需接通 PostgreSQL。详见[部署指南](docs/ONLINE.md)与[验收记录](V060_FINAL_PRODUCT_AUDIT.md)。
+
+参照[自托管指南](docs/SELF_HOST.md)可部署网站、Python 网关、PostgreSQL 和 HTTPS。[财务回放](benchmarks/README.md)中 109 家企业均得到暂定评级。考虑所有未解决的重大风险情形后，原有 10 份样例的评级均不稳定。
 
 ## 如何理解结果
 

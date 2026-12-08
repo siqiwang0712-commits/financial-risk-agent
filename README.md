@@ -4,9 +4,9 @@
 
 **Financial Decision Intelligence · branch preview**
 
-FinRisk investigates public companies using SEC annual filings. It compares cash flow, debt and earnings, shows which checks passed or triggered, and identifies missing evidence that could change the rating.
+FinRisk investigates public companies using SEC annual reports, selected quarterly balances and material filing notices. It compares cash flow, debt and earnings, shows which checks passed or triggered, and identifies missing evidence that could change the rating.
 
-[Apple report](frontend/public/examples/apple.pdf) · [Ten public examples](frontend/public/examples) · [Live site, v0.5](https://financial-risk-agent.vercel.app/) · [简体中文](README.zh-CN.md)
+[Apple report](frontend/public/examples/apple.pdf) · [13 public examples](frontend/public/examples) · [Live site, v0.5](https://financial-risk-agent.vercel.app/) · [简体中文](README.zh-CN.md)
 
 ## Start an investigation
 
@@ -19,6 +19,10 @@ The hosted preview currently serves public reports. Personal accounts await a wo
 The model reads selected disclosures. Python verifies quotations and computes ratios, check outcomes and scores. An observed score measures supported risk signals. The sensitivity range shows how missing inputs could change the result. Neither is a default probability. Workflow approval is assessed separately.
 
 [Architecture](docs/V060_ARCHITECTURE.md) · [Paired company results](benchmarks/paired.csv) · [Private workspace](docs/WORKSPACE.md)
+
+## Self-host and evaluate
+
+Follow the [personal deployment guide](docs/SELF_HOST.md) to run Next.js, the Python gateway, PostgreSQL and HTTPS on one host. The [financial benchmark](benchmarks/README.md) includes every issuer and filing in the replay. All 109 issuers received provisional ratings. None of the original ten samples had a stable grade under all unresolved events.
 
 ## Reproduce and contribute
 

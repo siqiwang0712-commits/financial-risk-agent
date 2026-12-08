@@ -1,6 +1,6 @@
 # FinRisk v0.6.0
 
-Financial Decision Intelligence is in preview. [Production](https://financial-risk-agent.vercel.app/) remains on v0.5.0. The [v0.6 audit](V060_FINAL_PRODUCT_AUDIT.md) covers the sample reports, PostgreSQL tests and pending hosted validation. See the [previous audit](V050_FINAL_PRODUCT_AUDIT.md) for the stable release.
+Financial Decision Intelligence remains in preview. Release is blocked by hosted account storage, paid provider validation and strict rating stability. [Production](https://financial-risk-agent.vercel.app/) remains on v0.5.0. The [v0.6 audit](V060_FINAL_PRODUCT_AUDIT.md) covers the sample reports, PostgreSQL tests and pending hosted validation. See the [previous audit](V050_FINAL_PRODUCT_AUDIT.md) for the stable release.
 
 # Historical release records
 
