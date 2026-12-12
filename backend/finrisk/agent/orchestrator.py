@@ -114,10 +114,10 @@ class FinancialRiskAgent:
                     # remove the narrative layer and lower the score. When the
                     # document plainly contains risk language and nothing was
                     # extracted, treat it as a review condition instead.
-                    if not extraction["verifications"] and has_risk_language(pages):
+                    if not claims and has_risk_language(pages):
                         semantic_failed = True
                         state.warnings.append(
-                            "narrative extraction returned no claims for a document "
+                            "narrative extraction returned no verified claims for a document "
                             "containing risk language; possible extraction suppression"
                         )
                 except Exception as exc:  # noqa: BLE001 - semantic failure degrades safely

@@ -1,5 +1,11 @@
 # FinRisk Reproducibility Guide
 
+For v0.5.1, run `python -m scripts.verify_v050 --ci` to replay the historical
+diagnostics with the pinned v0.4.2 backend. Running the archived harness directly
+against current code can produce different evidence for conditional statements.
+`pytest tests/test_v042_experiments.py tests/test_annual_review.py` also checks
+the current Agent. The original artifacts remain unchanged.
+
 ## v0.4.2 engineering verification and experiment boundary
 
 **Do not run the aggregate gate for a no-experiments documentation task.** Both

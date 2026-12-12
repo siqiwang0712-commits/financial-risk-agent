@@ -12,6 +12,7 @@ the data it evaluates.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable, Sequence
 
 from .domain import Metric, ModelResult, NarrativeClaim
@@ -37,6 +38,7 @@ NARRATIVE_SIGNAL_RULES: tuple[tuple[str, Callable[[NarrativeClaim], bool]], ...]
     (
         "going_concern_doubt",
         lambda claim: claim.risk_category == "business_going_concern"
+        and any(term in claim.claim.casefold() for term in ("going concern", "substantial doubt"))
         and claim.polarity == "negative",
     ),
     (
@@ -46,8 +48,12 @@ NARRATIVE_SIGNAL_RULES: tuple[tuple[str, Callable[[NarrativeClaim], bool]], ...]
     ),
     (
         "refinancing_dependency",
-        lambda claim: "refinancing" in claim.claim.lower()
-        and claim.polarity == "negative",
+        lambda claim: "refinancing" in claim.claim.casefold()
+        and claim.polarity == "negative"
+        and bool(re.search(
+            r"\b(?:depend\w*|rel(?:y|ies|iant|iance)|requir\w*|must|need\w*|essential|necessary)\b",
+            claim.evidence.source_text, re.IGNORECASE,
+        )),
     ),
 )
 

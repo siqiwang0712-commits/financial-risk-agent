@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from dataclasses import replace
 from pathlib import Path
 
 from .assurance import (
@@ -28,7 +27,6 @@ from .enterprise.tension import classify_tension
 from .evidence import (
     PROOF_COVERED_STATUSES,
     EvidenceVerifier,
-    claim_is_grounded,
     has_risk_language,
 )
 from .facts import build_facts, narrative_signals
@@ -237,13 +235,6 @@ class FinRiskPipeline:
         pages=pages or {}
         source_map=source_map or {}
         metrics=calculate_metrics(current,year,previous)
-        for metric in metrics.values():
-            seen=set()
-            for key in metric.inputs:
-                for ev in source_map.get(key,[]):
-                    identity=(ev.document,ev.page,ev.source_text)
-                    if identity not in seen:metric.source_refs.append(ev);seen.add(identity)
-
         def period_refs(raw_key: str, fiscal_year: int) -> list:
             refs = list(source_map.get(raw_key, []))
             return [ref for ref in refs if ref.fiscal_year == fiscal_year]
@@ -314,6 +305,18 @@ class FinRiskPipeline:
             source_map["total_debt"] = [
                 evidence for parent in debt_parents for evidence in source_map.get(parent, [])
             ]
+        # The report and graph use the same period-aware dependencies as the
+        # rule proof gate. Partial references do not pass complete_refs.
+        metric_sources = {}
+        for name, metric in metrics.items():
+            sources = {
+                f"value:{key}:{i}": ref
+                for key, period in metric_requirements(name)
+                for i, ref in enumerate(source_map.get(key, []))
+                if ref.fiscal_year == period
+            }
+            metric_sources[name] = list(sources)
+            metric.source_refs = list(dict.fromkeys(sources.values()))
         model_input=current|{"working_capital":metrics["working_capital"].value,"ebit":current.get("ebit") if current.get("ebit") is not None else current.get("operating_income")}
         models=[altman_z(model_input,entity_type)]
         if previous: models += [beneish_m(current,previous),piotroski_f(current,previous)]
@@ -321,18 +324,7 @@ class FinRiskPipeline:
         models = enforce_applicability(models, entity_type, model_input | current)
         if narrative_claims is None:
             raw_claims=self.provider.extract(pages,document,year) if pages else []
-            verified=[]; accepted=[]
-            for claim in raw_claims:
-                ev=self.verifier.verify(claim.evidence,pages)
-                if ev.verified and not claim_is_grounded(
-                    claim.claim, ev.source_text, pages.get(ev.page, "")
-                ):
-                    # The quote is on the page, but the free-text `claim` is not
-                    # supported by it. Left as-is this let an unrelated claim carry a
-                    # verified quotation into a +30 going-concern rule.
-                    ev=replace(ev,verified=False,verification_status="unverified",confidence=min(ev.confidence,0.25))
-                verified.append(ev)
-                if ev.verified: claim.evidence=ev; accepted.append(claim)
+            accepted, verified = self.verifier.verify_claims(raw_claims, pages)
         else:
             # Supplied by the caller so narrative extraction runs exactly once per
             # analysis. `claim_verifications` carries the full verification list,
@@ -398,13 +390,11 @@ class FinRiskPipeline:
             refs=list(signal.source_refs)
             input_provenance = dict(signal.input_provenance)
             for key in keys:
-                refs.extend(source_map.get(key,[]))
-                if key in metrics:
-                    refs.extend(metrics[key].source_refs)
-                    input_provenance[key] = complete_refs(fact_requirements(key))
-                else:
-                    input_provenance[key] = complete_refs(fact_requirements(key))
-            signal.source_refs=list({(e.document,e.page,e.source_text):e for e in refs}.values())
+                requirements = fact_requirements(key)
+                for raw_key, period in requirements:
+                    refs.extend(period_refs(raw_key, period))
+                input_provenance[key] = complete_refs(requirements)
+            signal.source_refs = list(dict.fromkeys(refs))
             signal.required_inputs = signal.required_inputs or keys
             signal.input_provenance = {
                 key: input_provenance.get(key, list(source_map.get(key, [])))
@@ -455,11 +445,11 @@ class FinRiskPipeline:
         ) if material_groups else 0.0
         nodes=[];edges=[]
         for key,refs in source_map.items():
-            for i,e in enumerate(refs):nodes.append({"id":f"value:{key}:{i}","type":"financial_value","label":key,"document":e.document,"page":e.page,"status":e.verification_status})
+            for i,e in enumerate(refs):nodes.append({"id":f"value:{key}:{i}","type":"financial_value","label":key,"fiscal_year":e.fiscal_year,"document":e.document,"page":e.page,"status":e.verification_status})
         for name,m in metrics.items():
             nodes.append({"id":f"metric:{name}","type":"metric","label":name,"formula":m.formula})
-            for key in m.inputs:
-                for i,_ in enumerate(source_map.get(key,[])):edges.append({"from":f"value:{key}:{i}","to":f"metric:{name}","relation":"input_to"})
+            for source in metric_sources[name]:
+                edges.append({"from":source,"to":f"metric:{name}","relation":"input_to"})
         for model in models:
             model_id="model:"+model.name.lower().replace(" ","_")
             nodes.append({"id":model_id,"type":"model","label":model.name,"applicability":model.applicability})

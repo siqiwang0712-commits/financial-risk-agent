@@ -5,12 +5,12 @@ from collections.abc import Iterable
 from dataclasses import replace
 from typing import Protocol
 
-from .domain import Evidence
+from .domain import Evidence, NarrativeClaim
 
 # Version of the matching algorithm below. It is co-located with the code it
 # describes so a change to the algorithm and the recorded version stay in sync.
 # `orchestrator.component_versions` must reference this constant, never a copy.
-VERIFIER_VERSION = "exact-page-quote:v1"
+VERIFIER_VERSION = "exact-page-quote:v2"
 
 # "This number can be traced to a source location." `located` qualifies.
 PROVENANCE_COVERED_STATUSES = frozenset({"located", "verified"})
@@ -44,6 +44,25 @@ class EvidenceVerifier:
             verification_status="verified" if exact else "unverified",
         )
 
+    def verify_claims(self, claims: Iterable[NarrativeClaim], pages: dict[int, str]):
+        accepted, verifications = [], []
+        for claim in claims:
+            ev = self.verify(claim.evidence, pages)
+            if ev.verified and not claim_is_grounded(
+                claim.claim, ev.source_text, pages[ev.page]
+            ):
+                ev = replace(
+                    ev,
+                    verified=False,
+                    verification_status="unverified",
+                    confidence=min(ev.confidence, 0.25),
+                )
+            claim.evidence = ev
+            verifications.append(ev)
+            if ev.verified:
+                accepted.append(claim)
+        return accepted, verifications
+
 
 # Language the pipeline turns into a narrative risk signal. If a document contains
 # it and extraction returns nothing, the most likely cause is a suppressed
@@ -60,13 +79,53 @@ def has_risk_language(pages: dict[int, str]) -> bool:
 
 
 # Terms too common to distinguish one claim from another.
-_CLAIM_STOPWORDS = frozenset({
-    "that", "this", "with", "from", "have", "will", "been", "were", "they", "their",
-    "which", "there", "these", "those", "into", "over", "such", "also", "than",
-    "then", "when", "what", "while", "would", "could", "should", "about", "after",
-    "before", "under", "other", "some", "more", "most", "only", "very", "each",
-    "because", "however", "therefore", "company", "issuer", "financial",
-})
+_CLAIM_STOPWORDS = frozenset(
+    {
+        "that",
+        "this",
+        "with",
+        "from",
+        "have",
+        "will",
+        "been",
+        "were",
+        "they",
+        "their",
+        "which",
+        "there",
+        "these",
+        "those",
+        "into",
+        "over",
+        "such",
+        "also",
+        "than",
+        "then",
+        "when",
+        "what",
+        "while",
+        "would",
+        "could",
+        "should",
+        "about",
+        "after",
+        "before",
+        "under",
+        "other",
+        "some",
+        "more",
+        "most",
+        "only",
+        "very",
+        "each",
+        "because",
+        "however",
+        "therefore",
+        "company",
+        "issuer",
+        "financial",
+    }
+)
 
 
 def _claim_terms(value: str) -> set[str]:
@@ -77,20 +136,59 @@ def _claim_terms(value: str) -> set[str]:
     }
 
 
-def claim_is_grounded(claim_text: str, evidence_text: str, page_text: str = "") -> bool:
-    """True when a claim's distinctive terms actually appear in the text it cites.
+_NEGATION = re.compile(
+    r"\b(?:no|not|never|without|neither|nor|none|remediated|resolved)\b|n['’]t\b",
+    re.IGNORECASE,
+)
+_CONDITIONAL = re.compile(
+    r"\b(?:if|unless|may|might|could|potential(?:ly)?|would)\b", re.IGNORECASE
+)
+_AMOUNT = re.compile(
+    r"(?<!\w)[+-]?\d[\d,]*(?:\.\d+)?(?:%|\s+(?:million|billion|thousand))?",
+    re.IGNORECASE,
+)
+_CLAUSE = re.compile(r"(?<=[.!?;])\s+|\s+(?:but|however|whereas)\s+", re.IGNORECASE)
 
-    Only `evidence_text` was ever checked against the page, so a `claim` (3-500
-    characters of free text) could assert anything at all: an injected pair of
-    matching `risk_category`/`polarity` values was enough to fire a +30
-    going-concern rule. This requires genuine lexical overlap between the claim and
-    the cited evidence before the claim is admitted.
+
+def qualified_risk(text: str) -> bool:
+    """Negated or hypothetical disclosures need interpretation before scoring."""
+    return bool(_NEGATION.search(text) or _CONDITIONAL.search(text))
+
+
+def claim_is_grounded(claim_text: str, evidence_text: str, page_text: str = "") -> bool:
+    """Conservatively screen a claim against its exact quote, not the entire page.
+
+    Surrounding words can veto a clipped quote but cannot supply missing terms.
+    This is a lexical safeguard, not a general entailment model.
     """
-    terms = _claim_terms(claim_text)
-    if not terms:
+    claim, quote, page = (
+        " ".join(t.casefold().split()) for t in (claim_text, evidence_text, page_text)
+    )
+    terms = _claim_terms(claim)
+    if not terms or len(terms & _claim_terms(quote)) / len(terms) < 0.6:
         return False
-    # The page is accepted for API compatibility but deliberately excluded: a
-    # nearby, unrelated paragraph cannot ground the cited evidence span.
-    haystack = evidence_text.casefold()
-    hits = sum(1 for term in terms if term in haystack)
-    return hits / len(terms) >= 0.6
+    if not set(_AMOUNT.findall(claim)) <= set(_AMOUNT.findall(quote)):
+        return False
+    if any(
+        bool(pattern.search(claim)) != bool(pattern.search(quote))
+        for pattern in (_NEGATION, _CONDITIONAL)
+    ):
+        return False
+    if not set(_RISK_LANGUAGE.findall(claim)) <= set(_RISK_LANGUAGE.findall(quote)):
+        return False
+    if _RISK_LANGUAGE.search(quote):
+        if qualified_risk(quote):
+            return False
+        if page:
+            # A provider can quote "material weakness" verbatim from "no
+            # material weakness". Do not let a cropped span reverse the meaning.
+            start = page.find(quote)
+            if start >= 0:
+                before = _CLAUSE.split(page[:start])[-1]
+                after = _CLAUSE.split(page[start + len(quote) :], maxsplit=1)[0]
+                if qualified_risk(before) or qualified_risk(after):
+                    return False
+                if page.find(quote, start + len(quote)) >= 0:
+                    # Ambiguous short quotations cannot identify which mention was cited.
+                    return False
+    return True

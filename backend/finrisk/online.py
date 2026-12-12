@@ -55,12 +55,14 @@ class DisclosureProvider(StructuredLLMProvider):
 
 
 TOPICS = {
+    "Going concern": r"substantial doubt|going concern",
+    "Internal controls": r"material weakness",
     "Liquidity": r"liquidity and capital resources|liquidity management",
     "Financing": r"commercial paper|debt maturities|credit facilit|covenants",
     "Operations": r"gross margin (?:decreased|increased)|operating income (?:decreased|increased)|results of operations",
     "Cash flow": r"cash (?:provided by|used in) operating activities|capital expenditures",
     "Accounting": r"recent accounting pronouncements|changes in accounting|critical accounting estimates",
-    "Risk": r"material weakness|substantial doubt|risk factors",
+    "Risk": r"risk factors",
     "Audit": r"critical audit matters|opinion on the financial statements",
 }
 

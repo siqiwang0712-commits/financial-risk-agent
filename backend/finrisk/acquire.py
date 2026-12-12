@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .domain import Evidence
 from .inline import inline_index
-from .xbrl import SEC_ARCHIVES, SecClient, parse_companyfacts
+from .xbrl import SEC_ARCHIVES, SecClient, debt_derivations, reported_companyfacts
 
 CACHE = json.loads(Path(__file__).with_name("filings.json").read_text())
 ALIASES = {
@@ -250,7 +250,7 @@ def annual(
             ]
             if rows:
                 bound[k] = {"units": {unit: rows}}
-        return parse_companyfacts(
+        return reported_companyfacts(
             {"cik": cik, "facts": {"us-gaap": bound}}, [int(period[:4])]
         )
 
@@ -277,8 +277,6 @@ def annual(
     conflicts = []
     facts = []
     for v in values:
-        if v.source_type == "sec_xbrl_derived":
-            continue
         source = filing if v.accession == filing["accession"] else prior
         concept = f"{v.taxonomy}:{v.concept}"
         matches = (
@@ -335,40 +333,15 @@ def annual(
             and {"revenue", "cost_of_revenue"} <= amounts.keys()
         ):
             derive("gross_profit", "revenue", "cost_of_revenue", -1)
-        # LongTermDebt includes current maturities, but excludes short borrowings.
-        short = next(
-            (
-                f
-                for f in facts
-                if f["item"] == "short_term_debt" and f["end"][:4] == str(y)
-            ),
-            None,
-        )
-        if short and short["concept"].endswith(":LongTermDebtCurrent"):
-            amounts.pop("short_term_debt")
-        if "short_term_debt" not in amounts and "commercial_paper" in amounts:
-            amounts["short_term_debt"] = amounts["commercial_paper"]
-            refs["short_term_debt"] = [
-                e for e in refs["short_term_debt"] if e.fiscal_year != y
-            ] + [e for e in refs["commercial_paper"] if e.fiscal_year == y]
-        if "total_debt" in amounts:
-            amounts["term_debt"] = amounts.pop("total_debt")
-            refs["term_debt"].extend(
-                e for e in refs["total_debt"] if e.fiscal_year == y
-            )
-        elif {"current_maturities", "long_term_debt"} <= amounts.keys():
-            derive("term_debt", "current_maturities", "long_term_debt")
-        if "term_debt" in amounts and "short_term_debt" in amounts:
-            derive("total_debt", "term_debt", "short_term_debt")
-        elif (
-            "current_maturities" in amounts
-            and "long_term_debt" in amounts
-            and "short_term_debt" not in amounts
-        ):
-            amounts["short_term_debt"] = amounts["current_maturities"]
-        elif "short_term_debt" in amounts and "long_term_debt" in amounts:
-            # Without a current-maturity amount the two components are incomplete.
-            amounts["borrowings"] = amounts.pop("short_term_debt")
+        # All inputs have been bound to this report, period and USD unit.
+        for key, parents in debt_derivations(amounts).items():
+            if len(parents) == 2:
+                derive(key, *parents)
+            else:
+                parent = parents[0]
+                amounts[key] = amounts[parent]
+                refs[key].extend(e for e in refs[parent] if e.fiscal_year == y)
+                derivations.append(f"{y} {key} = {parent}")
     if not figures[fy]:
         raise SelectionError("No compatible USD facts in the selected annual filing.")
     sic = int(sub.get("sic") or 0)

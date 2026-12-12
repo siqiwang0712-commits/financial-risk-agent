@@ -46,8 +46,8 @@ def normalize_line_item(label: str) -> str | None:
 
 
 def parse_number(text: str, scale: str | None = None) -> float | None:
-    raw = text.strip()
-    if not raw or raw.lower() in {"n/a", "na", "-", "—", "not available"}:
+    raw = text.strip().replace("−", "-").lstrip("$€£").strip()
+    if not raw or raw.lower() in {"n/a", "na", "-", "—", "–", "not available"}:
         return None
     negative = (raw.startswith("(") and raw.endswith(")")) or raw.startswith("-")
     # A trailing "%" means the token is a ratio, not a currency amount. It must be

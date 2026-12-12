@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1] - Unreleased
+
+- Reconcile SEC debt components across both annual analysis and normalization. Separate cash that includes restricted balances.
+- Preserve missing PDF cells, check claim qualifiers and amounts, and attach period-specific evidence to metrics.
+- Prioritize annual review in the public interface and move experimental tools to Research.
+- See [candidate notes](RELEASE_NOTES_v0.5.1.md) for source filings and limitations.
+
 ## [0.5.0] - 2026-12-07
 
 - Bring annual SEC analysis, request-scoped disclosure review and four downloadable files to the public site.

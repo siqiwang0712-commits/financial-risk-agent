@@ -9,7 +9,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import defaultdict
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -24,16 +24,17 @@ MAX_SEC_RESPONSE_BYTES = 100 * 1024 * 1024
 # Ordered aliases: the first reliably present concept wins. Values in SEC
 # companyfacts are already expressed in the stated unit (normally USD/shares).
 CONCEPTS: dict[str, tuple[str, ...]] = {
-    "cash": ("CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"),
+    "cash": ("CashAndCashEquivalentsAtCarryingValue",),
+    "cash_including_restricted": ("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",),
     "accounts_receivable": ("AccountsReceivableNetCurrent", "AccountsNotesAndLoansReceivableNetCurrent"),
     "inventory": ("InventoryNet",),
     "current_assets": ("AssetsCurrent",),
     "total_assets": ("Assets",),
     "accounts_payable": ("AccountsPayableCurrent",),
     "current_liabilities": ("LiabilitiesCurrent",),
-    "short_term_debt": ("ShortTermBorrowings", "ShortTermDebtCurrent", "LongTermDebtCurrent"),
+    "borrowings": ("ShortTermBorrowings", "ShortTermDebtCurrent"),
     "long_term_debt": ("LongTermDebtNoncurrent",),
-    "total_debt": ("LongTermDebtAndFinanceLeaseObligations", "LongTermDebt"),
+    "term_debt": ("LongTermDebtAndFinanceLeaseObligations", "LongTermDebt"),
     "total_liabilities": ("Liabilities",),
     "shareholder_equity": ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
     "retained_earnings": ("RetainedEarningsAccumulatedDeficit",),
@@ -59,8 +60,8 @@ CONCEPTS: dict[str, tuple[str, ...]] = {
 INSTANT_ITEMS = {
     "commercial_paper", "current_maturities", "shares_outstanding", "ppe",
     "cash", "accounts_receivable", "inventory", "current_assets", "total_assets",
-    "accounts_payable", "current_liabilities", "short_term_debt", "long_term_debt",
-    "total_debt", "total_liabilities", "shareholder_equity", "retained_earnings",
+    "accounts_payable", "current_liabilities", "borrowings", "long_term_debt",
+    "term_debt", "cash_including_restricted", "total_liabilities", "shareholder_equity", "retained_earnings",
 }
 
 
@@ -307,9 +308,13 @@ class SecClient:
 def _annual_candidates(entries: list[dict[str, Any]], fiscal_year: int, instant: bool) -> list[dict[str, Any]]:
     result = []
     for item in entries:
+        if not isinstance(item, dict) or _numeric_value(item) is None:
+            continue
+        if not all(isinstance(item.get(k, ""), str) for k in ("filed", "accn", "form")):
+            continue
         if item.get("form") not in {"10-K", "10-K/A", "20-F", "20-F/A"} or item.get("fy") != fiscal_year:
             continue
-        if not instant and item.get("fp") not in {"FY", None}:
+        if not instant and item.get("fp") not in ("FY", None):
             continue
         # SEC companyfacts attaches a filing's `fy` to comparative facts too.
         # The period end, not that filing metadata, determines which fiscal-year
@@ -353,12 +358,58 @@ def _numeric_value(item: dict[str, Any]) -> float | None:
     """`val` as a finite float, or None when it is absent or not a number."""
     try:
         value = float(item["val"])
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         return None
     return value if math.isfinite(value) else None
 
 
+def debt_derivations(reported: dict) -> dict[str, tuple[str, ...]]:
+    """Return dependencies in calculation order, after any filing-specific exclusions.
+
+    LongTermDebt already includes current maturities. Commercial paper is
+    part of short-term borrowings, never an additional amount on top of it.
+    """
+    steps = {}
+    short = next((key for key in ("borrowings", "commercial_paper") if key in reported), None)
+    if short:
+        steps["short_term_debt"] = (short,)
+    split = {"current_maturities", "long_term_debt"} <= reported.keys()
+    if "term_debt" not in reported and split:
+        steps["term_debt"] = ("current_maturities", "long_term_debt")
+    if "term_debt" in reported or split:
+        if short:
+            steps["total_debt"] = ("term_debt", "short_term_debt")
+        elif split:
+            steps["total_debt"] = ("term_debt",)
+    return steps
+
+
 def parse_companyfacts(payload: dict[str, Any], fiscal_years: list[int] | None = None) -> list[FinancialValue]:
+    reported = reported_companyfacts(payload, fiscal_years)
+    by_year = defaultdict(dict)
+    for value in reported:
+        by_year[value.fiscal_year][value.line_item] = value
+    for items in by_year.values():
+        for name, keys in debt_derivations(items).items():
+            parents = [items[key] for key in keys if key in items]
+            if len(parents) != len(keys):
+                continue
+            first = parents[0]
+            identity = {(v.accession, v.period_end, v.original_unit, v.filed_at) for v in parents}
+            if len(identity) != 1 or not first.accession or not re.fullmatch(r"[A-Z]{3}", first.original_unit or ""):
+                continue
+            amount = sum(v.value for v in parents)
+            if not math.isfinite(amount):
+                continue
+            items[name] = replace(
+                first, line_item=name, value=amount, source_text=" + ".join(keys),
+                restated=any(v.restated for v in parents), source_type="sec_xbrl_derived",
+                taxonomy=None, concept=None,
+            )
+    return [v for items in by_year.values() for v in items.values()]
+
+
+def reported_companyfacts(payload: dict[str, Any], fiscal_years: list[int] | None = None) -> list[FinancialValue]:
     """Normalize SEC companyfacts and resolve duplicate/restated facts deterministically.
 
     For a line item/year, the most recently filed annual fact wins. A changed
@@ -435,38 +486,6 @@ def parse_companyfacts(payload: dict[str, Any], fiscal_years: list[int] | None =
                 period_start=item.get("start"), period_end=item.get("end"),
                 original_unit=unit_name, provenance_url=filing_url,
             ))
-        year_values = {value.line_item: value for value in output if value.fiscal_year == year}
-        if "total_debt" not in year_values:
-            current = year_values.get("short_term_debt")
-            noncurrent = year_values.get("long_term_debt")
-            if (
-                current is not None
-                and noncurrent is not None
-                and current.accession == noncurrent.accession
-                and current.period_end == noncurrent.period_end
-                and current.original_unit == noncurrent.original_unit
-            ):
-                output.append(
-                    FinancialValue(
-                        line_item="total_debt",
-                        value=float(current.value) + float(noncurrent.value),
-                        fiscal_year=year,
-                        statement="xbrl",
-                        unit=current.unit,
-                        currency=current.currency,
-                        document=current.document,
-                        page=0,
-                        source_text="short_term_debt + long_term_debt",
-                        confidence=min(current.confidence, noncurrent.confidence),
-                        restated=current.restated or noncurrent.restated,
-                        source_type="sec_xbrl_derived",
-                        accession=current.accession,
-                        filed_at=max(current.filed_at or "", noncurrent.filed_at or ""),
-                        period_end=current.period_end,
-                        original_unit=current.original_unit,
-                        provenance_url=current.provenance_url,
-                    )
-                )
     return output
 
 

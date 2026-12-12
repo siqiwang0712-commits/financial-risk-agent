@@ -9,8 +9,13 @@ from .normalization import normalize_line_item, parse_number
 
 # Currency and restatement markers are matched against every candidate line, so
 # they are compiled once here instead of on each row.
-_LINE_PATTERN = re.compile(r"^\s*([A-Za-z][A-Za-z ,.'&/()-]{2,90})\s+(.*?)\s*$")
-_NUMBER_PATTERN = re.compile(r"(?<![A-Za-z])(?:[-−]?[$€£]?\(?\d[\d,]*(?:\.\d+)?%?\)?)(?![A-Za-z])")
+_CELL = r"(?:[-−]?[$€£]?\(?\d[\d,]*(?:\.\d+)?%?\)?|[-−—–]|n/?a|not available)"
+_LINE_PATTERN = re.compile(
+    rf"^\s*([A-Za-z][A-Za-z ,.'&/()†‡*–—-]{{2,90}}?)\s+((?:[$€£]\s*)?{_CELL}(?:\s+.*)?)\s*$",
+    re.IGNORECASE,
+)
+_CELL_PATTERN = re.compile(rf"(?:[$€£]\s*)?{_CELL}(?=\s|$)", re.IGNORECASE)
+_NOTE_PATTERN = re.compile(r"\bnotes?\b", re.IGNORECASE)
 _EUR_PATTERN = re.compile(r"\bEUR\b", re.IGNORECASE)
 _GBP_PATTERN = re.compile(r"\bGBP\b", re.IGNORECASE)
 _USD_PATTERN = re.compile(r"\bUSD\b", re.IGNORECASE)
@@ -73,29 +78,33 @@ class DocumentParser:
             statement=next((name for name,pat in self.SECTION_PATTERNS.items() if name in {"balance_sheet","income_statement","cash_flow"} and re.search(pat,header,re.IGNORECASE)),"unknown")
             active_years: list[int] = []
             active_context = ""
+            has_notes = False
             for line_number, line in enumerate(lines):
-                header_years=[int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", line)]
-                # Only a local row containing at least two year headers opens a
-                # comparative table.  A sole date in prose is not a value column.
-                if len(header_years) >= 2:
-                    active_years=header_years
-                    active_context=" ".join(lines[max(0,line_number-3):line_number+1])
-                m=_LINE_PATTERN.match(line); key=normalize_line_item(m.group(1)) if m else None
-                if key:
-                    raws=_NUMBER_PATTERN.findall(m.group(2))
-                    if not raws:
-                        continue
-                    # A leading Note column is metadata.  Values occupy the last
-                    # N numeric cells aligned to N local year columns, rather than
-                    # the first N numbers on the row.
-                    years = active_years[:len(raws)] if active_years and len(raws) <= len(active_years) else active_years
-                    values = raws[-len(years):] if years else raws[:1]
-                    mapped_years = years or [default_year]
-                    context = f"{active_context} {line}"
-                    local_currency="EUR" if "€" in context or _EUR_PATTERN.search(context) else "GBP" if "£" in context or _GBP_PATTERN.search(context) else detected_currency
-                    local_scale_match=_SCALE_PATTERN.search(context)
-                    local_scale=_SCALE_TOKENS.get(local_scale_match.group(1).lower()) if local_scale_match else detected_scale
-                    for raw,year in zip(values,mapped_years):
-                        value=parse_number(raw,local_scale)
-                        out.append(FinancialValue(key,value,year,statement,currency=local_currency,document=document,page=page,source_text=line.strip(),confidence=.8 if statement!="unknown" else .65,restated=bool(_RESTATED_PATTERN.search(context))))
+                m = _LINE_PATTERN.match(line)
+                key = normalize_line_item(m.group(1)) if m else None
+                if not key:
+                    header_years = [int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", line)]
+                    if len(header_years) >= 2 and len(set(header_years)) == len(header_years):
+                        active_years = header_years
+                        has_notes = bool(_NOTE_PATTERN.search(line))
+                        active_context = " ".join(lines[max(0, line_number - 3):line_number + 1])
+                    continue
+
+                # Preserve empty-cell markers before removing the Note column. A
+                # blank with no marker cannot safely be assigned to either year.
+                mapped_years = active_years or [default_year]
+                row = m.group(2)
+                raws = _CELL_PATTERN.findall(row)
+                ambiguous = (
+                    len(raws) != len(mapped_years) + int(has_notes)
+                    or bool(_CELL_PATTERN.sub("", row).strip())
+                )
+                values = [""] * len(mapped_years) if ambiguous else raws[int(has_notes):]
+                context = f"{active_context} {line}"
+                local_currency="EUR" if "€" in context or _EUR_PATTERN.search(context) else "GBP" if "£" in context or _GBP_PATTERN.search(context) else detected_currency
+                local_scale_match=_SCALE_PATTERN.search(context)
+                local_scale=_SCALE_TOKENS.get(local_scale_match.group(1).lower()) if local_scale_match else detected_scale
+                for raw,year in zip(values,mapped_years):
+                    value=parse_number(raw,local_scale)
+                    out.append(FinancialValue(key,value,year,statement,currency=local_currency,document=document,page=page,source_text=line.strip(),confidence=.8 if statement!="unknown" else .65,restated=bool(_RESTATED_PATTERN.search(context))))
         return out

@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-from dataclasses import replace
 from pathlib import Path
 
 from ..agent.tool_registry import ToolRegistry, ToolSpec
 from ..agent.verification import verify_conclusions
 from ..contradictions import detect_contradictions
 from ..enterprise.applicability import applicability_report, enforce_applicability
-from ..evidence import EvidenceVerifier, claim_is_grounded
+from ..evidence import EvidenceVerifier
 from ..llm import NarrativeProvider
 from ..metrics import calculate_metrics
 from ..models import altman_z, beneish_m, ohlson_o, piotroski_f
@@ -198,20 +197,5 @@ def _claims(provider, verifier, pages, document, year):
     claim is supported by that quotation; a verified quote does not make an
     unrelated assertion true.
     """
-    accepted, verifications = [], []
-    for claim in provider.extract(pages, document, year):
-        evidence = verifier.verify(claim.evidence, pages)
-        if evidence.verified and not claim_is_grounded(
-            claim.claim, evidence.source_text, pages.get(evidence.page, "")
-        ):
-            evidence = replace(
-                evidence,
-                verified=False,
-                verification_status="unverified",
-                confidence=min(evidence.confidence, 0.25),
-            )
-        verifications.append(evidence)
-        if evidence.verified:
-            claim.evidence = evidence
-            accepted.append(claim)
+    accepted, verifications = verifier.verify_claims(provider.extract(pages, document, year), pages)
     return {"accepted": accepted, "verifications": verifications}

@@ -1,6 +1,8 @@
 <img align="right" src="docs/assets/finrisk-guardian-logo.png" width="96" height="96" alt="FinRisk Guardian">
 
-# FinRisk v0.5
+# FinRisk v0.5.1
+
+[候选版本变更与验证范围](RELEASE_NOTES_v0.5.1.md) · 线上站点及已保存样例可能仍使用之前的版本。
 
 基于财报证据的企业财务分析与风险复核。
 

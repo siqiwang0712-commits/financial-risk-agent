@@ -1,6 +1,6 @@
-# FinRisk v0.5
+# FinRisk v0.5.1
 
-**Online analysis available · source version 0.5.0 · 7 December 2026**
+**[v0.5.1 candidate](RELEASE_NOTES_v0.5.1.md) · previous release v0.5.0**
 
 Use [Analyze](https://financial-risk-agent.vercel.app/analyze) for SEC annual filings or [Examples](https://financial-risk-agent.vercel.app/examples) to inspect saved reports without a key. Private files stay in the [workspace](docs/WORKSPACE.md).
 

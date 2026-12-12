@@ -6,6 +6,7 @@ from copy import deepcopy
 import pytest
 
 from research.v042_experiments import run_diagnostics as study
+from scripts.verify_v050 import verify_historical_experiments
 
 
 def rows():
@@ -94,9 +95,17 @@ def test_corrupted_input_is_rejected_without_rewriting_historical_data(tmp_path)
         study.build(tmp_path)
 
 
-def test_checked_in_derived_results_and_manifest_are_reproducible(monkeypatch):
-    monkeypatch.setattr("sys.argv", ["run_diagnostics", "--check"])
-    study.main()
+def test_checked_in_derived_results_and_manifest_are_reproducible():
+    verify_historical_experiments()
+
+
+def test_current_agent_repeats_do_not_treat_possible_refinancing_as_dependency():
+    for case in study.mock_agent_repeats(study.ROOT)["cases"]:
+        assert len(case["runs"]) == 3
+        assert case["metrics"]["evidence_jaccard"] == "NOT_ESTIMABLE"
+        for run in case["runs"]:
+            assert run["final"] == "ABSTAIN"
+            assert not run["automation"] and not run["evidence"]
 
 
 def test_corrupted_result_manifest_cannot_pass_even_with_valid_inputs(

@@ -225,7 +225,7 @@ def annual_pdf(record):
         [145, 119, 119, 119],
     )
     put(
-        "Amounts in USD millions. Margin changes in percentage points. Days use average balances. A dash indicates missing or non-comparable data.",
+        "Amounts in USD millions. Margin changes in percentage points. Days use average balances when available, otherwise ending balances. A dash indicates missing or non-comparable data.",
         8,
     )
     story.append(CondPageBreak(150))

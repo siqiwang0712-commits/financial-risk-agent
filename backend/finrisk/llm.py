@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .domain import Evidence, NarrativeClaim
+from .evidence import qualified_risk
 from .secret_files import env_or_file
 
 
@@ -34,7 +35,7 @@ class MockNarrativeProvider:
     """Deterministic provider for tests and offline demos; never invents evidence."""
     # Declared so `component_versions()` records which prompt produced a snapshot
     # instead of falling back to a placeholder that cannot detect a change.
-    prompt_version: ClassVar[str] = "mock-narrative-v1"
+    prompt_version: ClassVar[str] = "mock-narrative-v2"
     model_id: ClassVar[str] = "mock"
     patterns: ClassVar[dict[str, tuple[str, str]]] = {"going concern":("business_going_concern","negative"),"substantial doubt":("business_going_concern","negative"),"refinancing":("liquidity","negative"),"customer concentration":("business_going_concern","negative"),"material weakness":("governance_audit","negative"),"liquidity remains strong":("liquidity","positive"),"sufficient sources of funding":("liquidity","positive"),"will be sufficient to satisfy":("liquidity","positive")}
     def extract(self,pages,document,year):
@@ -42,10 +43,14 @@ class MockNarrativeProvider:
         for page,text in pages.items():
             low=text.lower()
             for phrase,(cat,polarity) in self.patterns.items():
-                if phrase in low:
-                    sentence=next((s.strip() for s in text.replace("\n"," ").split(".") if phrase in s.lower()),phrase)
-                    before=sentence.lower().split(phrase,1)[0]
-                    if any(token in before.split()[-6:] for token in ("no","not","without")):continue
+                if phrase not in low:
+                    continue
+                for sentence in text.replace("\n", " ").split(". "):
+                    sentence = sentence.strip().rstrip(".")
+                    if phrase not in sentence.lower() or qualified_risk(sentence):
+                        continue
+                    if any(c.evidence.page == page and c.claim == sentence and c.risk_category == cat for c in claims):
+                        continue
                     required = []
                     qualifiers = []
                     if cat == "liquidity" and polarity == "positive":
@@ -57,6 +62,7 @@ class MockNarrativeProvider:
                             required.append("funding_access")
                             qualifiers.append("external funding access")
                     claims.append(NarrativeClaim(sentence,cat,Evidence(document,page,sentence,year,.9),polarity,"category_general",polarity,"unspecified","management_statement",tuple(qualifiers),tuple(required)))
+                    break
         return claims
 
 

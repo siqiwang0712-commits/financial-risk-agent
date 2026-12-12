@@ -1,6 +1,8 @@
 <img align="right" src="docs/assets/finrisk-guardian-logo.png" width="96" height="96" alt="FinRisk Guardian">
 
-# FinRisk v0.5
+# FinRisk v0.5.1
+
+[Candidate changes and verification scope](RELEASE_NOTES_v0.5.1.md) · The hosted site and saved examples may use an earlier version.
 
 Evidence-grounded financial analysis and risk review.
 

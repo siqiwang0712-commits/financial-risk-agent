@@ -91,12 +91,12 @@ def ingest_pdf(path: Path, document: str, fiscal_year: int) -> dict:
                     unit=selected.currency,
                 )
             )
-        elif len(usable) > 1:
+        else:
             review_issues.append(
                 {
                     "line_item": key,
                     "fiscal_year": candidate_year,
-                    "reason": "conflicting top-ranked candidates",
+                    "reason": "conflicting top-ranked candidates" if usable else "missing or misaligned financial cell",
                     "values": sorted(usable),
                 }
             )

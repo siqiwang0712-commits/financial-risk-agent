@@ -9,6 +9,10 @@ def resolve_total_debt(values: dict[str, float | None]) -> tuple[float | None, t
     direct = values.get("total_debt")
     if direct is not None:
         return direct, ("total_debt",)
+    # SEC components have already passed through the filing-aware resolver.
+    # A missing aggregate there cannot be reconstructed from partial components.
+    if any(k in values for k in ("commercial_paper", "borrowings", "term_debt", "current_maturities")):
+        return None, ("total_debt",)
     short_term = values.get("short_term_debt")
     long_term = values.get("long_term_debt")
     if short_term is None or long_term is None:
@@ -113,16 +117,18 @@ def calculate_metrics(v: dict[str, float | None], year: int, previous: dict[str,
       "gross_margin": (_safe_div(v.get("gross_profit"),v.get("revenue")), "gross_profit / revenue", {"gross_profit":v.get("gross_profit"),"revenue":v.get("revenue")}),
       "operating_margin": (_safe_div(v.get("operating_income"),v.get("revenue")), "operating_income / revenue", {"operating_income":v.get("operating_income"),"revenue":v.get("revenue")}),
       "net_margin": (_safe_div(v.get("net_income"),v.get("revenue")), "net_income / revenue", {"net_income":v.get("net_income"),"revenue":v.get("revenue")}),
-      "roa": (_safe_div(v.get("net_income"),avg_assets), "net_income / average_total_assets" if previous else "net_income / ending_total_assets (single-year proxy)", {"net_income":v.get("net_income"),"assets_basis":avg_assets}),
-      "roe": (_safe_div(v.get("net_income"),avg_equity), "net_income / average_shareholder_equity" if previous else "net_income / ending_shareholder_equity (single-year proxy)", {"net_income":v.get("net_income"),"equity_basis":avg_equity}),
+      "roa": (_safe_div(v.get("net_income"),avg_assets), "net_income / average_total_assets" if previous and previous.get("total_assets") is not None else "net_income / ending_total_assets (single-year proxy)", {"net_income":v.get("net_income"),"assets_basis":avg_assets}),
+      "roe": (_safe_div(v.get("net_income"),avg_equity), "net_income / average_shareholder_equity" if previous and previous.get("shareholder_equity") is not None else "net_income / ending_shareholder_equity (single-year proxy)", {"net_income":v.get("net_income"),"equity_basis":avg_equity}),
       "cfo_to_net_income": (cfo_to_net_income, "operating_cash_flow / net_income", {"operating_cash_flow":v.get("operating_cash_flow"),"net_income":v.get("net_income")}),
       "free_cash_flow": (fcf, "operating_cash_flow - abs(capital_expenditure)", {"operating_cash_flow":v.get("operating_cash_flow"),"capital_expenditure":capex}),
       "fcf_margin": (_safe_div(fcf,v.get("revenue")), "free_cash_flow / revenue", {"free_cash_flow":fcf,"revenue":v.get("revenue")}),
-      "receivable_days": (_safe_div(avg_ar,v.get("revenue"))*365 if _safe_div(avg_ar,v.get("revenue")) is not None else None, "average_accounts_receivable / revenue * 365" if previous else "ending_accounts_receivable / revenue * 365 (single-year proxy)", {"receivables_basis":avg_ar,"revenue":v.get("revenue")}),
-      "inventory_days": (_safe_div(avg_inventory,cogs)*365 if _safe_div(avg_inventory,cogs) is not None else None, "average_inventory / COGS * 365" if previous else "ending_inventory / COGS * 365 (single-year proxy)", {"inventory_basis":avg_inventory,"COGS":cogs}),
-      "payable_days": (_safe_div(avg_ap,cogs)*365 if _safe_div(avg_ap,cogs) is not None else None, "average_accounts_payable / COGS * 365" if previous else "ending_accounts_payable / COGS * 365 (single-year proxy)", {"payables_basis":avg_ap,"COGS":cogs}),
+      "receivable_days": (_safe_div(avg_ar,v.get("revenue"))*365 if _safe_div(avg_ar,v.get("revenue")) is not None else None, "average_accounts_receivable / revenue * 365" if previous and previous.get("accounts_receivable") is not None else "ending_accounts_receivable / revenue * 365 (single-year proxy)", {"receivables_basis":avg_ar,"revenue":v.get("revenue")}),
+      "inventory_days": (_safe_div(avg_inventory,cogs)*365 if _safe_div(avg_inventory,cogs) is not None else None, "average_inventory / COGS * 365" if previous and previous.get("inventory") is not None else "ending_inventory / COGS * 365 (single-year proxy)", {"inventory_basis":avg_inventory,"COGS":cogs}),
+      "payable_days": (_safe_div(avg_ap,cogs)*365 if _safe_div(avg_ap,cogs) is not None else None, "average_accounts_payable / COGS * 365" if previous and previous.get("accounts_payable") is not None else "ending_accounts_payable / COGS * 365 (single-year proxy)", {"payables_basis":avg_ap,"COGS":cogs}),
     }
     for name,(value,formula,inputs) in specs.items(): m[name]=_metric(name,value,formula,inputs,year)
+    if net_income is not None and net_income <= 0:
+        m["cfo_to_net_income"].missing_reason = "Cash conversion requires positive net income."
     if ebitda is not None and ebitda <= 0 and debt_to_ebitda is None:
         m["debt_to_ebitda"] = _metric(
             "debt_to_ebitda", None, m["debt_to_ebitda"].formula, m["debt_to_ebitda"].inputs, year,
@@ -148,12 +154,11 @@ def calculate_metrics(v: dict[str, float | None], year: int, previous: dict[str,
             if key=="free_cash_flow":
                 prev = None if previous.get("operating_cash_flow") is None or previous.get("capital_expenditure") is None else previous["operating_cash_flow"]-abs(previous["capital_expenditure"])
             elif key=="total_debt":
-                prev = previous.get("total_debt")
-                if prev is None and previous.get("short_term_debt") is not None and previous.get("long_term_debt") is not None:
-                    prev = previous["short_term_debt"] + previous["long_term_debt"]
+                prev, _ = resolve_total_debt(previous)
             else: prev = previous.get(key)
             # See `growth_ratio`: undefined across a sign change or on a denormal
             # prior, which would otherwise publish `inf` as a growth rate.
             value = growth_ratio(current, prev)
-            m[f"{key}_growth"]=_metric(f"{key}_growth",value,f"({key}_current - {key}_prior) / abs({key}_prior)",{"current":current,"prior":prev},year)
+            m[f"{key}_growth"]=_metric(f"{key}_growth",value,f"({key}_current - {key}_prior) / abs({key}_prior)",{"current":current,"prior":prev},year,
+                reason="Growth requires a positive prior value." if prev is not None and prev <= 0 else None)
     return m
