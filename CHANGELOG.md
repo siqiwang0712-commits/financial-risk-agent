@@ -2,6 +2,10 @@
 
 ## [0.5.1] - Unreleased
 
+- Start from a keyless SEC search, with bilingual reports and optional, filing-bound disclosure review.
+- Share priorities across downloads and the page. Keep recent results in page memory for recovery and comparison.
+- Run the public UI and gateway together with `python -m scripts.annual`.
+- Check local private workspace prerequisites and preview a trusted financial PDF before saving a case.
 - Reconcile SEC debt components across both annual analysis and normalization. Separate cash that includes restricted balances.
 - Preserve missing PDF cells, check claim qualifiers and amounts, and attach period-specific evidence to metrics.
 - Prioritize annual review in the public interface and move experimental tools to Research.

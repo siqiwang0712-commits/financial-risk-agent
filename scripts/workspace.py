@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import getpass
 import hashlib
+import importlib.util
 import json
 import os
 import re
 import secrets
 import shutil
+import socket
 import subprocess
 from pathlib import Path
 
@@ -21,6 +24,92 @@ def private_file(path, value):
     with temporary.open("x") as f:
         f.write(value)
     temporary.replace(path)
+
+
+def bind_api(upstream: socket.socket, port=8000):
+    """Reserve a loopback endpoint before the proxy receives any credentials."""
+    try:
+        upstream.bind(("127.0.0.1", port))
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        upstream.bind(("127.0.0.1", 0))
+    return f"http://127.0.0.1:{upstream.getsockname()[1]}"
+
+
+def preflight(home: Path) -> list[str]:
+    """Inspect local prerequisites without provisioning a database or credentials."""
+    issues = []
+    if not shutil.which("node"):
+        issues.append("Install Node.js 22 or 24.")
+    if not (ROOT / "frontend/.next/standalone/server.js").is_file():
+        issues.append("Run npm ci and npm run build in frontend.")
+    if home.is_relative_to(ROOT) or (
+        home.exists()
+        and (
+            not home.is_dir()
+            or home.stat().st_mode & 0o077
+            or home.stat().st_uid != os.getuid()
+        )
+    ):
+        issues.append(
+            "Set FINRISK_HOME to a private directory outside the checkout (0700)."
+        )
+    if not all(importlib.util.find_spec(m) for m in ("psycopg", "psycopg_pool")):
+        issues.append(
+            'Install the database driver with python -m pip install -c requirements.lock ".[postgres]".'
+        )
+    if not (os.getenv("DATABASE_URL") or os.getenv("DATABASE_URL_FILE")):
+        try:
+            subprocess.run(
+                ["docker", "compose", "version"],
+                capture_output=True,
+                check=True,
+                timeout=5,
+            )
+        except (OSError, subprocess.SubprocessError):
+            issues.append(
+                "Install Docker Compose v2 or configure an existing PostgreSQL database."
+            )
+    with socket.socket() as probe, socket.socket() as api:
+        try:
+            probe.bind(("127.0.0.1", 3000))
+        except OSError:
+            issues.append("Free local port 3000 before starting the workspace.")
+        try:
+            bind_api(api)
+        except OSError:
+            issues.append("Cannot reserve a loopback port for the private API.")
+    return issues
+
+
+def preview_pdf(path: Path, year: int):
+    """Inspect a trusted local statement before any workspace or model request."""
+    from finrisk.runtime import max_upload_bytes
+    from finrisk.tools.ingestion import ingest_pdf
+
+    if (
+        path.suffix.lower() != ".pdf"
+        or not path.is_file()
+        or path.stat().st_size > max_upload_bytes()
+    ):
+        raise ValueError("Choose a readable PDF within the upload size limit.")
+    with path.open("rb") as source:
+        if not source.read(5) == b"%PDF-":
+            raise ValueError("Expected a PDF file.")
+    doc = ingest_pdf(path, "preview", year)
+    print(
+        "Local preview only. Check issuer, years, currency, scale and signs against the source."
+    )
+    for key, refs in sorted(doc["source_map"].items()):
+        for ref in refs:
+            print(
+                f"{ref.fiscal_year}  {key}  {ref.value:,.10g}  {ref.unit or ''}  p.{ref.page}"
+            )
+    if doc["extraction"]["review_required"]:
+        print("Manual review required. Some amounts could not be verified.")
+        for issue in doc["extraction"]["review_issues"]:
+            print(issue.get("line_item", ""), issue["reason"])
 
 
 def main():
@@ -40,7 +129,29 @@ def main():
     parser.add_argument(
         "--rotate", help="Replace a member login and revoke their previous access key"
     )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--check", action="store_true", help="Check local prerequisites and exit."
+    )
+    mode.add_argument(
+        "--preview-pdf",
+        type=Path,
+        help="Preview a trusted local PDF without starting services.",
+    )
+    parser.add_argument(
+        "--year", type=int, help="Statement period end year for a PDF preview."
+    )
     args = parser.parse_args()
+    if args.preview_pdf:
+        if not args.year or not 1900 <= args.year <= 2100:
+            parser.error("Supply --year with the statement period end year.")
+        try:
+            preview_pdf(args.preview_pdf, args.year)
+        except (ValueError, OSError, RuntimeError) as exc:
+            parser.error(str(exc))
+        return
+    if args.year is not None:
+        parser.error("--year requires --preview-pdf.")
     if not re.fullmatch("[a-zA-Z0-9_-]{1,64}", args.member):
         parser.error("Invalid member name")
     os.chdir(ROOT)
@@ -48,6 +159,14 @@ def main():
     home = Path(
         os.getenv("FINRISK_HOME", Path.home() / ".local/share/finrisk")
     ).resolve()
+    if args.check:
+        problems = preflight(home)
+        if problems:
+            raise SystemExit("\n".join(problems))
+        print(
+            "Local prerequisites found. Start with python -m scripts.workspace --offline"
+        )
+        return
     if home.is_relative_to(ROOT):
         parser.error("Keep workspace secrets outside the checkout")
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -137,7 +256,6 @@ def main():
         "HOSTNAME": "127.0.0.1",
         "PORT": "3000",
         "NODE_ENV": "production",
-        "FINRISK_API_UPSTREAM": "http://127.0.0.1:8000",
         "FINRISK_WORKSPACE_ORIGIN": "http://127.0.0.1:3000",
         "FINRISK_MEMBERS": json.dumps(logins),
     }
@@ -148,12 +266,17 @@ def main():
         f"Open http://127.0.0.1:3000/workbench • Private sign-in file: {home / (args.member + '.login')}",
         flush=True,
     )
-    node = subprocess.Popen(["node", "server.js"], cwd=server, env=env)
-    try:
-        uvicorn.run(api.app, host="127.0.0.1", port=8000, access_log=False)
-    finally:
-        node.terminate()
-        node.wait(timeout=10)
+    with socket.socket() as upstream:
+        env["FINRISK_API_UPSTREAM"] = bind_api(upstream)
+        print("Local API", env["FINRISK_API_UPSTREAM"], flush=True)
+        node = subprocess.Popen(["node", "server.js"], cwd=server, env=env)
+        try:
+            uvicorn.Server(uvicorn.Config(api.app, access_log=False)).run(
+                sockets=[upstream]
+            )
+        finally:
+            node.terminate()
+            node.wait(timeout=10)
 
 
 if __name__ == "__main__":

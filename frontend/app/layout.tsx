@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { cookies, headers } from "next/headers";
 import localFont from "next/font/local";
-import { AppHeader } from "../components/AppHeader";
-import { Guardian } from "../components/Guardian";
-import { origin, source, release } from "../lib/project";
+import { AppHeader, Footer } from "../components/AppHeader";
+import { LanguageProvider } from "../components/Language";
+import { origin, release } from "../lib/project";
 import "./styles.css";
 import "./forms.css";
 import "./lab.css";
@@ -42,45 +42,28 @@ export const metadata: Metadata = {
 };
 // Per-request rendering carries the middleware nonce to the Next bootstrap.
 export const dynamic = "force-dynamic";
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const choice = (await cookies()).get("finrisk_language")?.value;
+  const initial = choice
+    ? choice === "zh-CN"
+    : !(await headers()).get("accept-language")?.toLowerCase().startsWith("en");
   return (
-    <html lang="en" className={serif.variable + " " + sans.variable}>
+    <html
+      lang={initial ? "zh-CN" : "en"}
+      className={serif.variable + " " + sans.variable}
+    >
       <body>
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
-        <AppHeader />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <footer className="colophon">
-          <div className="wrap">
-            <div className="imprint">
-              <div className="wordmark">
-                <Guardian size={37} />
-                FinRisk
-              </div>
-              <p>Financial review with filing evidence</p>
-              <Link href="/status">FinRisk {release}</Link>
-            </div>
-            <nav aria-label="Resources">
-              <Link href="/analyze">Analyze</Link>
-              <Link href="/examples">Examples</Link>
-              <Link href="/workbench">Workspace</Link>
-              <Link href="/research">Research</Link>
-              <Link href="/developers">Developers</Link>
-              <Link href="/status">Project status</Link>
-            </nav>
-            <div className="smallprint">
-              <span>Heuristic policy · Uncalibrated risk index</span>
-              <span>
-                <a href={source + "LICENSE"}>Apache 2.0</a> ·{" "}
-                <a href={source + "SECURITY.md"}>Security</a> ·{" "}
-                <a href={source + "CONTRIBUTING.md"}>Contribute</a>
-              </span>
-            </div>
-          </div>
-        </footer>
+        <LanguageProvider initial={initial}>
+          <AppHeader />
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -4,34 +4,37 @@
 
 [Candidate changes and verification scope](RELEASE_NOTES_v0.5.1.md) · The hosted site and saved examples may use an earlier version.
 
-Evidence-grounded financial analysis and risk review.
+Search a company, review its annual results, check the evidence and download the report.
 
-[Analyze online](https://financial-risk-agent.vercel.app/analyze) · [Read a complete sample](https://financial-risk-agent.vercel.app/examples) · [Private workspace](docs/WORKSPACE.md) · [Research](research/v050/README.md) · [简体中文](README.zh-CN.md)
+[Analyze](https://financial-risk-agent.vercel.app/analyze) · [Examples](https://financial-risk-agent.vercel.app/examples) · [Help](https://financial-risk-agent.vercel.app/help) · [简体中文](README.zh-CN.md)
 
-Choose OpenAI or DeepSeek, enter your own key and a ticker such as AAPL, then select **Analyze company**. FinRisk retrieves annual SEC filings, compares financial statements and checks disclosure quotes. Download the PDF, metrics CSV, analysis JSON and decision certificate before leaving the page. No account or installation is required.
+1. Enter a name, ticker such as AAPL, or CIK on a site running this candidate. The basic review needs no account or model key. It selects the latest available US GAAP 10-K in USD.
+2. Open a priority to inspect the amounts behind it. Switch filing dates or compare up to four recent reports on the same page.
+3. Save the PDF for reading or CSV for calculations. Technical downloads include the analysis and certificate. Download before reloading or leaving.
+4. Optionally request a disclosure review using your own OpenAI or DeepSeek key. The provider may charge for that request.
 
-The Apple and Home Depot reports open without a key. Both use public filings and deterministic financial analysis. Neither includes a paid model review. For Apple, operating cash flow grew 30.2% while the current ratio was only 1.02×. The report explains why liquidity still merits review.
-
-[Online guide and deployment](docs/ONLINE.md) · [v0.5 verification](V050_FINAL_PRODUCT_AUDIT.md) · [v0.5 release notes](RELEASE_NOTES_v0.5.0.md)
-
-## Analyze a company privately
-
-[Start a private workspace](docs/WORKSPACE.md) with a local PostgreSQL database. Choose a company or upload a searchable PDF, confirm the period and select **Analyze**. Save a review question or download a management PDF, metrics CSV, analysis JSON and decision certificate.
-
-The operator configures one OpenAI key for optional disclosure review. Employees sign in with individual workspace codes. A [developer integration](docs/API_REFERENCE.md) uses one FinRisk access key. Live SEC retrieval needs an administrator contact. The public demo accepts no private files.
+**Try a report now**　[Apple liquidity](frontend/public/examples/apple.pdf) · [Home Depot debt and quick ratio](frontend/public/examples/home-depot.pdf). Both are archived reports with no paid model review.
 
 ## Quick start
 
-Use a fresh Python 3.11 or 3.12 virtual environment. The offline example needs no API key.
+Use Python 3.11 or 3.12, Node.js 22 or 24 and npm. From a POSIX shell run
 
 ```sh
-git clone -b preview/v0.5-statistical-assurance https://github.com/siqiwang0712-commits/financial-risk-agent.git
+git clone -b v0.5.1 https://github.com/siqiwang0712-commits/financial-risk-agent.git
 cd financial-risk-agent
-python -m pip install -c requirements.lock ".[research]"
-python examples/preview.py
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -c requirements.lock -e .
+npm ci --prefix frontend
+python -m scripts.annual
 ```
 
-The example bounds the error rate of a hypothetical policy, compares query orders and verifies an abstention. The package still reports the stable version.
+Open [localhost](http://127.0.0.1:3000) for the samples. For live queries, set `FINRISK_SEC_USER_AGENT` to your application name and monitored contact email before launching. No database is required. See [online deployment](docs/ONLINE.md).
+
+Use the [private workspace](docs/WORKSPACE.md) for confidential PDFs, stored reports and review assignments. The public site accepts no private files.
+
+<details>
+<summary>Research methods, replication and contributing</summary>
 
 ## How much does shared error cost?
 
@@ -60,6 +63,8 @@ Run `python -m research.v050.core --check` to check the saved acquisition experi
 [Research guide](research/v050/README.md) · [Study index](research/EXPERIMENT_OVERVIEW.md) · [SDK](backend/finrisk/assurance/sdk.py) · [API](docs/API_REFERENCE.md) · [Containers](docs/CONTAINER_RELEASE.md) · [Migration](research/v050/MIGRATION_GUIDE.md)
 
 [Contributing](CONTRIBUTING.md) · [Security reporting](SECURITY.md) · [Apache 2.0](LICENSE) · [Version history](CHANGELOG.md)
+
+</details>
 
 <details>
 <summary>Historical ranking studies and statistical audits</summary>

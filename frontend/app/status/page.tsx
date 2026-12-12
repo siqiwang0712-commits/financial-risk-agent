@@ -9,8 +9,8 @@ export default function Page() {
   return (
     <div className="wrap content">
       <PageIntro label="Project status" title={`FinRisk ${release}`}>
-        Analyze a public annual filing with your own provider key or read a
-        saved report. Each review includes the financial statements used, a risk
+        Review a public annual filing without a model key or read a saved
+        report. Each review includes the financial statements used, a risk
         assessment and a decision certificate.
       </PageIntro>
       <section className="spread">

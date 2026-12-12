@@ -9,12 +9,17 @@ Use a POSIX host with Python 3.11 or 3.12, Node 22 or 24, npm and Docker Compose
 ```sh
 python -m pip install -c requirements.lock ".[postgres]"
 (cd frontend && npm ci && npm run build)
+python -m scripts.workspace --check
 python -m scripts.workspace --offline
 ```
 
-The launcher starts a separate Compose PostgreSQL project on loopback port 55432, runs migrations and starts the API and web processes on 8000 and 3000. Leave these ports free. To use an existing dedicated PostgreSQL database, supply DATABASE_URL or DATABASE_URL_FILE and migrate it first with `python scripts/validate_postgres_migration.py`. Back up before migration. The launcher disables HTTP organization bootstrap. Stop with Ctrl-C. The database remains available for the next run. Stop the managed database separately with `docker compose -p finrisk-personal stop postgres`.
+The check inspects local prerequisites without creating credentials, starting a database or testing connectivity to it. The launcher starts a separate Compose PostgreSQL project on loopback port 55432 and runs migrations. Leave port 3000 available for the web interface. The private API reserves 8000 or an available loopback port if 8000 is busy. Use the API URL printed by the launcher for SDK calls. To use an existing dedicated PostgreSQL database, supply DATABASE_URL or DATABASE_URL_FILE and migrate it first with `python scripts/validate_postgres_migration.py`. Back up before migration. The launcher disables HTTP organization bootstrap. Stop with Ctrl-C. The database remains available for the next run. Stop the managed database separately with `docker compose -p finrisk-personal stop postgres`.
 
 Open http://127.0.0.1:3000/workbench and use the contents of the sign-in file shown in the terminal. The launcher creates a private directory at `~/.local/share/finrisk` by default. Keep it private and outside the checkout. Back it up securely with the database. A separate FINRISK_HOME is required for each database. Losing the membership registry can orphan data.
+
+## Preview a trusted PDF before uploading
+
+Run `python -m scripts.workspace --preview-pdf statement.pdf --year 2025` with a trusted searchable PDF and the actual period end year. This prints extracted figures and page numbers in the local terminal without a database, saved case or provider request. Avoid shared terminals or recorded output. Verify the issuer, dates, scale, signs and currency. Reconstructed columns require manual review. For scanned pages, obtain a searchable version first.
 
 ## Run a review
 

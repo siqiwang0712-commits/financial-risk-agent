@@ -4,34 +4,37 @@
 
 [候选版本变更与验证范围](RELEASE_NOTES_v0.5.1.md) · 线上站点及已保存样例可能仍使用之前的版本。
 
-基于财报证据的企业财务分析与风险复核。
+输入公司，查看年报，核对依据，下载报告。
 
-[在线分析](https://financial-risk-agent.vercel.app/analyze) · [完整样例](https://financial-risk-agent.vercel.app/examples) · [私有工作区](docs/WORKSPACE.md) · [研究索引](research/v050/README.md) · [English](README.md)
+[查公司](https://financial-risk-agent.vercel.app/analyze) · [看样例](https://financial-risk-agent.vercel.app/examples) · [帮助](https://financial-risk-agent.vercel.app/help) · [English](README.md)
 
-选择 OpenAI 或 DeepSeek，输入对应服务的 API Key 和股票代码（例如 AAPL），点击 **Analyze company**。系统读取 SEC 年报、比较两期数据并核对披露原文。无需注册或安装软件。离开页面前可下载 PDF 报告、指标 CSV、分析 JSON 和决策证书。
+1. 在支持本版接口的站点输入公司名或股票代码，例如“苹果”或 AAPL。基础查询无需注册或模型密钥，默认查找最新的美元美国会计准则 10-K 年报。
+2. 先看决定与优先复核项，展开提示即可看到计算依据和年报出处。可以切换截止日期，在本页对照最近四份报告。
+3. 下载 PDF 阅读结论，下载 CSV 查看原始指标。分析 JSON 和证书在技术文件里。刷新或离开页面前请先下载。
+4. 需要核对披露片段时，可选择使用自己的 OpenAI 或 DeepSeek 密钥，单独确认可能收费的请求。
 
-Apple 和 Home Depot 样例无需密钥，采用真实财报和确定性分析，未调用付费模型。Apple 经营现金流同比增长 30.2%，但流动比率仅为 1.02 倍。报告说明了为什么短期流动性仍值得复核。
-
-[使用与部署](docs/ONLINE.md) · [v0.5 验收记录](V050_FINAL_PRODUCT_AUDIT.md) · [v0.5 更新说明](RELEASE_NOTES_v0.5.0.md)
-
-## 在私有工作区分析企业
-
-按照[工作区指南](docs/WORKSPACE.md)启动本地服务和 PostgreSQL。选择公司或上传可搜索的 PDF，确认报告期后点击 **Analyze**。可以提交复核问题，或下载管理报告 PDF、指标 CSV、分析记录 JSON 和决策证书。
-
-管理员配置一枚 OpenAI 密钥即可启用适用的披露分析。员工使用个人登录口令，无需填写 API Key 或实体编号。[开发者接口](docs/API_REFERENCE.md)使用独立的 FinRisk 访问密钥。实时 SEC 查询还需要管理员提供联系信息。公开演示站不接收私有文件。
+**马上看样例**　[苹果的流动比率](frontend/public/examples/apple.pdf) · [家得宝的债务与速动比率](frontend/public/examples/home-depot.pdf)。两份 PDF 来自存档年报，未使用付费模型。
 
 ## 本地运行
 
-在新的 Python 3.11 或 3.12 虚拟环境中执行以下命令。离线示例无需 API 密钥。
+准备 Python 3.11 或 3.12、Node.js 22 或 24 和 npm。以下命令适用于 POSIX 终端。
 
 ```sh
-git clone -b preview/v0.5-statistical-assurance https://github.com/siqiwang0712-commits/financial-risk-agent.git
+git clone -b v0.5.1 https://github.com/siqiwang0712-commits/financial-risk-agent.git
 cd financial-risk-agent
-python -m pip install -c requirements.lock ".[research]"
-python examples/preview.py
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -c requirements.lock -e .
+npm ci --prefix frontend
+python -m scripts.annual
 ```
 
-示例会计算假设策略的错误率上界，比较查询顺序，并核验一份拒答证书。软件包版本号仍与稳定版一致。
+打开 [本地页面](http://127.0.0.1:3000) 即可体验样例。要实时查询，启动前将环境变量 `FINRISK_SEC_USER_AGENT` 设置为应用名和真实的运维联系邮箱。无需数据库。详见[在线部署说明](docs/ONLINE.md)。
+
+上传私有 PDF、持久保存报告或分派复核任务，请使用[私有工作区](docs/WORKSPACE.md)。公共站不接收私密文件。
+
+<details>
+<summary>研究方法、复现与贡献</summary>
 
 ## 两项证据同时出错会增加多少成本？
 
@@ -60,6 +63,8 @@ SEC 适配器标准化财务事实，规则提出判断。最终授权必须取�
 [研究指南](research/v050/README.md) · [实验索引](research/EXPERIMENT_OVERVIEW.md) · [SDK](backend/finrisk/assurance/sdk.py) · [API](docs/API_REFERENCE.md) · [容器](docs/CONTAINER_RELEASE.md) · [迁移](research/v050/MIGRATION_GUIDE.md)
 
 [参与贡献](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [Apache 2.0](LICENSE) · [版本历史](CHANGELOG.md)
+
+</details>
 
 <details>
 <summary>历史排名研究及统计审计</summary>

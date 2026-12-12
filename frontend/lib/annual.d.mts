@@ -4,8 +4,6 @@ export function readAnnual<T>(
 ): Promise<{ error: string } | { report: T; files: Record<string, string> }>;
 export function bytes(s: string): Uint8Array<ArrayBuffer>;
 
-type Rule = { category: string; score_delta: number };
-export function reviewPriorities<T extends Rule>(rules: T[]): T[];
 export function ruleEvidence(items: string[]): string;
 export type FilingFact = {
   item: string;
@@ -17,7 +15,24 @@ export type FilingFact = {
   url: string;
 };
 type Values = Record<string, number | null>;
+export type Question = {
+  id: string;
+  zh: string;
+  next: [string, string];
+  related: string[];
+  keys: string[];
+};
+export type Directory = {
+  companies: [string, string, string][];
+  aliases: Record<string, string>;
+};
 export type AnnualReport = {
+  brief: {
+    priorities: Question[];
+    others: Question[];
+    notes: [string, string][];
+    changes: [string, string][];
+  };
   id: string;
   filing: {
     url: string;
@@ -26,6 +41,10 @@ export type AnnualReport = {
     form: string;
     accession: string;
     cik: string;
+    available_periods?: string[];
+    ticker?: string;
+    snapshot?: string;
+    text_unavailable?: boolean;
     model: string;
     narrative: string;
     requests: number;
@@ -48,6 +67,13 @@ export type AnnualReport = {
     triggered_rules: {
       rule_id: string;
       severity: string;
+      source_refs: {
+        source_text: string;
+        document: string;
+        page: number;
+        period: string | null;
+        verification_status: string;
+      }[];
       score_delta: number;
       category: string;
       rationale: string;
@@ -56,6 +82,8 @@ export type AnnualReport = {
     models: {
       name: string;
       output: number | null;
+      formula: string;
+      inputs: Values;
       interpretation: string;
       applicability: string;
     }[];
@@ -88,3 +116,19 @@ export function comparisonSources(
   key: string,
   compare: boolean,
 ): FilingFact[];
+
+export function matches(
+  index: Directory,
+  query: string,
+): Directory["companies"];
+export function reportName(
+  report: AnnualReport,
+  kind: string,
+  sample?: string,
+): string;
+export function basisKey(key: string): string;
+
+export function ratioExample(
+  metric: AnnualReport["assessment"]["metrics"][string],
+): { numbers: string; millions: boolean; value: string } | null;
+export function rowKey(k: string): string;

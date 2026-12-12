@@ -1,18 +1,28 @@
 # Annual SEC review
 
-Open [Analyze](https://financial-risk-agent.vercel.app/analyze), select the provider that issued your key, enter the key and a listed company, then choose **Analyze company**. Prefer an exact ticker if a name is ambiguous. The year selector refers to the calendar year in which the reporting period ends. The service searches recent US GAAP annual filings in USD. The filing link identifies the selected document.
+Enter a company name, ticker or SEC CIK at [Analyze](https://financial-risk-agent.vercel.app/analyze). The default request uses no model and requires no key. The directory is filtered in the browser. The selected date identifies the period end of a recent 10-K. The service checks available facts in USD under US GAAP and can select a financial amendment. A period in the list does not guarantee compatible figures.
+
+Use the language switch to change the main review interface. Source quotations, SEC tags and technical records retain their original language. Recent reports are held in page memory only, up to four including the current report. Compare dates and sector context before comparing companies. Download files before leaving. Clearing history removes the older reports from the page.
+
+For an optional AI check, open the disclosure control on a live report and confirm the provider and cost. The browser sends the CIK, period end year and a fingerprint of the filing and financial inputs. A changed filing stops this follow-up before a model call. The result has its own record and the basic report stays accessible in the same page history until displaced or cleared.
 
 The selected provider receives a bounded excerpt set for up to one billable request. FinRisk rechecks quotations and computes financial indicators separately. A failed provider request can still return the financial review. Check usage before resubmitting after a timeout. Cancel stops the browser response and requests cancellation at stage boundaries. A provider call already under way can finish. The public form clears the key on submission, when you change providers and when you leave the page. Enter a key for each new review.
 
-The first two findings are the highest-weighted triggered rules from distinct categories. Open the remaining findings for the full list. Expand an indicator to inspect the matching filing amounts, dates and XBRL contexts. The saved Apple and Home Depot samples retain their original certificates.
+The page and PDF share a ranked list of up to two priorities from different categories. Related rules within the same scoring family are grouped. Frozen inputs, original signals and certificates remain available. Open the remaining findings for the full list. Expand an indicator to inspect the matching filing amounts, dates and XBRL contexts. The saved Apple and Home Depot samples retain their original certificates.
 
 Download all needed files before leaving the page. The PDF summarizes the review. The CSV includes formulas and missing inputs. The JSON contains the frozen inputs and assessment. The certificate binds those two objects, excluding non-material fields under the existing policy. A digest alone does not authenticate the issuer. Read the proposed decision, assurance checks and final action separately. A REVIEW directs a human to check the evidence.
+
+## Local use
+
+After the [quick start](../README.md#quick-start), use `python -m scripts.annual` to run both services. The local development UI is at `http://127.0.0.1:3000` and its gateway listens on loopback port 8011. The dev rewrite is limited to that launcher. Stop both with Ctrl-C. The examples work without a configured SEC contact.
 
 ## Deployment
 
 The Vercel project root is frontend. Its Python 3.12 function imports the shared Python package from the immutable Git revision in frontend/requirements.txt. Update that pin after publishing a core change. The wheel carries the same rule and policy files as the checkout. Set FINRISK_SEC_USER_AGENT to the operator's application name and monitored contact email. No operator model credential is needed. Verify GET /api/online returns ready and the exact runtime in frontend/package.json before testing the form. Running Next alone does not launch Python.
 
-POST /api/online requires same-origin JSON with company, year (integer or null), provider (openai or deepseek), key and an Idempotency-Key UUIDv4 header. A bounded NDJSON response carries progress, then one files object containing base64 pdf, csv, json and certificate fields, or an error. No retrieval endpoint or saved public account exists. The gateway caps the request body at 2 KiB, output at 4 MB and model completion at 2,200 tokens. Deduplication, concurrency, ticker caching and SEC pacing are per warm Python process. Replicas do not share counters. For higher traffic add coordinated edge limits and SEC pacing before increasing concurrency.
+GET /api/online reports the runtime, basic-query capability and configuration status. GET /api/online?directory=1 serves the public ticker directory and known aliases. POST /api/online requires same-origin JSON and an Idempotency-Key UUIDv4 header. For a basic review send only `{"company":"AAPL","year":null}`. Year is optional. For disclosure review include year, provider (openai or deepseek), key and the filing snapshot returned by the basic review. Older four-field clients can still explicitly submit a paid request without a snapshot. Never log bodies or credentials.
+
+A bounded NDJSON response carries progress, then one files object containing base64 pdf, csv, json and certificate fields, or an error. No retrieval endpoint or saved public account exists. The gateway caps the request body at 2 KiB, output at 4 MB and model completion at 2,200 tokens. Deduplication, concurrency, ticker caching and SEC pacing are per warm Python process. Replicas do not share counters. For higher traffic add coordinated edge limits and SEC pacing before increasing concurrency.
 
 Use the [private workspace](WORKSPACE.md) for stored reports, review assignments and confidential statements. The [research index](../research/v050/README.md) explains validation scope.
 

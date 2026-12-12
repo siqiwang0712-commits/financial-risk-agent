@@ -25,6 +25,7 @@ export default function Page() {
         </p>
         <pre>{`python -m pip install -c requirements.lock ".[postgres]"
 (cd frontend && npm ci && npm run build)
+python -m scripts.workspace --check
 python -m scripts.workspace --offline`}</pre>
         <p>
           Open the loopback address printed at startup and sign in with the
@@ -66,12 +67,12 @@ python -m scripts.workspace --offline`}</pre>
             In the checkout, use Node.js 22 or 24. The public examples read
             bundled data.
           </p>
-          <pre>
-            cd frontend{"\n"}npm ci{"\n"}npm run dev
-          </pre>
+          <pre>npm ci --prefix frontend{"\n"}python -m scripts.annual</pre>
           <p>
-            Open <code>http://localhost:3000</code>. To run the API and
-            database, follow the{" "}
+            Install the Python project first. Open{" "}
+            <code>http://127.0.0.1:3000</code>. For live analysis, configure
+            FINRISK_SEC_USER_AGENT with your SEC contact. To run the private API
+            and database, follow the{" "}
             <a href={source + "docs/CONTAINER_RELEASE.md"}>container guide</a>.
           </p>
           <div className="crosslinks">

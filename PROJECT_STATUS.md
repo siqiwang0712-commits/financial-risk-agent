@@ -2,7 +2,7 @@
 
 **[v0.5.1 candidate](RELEASE_NOTES_v0.5.1.md) · previous release v0.5.0**
 
-Use [Analyze](https://financial-risk-agent.vercel.app/analyze) for SEC annual filings or [Examples](https://financial-risk-agent.vercel.app/examples) to inspect saved reports without a key. Private files stay in the [workspace](docs/WORKSPACE.md).
+Use [Analyze](https://financial-risk-agent.vercel.app/analyze) for keyless SEC annual filings on this candidate or [Examples](https://financial-risk-agent.vercel.app/examples) to inspect saved reports without a key. Private files stay in the [workspace](docs/WORKSPACE.md).
 
 The [product audit](V050_FINAL_PRODUCT_AUDIT.md) records tested providers and filings. The [research index](research/v050/README.md) covers Level 1 experiments. Risk scores remain uncalibrated. Only Assurance can authorize a decision. E5 remains pending.
 

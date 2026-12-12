@@ -292,3 +292,62 @@ def test_provider_timeout_and_source_binding():
         Excerpts(None).extract({}, "File", 2023)
     with pytest.raises(RuntimeError):
         adapter.extract({1: "unrelated"}, "File", 2023)
+
+
+def test_private_preflight_collects_setup_problems_without_creating_home(
+    tmp_path, monkeypatch
+):
+    from scripts import workspace
+
+    root = tmp_path / "checkout"
+    home = root / "private"
+    monkeypatch.setattr(workspace, "ROOT", root)
+    monkeypatch.setattr(workspace.shutil, "which", lambda _: None)
+    monkeypatch.setenv("DATABASE_URL", "do-not-print-this")
+    issues = " ".join(workspace.preflight(home))
+    assert "Node.js" in issues and "npm ci" in issues and "FINRISK_HOME" in issues
+    assert "do-not-print-this" not in issues and not home.exists()
+
+
+def test_pdf_preview_is_local_and_marks_reconstructed_rows(
+    tmp_path, monkeypatch, capsys
+):
+    import sys
+
+    from scripts import workspace
+
+    pdf = tmp_path / "cells.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page()
+        for i, row in enumerate(
+            [("BALANCE SHEET", "2025", "2024"), ("Total current assets", "200", "180")]
+        ):
+            for x, text in zip((40, 280, 340), row):
+                page.insert_text((x, 80 + 28 * i), text)
+        doc.save(pdf)
+    home = tmp_path / "empty"
+    monkeypatch.setenv("FINRISK_HOME", str(home))
+    monkeypatch.setattr(
+        sys, "argv", ["workspace", "--preview-pdf", str(pdf), "--year", "2025"]
+    )
+    workspace.main()
+    out = capsys.readouterr().out
+    assert "2025  current_assets  200" in out and "2024  current_assets  180" in out
+    assert "p.1" in out and "Manual review required" in out
+    assert not home.exists()
+    pdf.write_bytes(b"wrong type")
+    with pytest.raises(ValueError, match="Expected a PDF"):
+        workspace.preview_pdf(pdf, 2025)
+
+
+def test_workspace_reserves_its_own_loopback_endpoint_when_port_is_taken():
+    import socket
+
+    from scripts.workspace import bind_api
+
+    with socket.socket() as other, socket.socket() as owned:
+        other.bind(("127.0.0.1", 0))
+        port = other.getsockname()[1]
+        address = bind_api(owned, port)
+        assert owned.getsockname()[1] != port
+        assert address == f"http://127.0.0.1:{owned.getsockname()[1]}"

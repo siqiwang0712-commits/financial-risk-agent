@@ -23,6 +23,18 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingIncludes: { "/certificates": ["./lib/records/*.json"] },
   outputFileTracingRoot: path.resolve(__dirname),
+  async rewrites() {
+    return process.env.FINRISK_LOCAL_ANNUAL === "1" &&
+      !process.env.VERCEL &&
+      process.env.NODE_ENV === "development"
+      ? [
+          {
+            source: "/api/online",
+            destination: "http://127.0.0.1:8011/api/online",
+          },
+        ]
+      : [];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import {
-  comparisonSources,
-  reviewPriorities,
-  ruleEvidence,
-} from "../lib/annual.mjs";
+import { comparisonSources, ruleEvidence } from "../lib/annual.mjs";
 
 const sample = (slug) =>
   JSON.parse(
@@ -92,15 +88,11 @@ test("current gateway names resolve both borrowings and split debt", () => {
   );
 });
 
-test("priorities span categories without mutating reported rule order", () => {
-  const rules = depot.assessment.triggered_rules;
-  const original = structuredClone(rules);
+test("published priorities match the order displayed in the report", () => {
   assert.deepEqual(
-    reviewPriorities(rules).map((r) => r.rule_id),
+    depot.brief.priorities.map((r) => r.id),
     ["SOL_001", "LIQ_003"],
   );
-  assert.deepEqual(rules, original);
-  assert.deepEqual(reviewPriorities([]), []);
   assert.equal(
     ruleEvidence(["current_ratio=1.0231998352117235 < 1.25"]),
     "current ratio = 1.023 < 1.25",
@@ -121,4 +113,77 @@ test("rounded values stay on the observed side of each rule threshold", () => {
     ruleEvidence(["material_weakness=True == True"]),
     "material weakness=True == True",
   );
+});
+
+test("suggestions prefer tickers, CIK and Chinese aliases without modifying the index", async () => {
+  const { matches } = await import("../lib/annual.mjs");
+  const index = {
+    aliases: { 苹果: "AAPL" },
+    companies: [
+      ["APLE", "Apple Hospitality", "0000000002"],
+      ["AAPL", "Apple Inc.", "0000320193"],
+      ["AAPLX", "Example", "0000000003"],
+    ],
+  };
+  for (const q of ["苹果", " aapl ", "320193"])
+    assert.equal(matches(index, q)[0][0], "AAPL");
+  assert.equal(matches(index, "apple").length, 2);
+  assert.deepEqual(matches(index, "   "), []);
+  assert.equal(index.companies[0][0], "APLE");
+});
+
+test("saved priorities map to expandable source rows and readable filenames", async () => {
+  const { reportName, basisKey } = await import("../lib/annual.mjs");
+  for (const report of [apple, depot]) {
+    const names = report.overview.map(([name]) =>
+      name.toLowerCase().replaceAll(" ", "_"),
+    );
+    for (const q of report.brief.priorities) {
+      for (const k of q.keys) {
+        assert.ok(names.includes(basisKey(k)));
+        assert.ok(comparisonSources(report, basisKey(k), false).length >= 2);
+      }
+    }
+  }
+  assert.equal(
+    reportName(depot, "certificate", "home-depot"),
+    "HD_10-K_2026-02-01_6036caaa.certificate.json",
+  );
+  assert.equal(basisKey("net_income_growth"), "net_income");
+  assert.equal(basisKey("operating_margin_change"), "operating_margin");
+});
+
+test("additional ratio, cash and equity rows keep the right periods", () => {
+  const keys = (k, compare = false) =>
+    comparisonSources(apple, k, compare).map((x) => x.item);
+  assert.deepEqual(keys("quick_ratio").sort(), [
+    "current_assets",
+    "current_liabilities",
+    "inventory",
+  ]);
+  assert.equal(keys("cash", true).length, 2);
+  assert.equal(keys("roa").filter((key) => key === "total_assets").length, 2);
+  assert.ok(keys("cash_conversion_cycle", true).includes("accounts_payable"));
+});
+
+test("ratio substitutions use stored operands and never evaluate a formula", async () => {
+  const { ratioExample, rowKey } = await import("../lib/annual.mjs");
+  const { metrics } = depot.assessment;
+  assert.deepEqual(ratioExample(metrics.debt_to_equity), {
+    numbers: "53,861 ÷ 12,813",
+    millions: true,
+    value: "4.204",
+  });
+  assert.equal(
+    ratioExample(metrics.quick_ratio).numbers,
+    "(34,391 - 25,817) ÷ 32,424",
+  );
+  assert.equal(ratioExample(metrics.interest_coverage), null);
+  assert.equal(ratioExample(metrics.receivable_days), null);
+  assert.equal(
+    ratioExample({ ...metrics.current_ratio, formula: "custom(a) / b" }),
+    null,
+  );
+  assert.equal(rowKey("inventory_days_change"), "inventory_days_change");
+  assert.equal(rowKey("net_income_growth"), "net_income");
 });

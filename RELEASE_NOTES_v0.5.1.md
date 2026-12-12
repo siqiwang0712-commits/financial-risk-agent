@@ -2,6 +2,18 @@
 
 This branch has no release tag or published images. The Apple and Home Depot samples, their certificates and historical research outputs retain their original runtime identities.
 
+## Public annual review
+
+Search, inspect, verify and download are the main workflow. The candidate serves a basic report without a model key. The optional model request started from a basic report checks its filing fingerprint before sending excerpts. English and Chinese navigation, issuer suggestions, filing dates, grouped priorities, period comparisons and four recent in-memory reports are available. Old sample inputs, assessments and certificates are preserved. Only their presentation and PDFs were refreshed.
+
+Missing inputs, losses with non-positive equity and sign changes have dedicated explanations. The annual and normalization paths withhold totals for conflicting, comparable debt components. The quote check distinguishes May dates from conditional language and checks directional words. PDF parsing can recover separate cells under aligned two-year headers. Complex layouts still need manual review.
+
+Follow the [launch and deployment instructions](docs/ONLINE.md). Test availability with a configured SEC contact. The candidate has no pooled quota service across distributed replicas.
+
+## Evidence lookup check
+
+An offline replay used the 2,000 historical fiscal 2024 records in the E4 development features. Of the 1,841 records with priorities, 822 had a corresponding row for every priority input in the former fixed overview. All 1,841 have those rows in this candidate. Growth uses the underlying row. Changes in turnover days have dedicated rows with closing balances for both years. This measures where an indicator is displayed. It does not measure source accuracy, decision quality or task completion by users.
+
 ## Financial evidence
 
 In the [Apple 10-K](https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm) and [Home Depot 10-K](https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm), commercial paper is separate from term debt. Amounts below are in USD millions.

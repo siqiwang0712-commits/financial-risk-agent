@@ -1,57 +1,70 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
 import { Guardian } from "./Guardian";
-import { routes, code } from "../lib/project";
+import { useLanguage } from "./Language";
+import { code, release, source } from "../lib/project";
 
 export function AppHeader() {
   const path = usePathname(),
-    [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const items = Object.entries(routes).filter(([href]) =>
-    ["/analyze", "/examples", "/research", "/developers"].includes(href),
-  );
+    { t, toggle } = useLanguage();
   return (
-    <header
-      className="mast"
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
-          setOpen(false);
-          trigger.current?.focus();
-        }
-      }}
-    >
-      <div className="wrap mastInner">
-        <Link className="wordmark" href="/" onClick={() => setOpen(false)}>
-          <Guardian size={43} named />
-          FinRisk
-        </Link>
-        <button
-          className="menu"
-          ref={trigger}
-          aria-controls="navigation"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
-        <nav id="navigation" aria-label="Main" className={open ? "shown" : ""}>
-          {items.map(([href, name]) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              aria-current={path === href ? "page" : undefined}
-            >
-              {name}
-            </Link>
-          ))}
-          <a href={code} className="git">
-            GitHub
+    <>
+      <a className="skip" href="#main">
+        {t("跳到正文", "Skip to content")}
+      </a>
+      <header className="mast">
+        <div className="wrap mastInner">
+          <Link className="wordmark" href="/">
+            <Guardian size={38} />
+            FinRisk
+          </Link>
+          <nav className="primaryNav" aria-label={t("主导航", "Main")}>
+            {[
+              ["/analyze", t("查公司", "Analyze")],
+              ["/examples", t("看样例", "Examples")],
+              ["/help", t("帮助", "Help")],
+            ].map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={path === href ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <button className="langChoice" onClick={toggle}>
+            {t("English", "简体中文")}
+          </button>
+        </div>
+      </header>
+    </>
+  );
+}
+
+export function Footer() {
+  const { t } = useLanguage();
+  return (
+    <footer className="siteFooter">
+      <div className="wrap">
+        <span>
+          FinRisk {release}　
+          {t(
+            "仅供财报复核，不构成投资建议",
+            "For financial review only. No investment advice.",
+          )}
+        </span>
+        <nav aria-label={t("更多资源", "Resources")}>
+          <a href={source + "docs/WORKSPACE.md"}>
+            {t("私有部署", "Private workspace")}
           </a>
+          <Link href="/research">{t("研究", "Research")}</Link>
+          <Link href="/developers">{t("开发文档", "Developers")}</Link>
+          <a href={code}>GitHub</a>
+          <a href={source + "SECURITY.md"}>{t("安全", "Security")}</a>
         </nav>
       </div>
-    </header>
+    </footer>
   );
 }

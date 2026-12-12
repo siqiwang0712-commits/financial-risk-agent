@@ -59,17 +59,6 @@ export function bytes(s) {
   return out;
 }
 
-// Order follow-up questions by rule weight, with one per category. This
-// presentation order never changes the engine's score or decision.
-export function reviewPriorities(rules) {
-  const selected = new Map();
-  for (const rule of [...rules].sort((a, b) => b.score_delta - a.score_delta)) {
-    if (!selected.has(rule.category)) selected.set(rule.category, rule);
-    if (selected.size === 2) break;
-  }
-  return [...selected.values()];
-}
-
 export function ruleEvidence(items) {
   // A value just below 1.25 must never read "1.25 < 1.25" after rounding.
   const comparison =
@@ -103,12 +92,31 @@ export function comparisonSources(report, key, compare) {
   const basis = {
     receivables_basis: "accounts_receivable",
     inventory_basis: "inventory",
+    payables_basis: "accounts_payable",
+    equity_basis: "shareholder_equity",
+    assets_basis: "total_assets",
   };
   const fields = Object.keys(metric?.inputs ?? { [key]: true });
   const sources = new Set();
   for (const [index, [period, values]] of periods.entries()) {
     const facts = filing.facts.filter((fact) => fact.end === period);
     function collect(name) {
+      if (
+        key === "cash_conversion_cycle" &&
+        ["receivable_days", "inventory_days", "payable_days"].includes(name)
+      ) {
+        for (const fact of comparisonSources(report, name, compare))
+          sources.add(fact);
+        return;
+      }
+      if (name === "EBIT")
+        return collect(values.ebit != null ? "ebit" : "operating_income");
+      if (name === "EBITDA") return collect("ebitda");
+      if (name === "free_cash_flow") {
+        collect("operating_cash_flow");
+        collect("capital_expenditure");
+        return;
+      }
       if (values[name] == null) return;
       const match = facts.find(
         (fact) =>
@@ -156,4 +164,80 @@ export function comparisonSources(report, key, compare) {
     }
   }
   return [...sources];
+}
+
+// Filter the public directory locally. Keystrokes stay on the device.
+export function matches(index, query) {
+  const text = query.trim().toLowerCase();
+  if (!text) return [];
+  const key = (
+    Object.hasOwn(index.aliases, text) ? index.aliases[text] : text
+  ).toLowerCase();
+  const top = [],
+    rest = [];
+  for (const company of index.companies) {
+    const [ticker, title, cik] = company,
+      id = ticker.toLowerCase();
+    if (id === key || (/^\d{1,10}$/.test(key) && cik === key.padStart(10, "0")))
+      top.unshift(company);
+    else if (id.startsWith(key)) top.push(company);
+    else if (key.length >= 2 && title.toLowerCase().includes(key))
+      rest.push(company);
+  }
+  return top.concat(rest).slice(0, 6);
+}
+
+export function reportName(report, kind, sample) {
+  const { filing: f } = report;
+  const label = (
+    sample === "apple"
+      ? "AAPL"
+      : sample === "home-depot"
+        ? "HD"
+        : f.ticker || report.assessment.company
+  )
+    .replace(/[^a-zA-Z0-9.-]+/g, "-")
+    .slice(0, 48);
+  const ext = kind === "certificate" ? "certificate.json" : kind;
+  return (
+    [
+      label,
+      f.form.replace("/", "-"),
+      f.period,
+      report.id.replace(/^bundle_/, "").slice(0, 8),
+    ].join("_") +
+    "." +
+    ext
+  );
+}
+
+export function basisKey(key) {
+  return key.replace(/_(growth|change)$/, "");
+}
+
+// Display a substitution using the frozen inputs and result, without evaluating formula text.
+export function ratioExample(metric) {
+  if (!Number.isFinite(metric?.value)) return null;
+  const { inputs, formula, value } = metric;
+  if (!/^(?:[a-z_]+|\(current_assets - inventory\)) \/ [a-z_]+$/.test(formula))
+    return null;
+  const fields = formula.match(/[a-z_]+/g);
+  if (fields.some((k) => !Number.isFinite(inputs[k]))) return null;
+  const millions = fields.every(
+    (k) => !inputs[k] || Math.abs(inputs[k]) >= 1000,
+  );
+  const numbers = formula
+    .replace(/[a-z_]+/g, (k) =>
+      (inputs[k] / (millions ? 1e6 : 1)).toLocaleString("en-US", {
+        maximumFractionDigits: 6,
+      }),
+    )
+    .replace(" / ", " ÷ ");
+  return { numbers, millions, value: Number(value.toPrecision(4)).toString() };
+}
+
+export function rowKey(k) {
+  return k.endsWith("_days_change") || k.endsWith("_cycle_change")
+    ? k
+    : basisKey(k);
 }

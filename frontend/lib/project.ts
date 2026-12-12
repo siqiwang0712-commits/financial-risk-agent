@@ -9,6 +9,7 @@ export const source = repository + "/blob/" + branch + "/";
 export const routes = {
   "/": "Overview",
   "/analyze": "Analyze",
+  "/help": "Help",
   "/examples": "Examples",
   "/lab": "Research lab",
   "/filings": "Filing audit",

@@ -1,417 +1,308 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, useRef, FormEvent } from "react";
-import { Guardian } from "./Guardian";
-import {
-  bytes,
-  readAnnual,
-  comparisonSources,
-  reviewPriorities,
-  ruleEvidence,
-  type AnnualReport as Report,
-} from "../lib/annual.mjs";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { readAnnual, type AnnualReport as Report } from "../lib/annual.mjs";
+import { CompanySearch } from "./CompanySearch";
 import { release } from "../lib/project";
+import { useLanguage } from "./Language";
+import { Recent } from "./AnnualEvidence";
+import { AnnualReport, type Saved } from "./AnnualReport";
 import "./online.css";
-type Files = Record<string, string>;
-const reasons: Record<string, string> = {
-  EVIDENCE_FRAGILITY_HIGH: "The outcome depends on a small set of evidence.",
-  DISTRIBUTION_VALIDITY_UNKNOWN:
-    "It is unclear whether the reference data fits this company.",
-  ASSURANCE_POLICY_UNCALIBRATED: "The decision policy is uncalibrated.",
+
+const stages: Record<string, string> = {
+  Connecting: "正在连接",
+  "Retrieving financial statements": "正在读取 SEC 年报",
+  "Normalizing financial facts": "正在核对科目和报告期",
+  "Calculating financial indicators": "正在计算财务指标",
+  "Reviewing company disclosures": "正在解读披露片段",
+  "Checking supporting evidence": "正在核对证据",
+  "Preparing the report": "正在生成报告",
 };
-const names = {
-  pdf: "PDF report",
-  csv: "Metrics CSV",
-  json: "Analysis JSON",
-  certificate: "Certificate JSON",
+const help: Record<string, string> = {
+  "Company name is ambiguous or unknown. Supply an exact ticker or CIK.":
+    "公司名称有重名或未找到，请选择候选公司或输入准确代码。",
+  "No matching annual filing. Quarterly and annual figures cannot be combined.":
+    "没有匹配的美国 10-K 年报，请检查公司或报告期。",
+  "No compatible USD facts in the selected annual filing.":
+    "未找到可用的美元财务数据，请检查年报的披露口径。",
+  "Check the key, company and period.": "请检查公司、报告期和所选服务的密钥。",
+  "Check the company name or ticker.": "请检查公司名称或股票代码。",
+  "Filing changed or unavailable. Refresh the basic report first.":
+    "年报已变更或无法获取，请先重新查询基础报告。",
+  "Busy. Try again in one minute.": "查询较多，请一分钟后重试。",
+  "Review timed out.": "读取超时，请稍后重试。",
+  "Unable to complete the SEC review. Check availability before retrying.":
+    "暂时无法读取 SEC 年报，请检查代码或稍后重试。",
 };
-function Comparison({ report }: { report: Report }) {
-  const { filing, assessment } = report;
+
+type RequestBody = {
+  company: string;
+  year: number | null;
+  provider?: string;
+  key?: string;
+  snapshot?: string;
+};
+function OptionalAI({
+  r,
+  busy,
+  send,
+}: {
+  r: Report;
+  busy: boolean;
+  send: (body: RequestBody) => void;
+}) {
+  const { t } = useLanguage(),
+    key = useRef<HTMLInputElement>(null);
+  const [provider, set] = useState("openai");
+  const clear = () => {
+    if (key.current) key.current.value = "";
+  };
+  useEffect(() => {
+    window.addEventListener("pagehide", clear);
+    return () => window.removeEventListener("pagehide", clear);
+  }, []);
+  useEffect(() => {
+    if (busy) clear();
+  }, [busy]);
+  const f = r.filing;
+  if (!f.snapshot || f.text_unavailable) return null;
   return (
-    <section className="comparison" aria-label="Financial overview">
-      <div className="columnLabels" aria-hidden="true">
-        <span>Indicator</span>
-        <span>{filing.period}</span>
-        <span>{filing.previous?.period ?? "Previous"}</span>
-        <span>Change</span>
-      </div>
-      {report.overview.map(([label, current, prior, delta]) => {
-        const key = label.toLowerCase().replaceAll(" ", "_");
-        const metric = assessment.metrics[key];
-        const currency = current.endsWith(" USD m");
-        const growth = assessment.metrics[key + "_growth"]?.value;
-        const facts = comparisonSources(report, key, prior !== "—");
-        return (
-          <details key={key}>
-            <summary>
-              <span>
-                {label}
-                {currency && <small> · USD m</small>}
-              </span>
-              <span>
-                <span className="sr">{filing.period} </span>
-                {current.replace(" USD m", "")}
-              </span>
-              <span>
-                <span className="sr">
-                  {filing.previous?.period ?? "Previous"}{" "}
-                </span>
-                {prior.replace(" USD m", "")}
-              </span>
-              <span>
-                <span className="sr">Change </span>
-                {delta.replace(" USD m", "")}
-              </span>
-            </summary>
-            <div className="sourcePanel">
-              {metric && <p>{metric.formula.replaceAll("_", " ")}</p>}
-              {key === "total_debt" &&
-                filing.derivations
-                  .filter((line) => line.includes("debt"))
-                  .map((line) => <p key={line}>{line.replaceAll("_", " ")}</p>)}
-              {growth != null && prior !== "—" && (
-                <p>
-                  Year-over-year change <b>{(growth * 100).toFixed(1)}%</b>
-                </p>
-              )}
-              {facts.length === 0 && (
-                <p>No matching source amount available.</p>
-              )}
-              {facts.map((fact, i) => (
-                <div className="fact" key={i}>
-                  <time>{fact.end}</time>
-                  <div>
-                    <a href={fact.url}>{fact.concept}</a>
-                    <small>
-                      {fact.context
-                        ? "Inline XBRL · " + fact.context
-                        : "SEC Company Facts · Unmatched"}
-                    </small>
-                  </div>
-                  <b>
-                    {fact.amount.toLocaleString("en-US")} {fact.unit}
-                  </b>
-                </div>
-              ))}
-            </div>
-          </details>
-        );
-      })}
-    </section>
+    <details
+      className="optional"
+      onToggle={(e) => {
+        if (!e.currentTarget.open) clear();
+      }}
+    >
+      <summary>{t("可选 AI 披露解读", "Optional AI review")}</summary>
+      <form
+        autoComplete="off"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (busy || !key.current) return;
+          const value = key.current.value.trim();
+          clear();
+          send({
+            company: f.cik,
+            year: Number(f.period.slice(0, 4)),
+            provider,
+            key: value,
+            snapshot: f.snapshot,
+          });
+        }}
+      >
+        <small>
+          {t(
+            "只发送本期年报片段和密钥至所选服务。每次可能收费，提交后清空密钥。",
+            "Your provider receives excerpts from this filing and your key. Each request may cost money. The key clears on submission.",
+          )}
+        </small>
+        <label>
+          {t("服务商", "Provider")}
+          <select
+            value={provider}
+            disabled={busy}
+            onChange={(e) => {
+              clear();
+              set(e.target.value);
+            }}
+          >
+            <option value="openai">OpenAI</option>
+            <option value="deepseek">DeepSeek</option>
+          </select>
+        </label>
+        <label>
+          API Key
+          <input
+            ref={key}
+            disabled={busy}
+            minLength={23}
+            maxLength={303}
+            type="password"
+            autoComplete="off"
+            required
+          />
+        </label>
+        <button disabled={busy}>
+          {t("确认并解读，可能收费", "Confirm billable review")}
+        </button>
+      </form>
+    </details>
   );
 }
 
-function Finding({
-  rule,
-}: {
-  rule: Report["assessment"]["triggered_rules"][number];
-}) {
+function ExampleLinks({ selected }: { selected?: string }) {
+  const { t } = useLanguage();
   return (
-    <div className="finding">
-      <b>{rule.rationale}</b>
-      <p>{ruleEvidence(rule.evidence)}</p>
-      <small>
-        {rule.rule_id} · {rule.severity} priority
-      </small>
+    <div className="inline sampleLinks">
+      <Link
+        aria-current={selected === "apple" ? "page" : undefined}
+        href="/examples?company=apple"
+      >
+        {t("苹果", "Apple")} · AAPL
+      </Link>
+      <Link
+        aria-current={selected === "home-depot" ? "page" : undefined}
+        href="/examples?company=home-depot"
+      >
+        {t("家得宝", "Home Depot")} · HD
+      </Link>
     </div>
   );
 }
 
-function Result({
-  r,
-  files,
-  example,
-}: {
-  r: Report;
-  files: Files;
-  example?: string;
-}) {
-  const { assessment: a, filing: f, management: m, certificate: c } = r;
-  const priorities = reviewPriorities(a.triggered_rules);
-  const remaining = a.triggered_rules.filter((x) => !priorities.includes(x));
-  function save(k: string) {
-    const link = document.createElement("a");
-    const url = !example
-      ? URL.createObjectURL(
-          new Blob([bytes(files[k])], {
-            type:
-              k === "pdf"
-                ? "application/pdf"
-                : k === "csv"
-                  ? "text/csv"
-                  : "application/json",
-          }),
-        )
-      : "/examples/" +
-        example +
-        "." +
-        (k === "certificate" ? "certificate.json" : k);
-    link.href = url;
-    link.download = r.id + "." + (k === "certificate" ? "certificate.json" : k);
-    link.click();
-    if (!example) setTimeout(() => URL.revokeObjectURL(url), 30000);
-  }
-  return (
-    <article className="review">
-      <div className="eyebrow">
-        Annual review · {f.form} · {f.period}
-      </div>
-      <h2>{a.company}</h2>
-      <div className="brief">
-        <div>
-          <h3>Review priorities</h3>
-          {priorities.map((rule) => (
-            <Finding key={rule.rule_id} rule={rule} />
-          ))}
-          {!priorities.length && (
-            <p>No rule triggered on the available inputs.</p>
-          )}
-          {remaining.length > 0 && (
-            <details>
-              <summary>Other findings ({remaining.length})</summary>
-              {remaining.map((rule) => (
-                <Finding key={rule.rule_id} rule={rule} />
-              ))}
-            </details>
-          )}
-        </div>
-        <aside>
-          <div className="eyebrow">Final decision</div>
-          <h3>{a.final_decision.replaceAll("_", " ")}</h3>
-          <ul>
-            {a.assurance.reason_codes.map((code) => (
-              <li key={code}>
-                {reasons[code] ?? code.toLowerCase().replaceAll("_", " ")}
-              </li>
-            ))}
-          </ul>
-          <small>
-            {m.coverage} of {m.total} core indicators available
-            <br />
-            {f.facts.filter((x) => x.context).length} of {f.facts.length}{" "}
-            amounts matched to Inline XBRL
-          </small>
-        </aside>
-      </div>
-      <p className="fine">
-        <a href={f.url}>SEC filing {f.accession}</a> · CIK {f.cik} · Reviewed{" "}
-        {c.created_at.slice(0, 10)}
-      </p>
-      <div className="downloads">
-        {Object.entries(names).map(([k, v]) => (
-          <button type="button" key={k} onClick={() => save(k)}>
-            {v}
-          </button>
-        ))}
-      </div>
-      <h3>Financial overview</h3>
-      <p className="fine">
-        Open an indicator to see source amounts. USD m means millions, pp means
-        percentage points and a dash marks a missing or non-comparable figure.
-        Turnover days use ending balances if opening balances are missing.
-      </p>
-      <Comparison report={r} />
-      <details>
-        <summary>Year-over-year highlights</summary>
-        <ul>
-          {m.findings.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </details>
-      <details>
-        <summary>Financial screens ({a.models.length})</summary>
-        {a.models.map((x) => (
-          <p key={x.name}>
-            <b>
-              {x.name} {x.output ?? "—"}
-            </b>{" "}
-            · {x.interpretation}
-            <br />
-            <small>{x.applicability}</small>
-          </p>
-        ))}
-      </details>
-      <h3>Disclosure review</h3>
-      <p>
-        {f.model === "disabled"
-          ? "Saved filing excerpts. No model review was run."
-          : f.model +
-            " · " +
-            f.narrative +
-            " · " +
-            f.requests +
-            " request(s) · " +
-            (f.reported_tokens ?? "unreported") +
-            " tokens"}
-      </p>
-      {f.model !== "disabled" && f.narrative !== "excerpts reviewed" && (
-        <p role="alert">
-          Financial calculations are available. Check the provider account and
-          filing text before starting another review.
-        </p>
-      )}
-      {r.disclosures.map((d, i) => (
-        <blockquote key={i}>
-          <b>{d.claim}</b>
-          <p>
-            “{d.evidence.source_text}” · Block {d.evidence.page}
-          </p>
-        </blockquote>
-      ))}
-      <p className="fine">
-        Source blocks refer to 6,000-character sections of the cleaned filing.
-      </p>
-      {r.excerpts.map((q) => (
-        <details key={q.topic}>
-          <summary>
-            {q.topic} · block {q.page}
-          </summary>
-          <blockquote>{q.text}</blockquote>
-        </details>
-      ))}
-      <h3>Evidence checks</h3>
-      <p>
-        Proposal <b>{a.proposed_decision}</b> · Assurance{" "}
-        <b>{a.assurance.assurance_status}</b>
-      </p>
-      <p className="fine">{a.assurance.reason_codes.join(" · ")}</p>
-      {f.amendments.map((x) => (
-        <p key={x.url}>
-          <a href={x.url}>Check amendment filed {x.filed}</a>
-        </p>
-      ))}
-      {f.conflicting_facts.length > 0 && (
-        <p>Conflicting amounts excluded · {f.conflicting_facts.join(", ")}</p>
-      )}
-      {f.changed_comparatives.length > 0 && (
-        <p>Revised comparative figures · {f.changed_comparatives.join(", ")}</p>
-      )}
-      <details>
-        <summary>
-          Technical appendix · formulas, sources and certificate
-        </summary>
-        <p>
-          {c.policy_version} · {c.certificate_hash}
-        </p>
-        {Object.entries(a.metrics).map(([key, v]) => (
-          <p key={key}>
-            <b>{key}</b> · {v.value ?? v.missing_reason}
-            <br />
-            {v.formula}
-          </p>
-        ))}
-        {f.derivations.map((x) => (
-          <p key={x}>{x}</p>
-        ))}
-        <div className="scroll">
-          <table>
-            <tbody>
-              {f.facts.map((v, i) => (
-                <tr key={i}>
-                  <td>
-                    <a href={v.url}>{v.concept}</a>
-                  </td>
-                  <td>{v.end}</td>
-                  <td>{v.context ?? "Unmatched"}</td>
-                  <td>
-                    {v.amount.toLocaleString("en-US")} {v.unit}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <details>
-          <summary>Agent trace</summary>
-          <pre>{JSON.stringify(c.agent_trace, null, 2)}</pre>
-        </details>
-      </details>
-    </article>
-  );
-}
-export function Online({ sample = false }: { sample?: boolean }) {
-  const [ready, setReady] = useState(false),
-    [example, setExample] = useState("apple"),
-    [r, setR] = useState<Report>(),
-    [files, setFiles] = useState<Files>({}),
-    [provider, setProvider] = useState("openai"),
-    [status, setStatus] = useState(""),
-    [error, setError] = useState("");
-  const active = useRef<AbortController | null>(null),
-    key = useRef<HTMLInputElement>(null);
+function Examples() {
+  const params = useSearchParams(),
+    slug = params.get("company") === "home-depot" ? "home-depot" : "apple",
+    item = params.get("focus");
+  const [saved, save] = useState<Saved>(),
+    [error, fail] = useState(false),
+    [attempt, retry] = useState(0);
+  const { t } = useLanguage();
   useEffect(() => {
     const ctl = new AbortController();
-    setError("");
-    setReady(false);
-    setR(undefined);
-    fetch(sample ? "/examples/" + example + ".json" : "/api/online", {
-      signal: ctl.signal,
+    fail(false);
+    fetch("/examples/" + slug + ".json", {
+      signal: AbortSignal.any([ctl.signal, AbortSignal.timeout(12000)]),
+    })
+      .then((res) => res.json())
+      .then((report) => {
+        if (!report.brief) throw new Error();
+        if (!ctl.signal.aborted) save({ report, files: {}, sample: slug });
+      })
+      .catch(() => {
+        if (!ctl.signal.aborted) fail(true);
+      });
+    return () => ctl.abort();
+  }, [slug, attempt]);
+  useEffect(() => {
+    if (!saved || saved.sample !== slug || !item) return;
+    const el = document.getElementById("finding-" + item);
+    if (el instanceof HTMLDetailsElement) {
+      el.open = true;
+      el.querySelector("summary")?.focus();
+      el.scrollIntoView({ block: "start" });
+    }
+  }, [saved, item, slug]);
+  return (
+    <div className="wrap online">
+      <div className="sampleBar">
+        <h1>{t("年报样例", "Sample reports")}</h1>
+        <ExampleLinks selected={slug} />
+        <Link href="/analyze">
+          {t("查其他公司", "Analyze another company")} →
+        </Link>
+      </div>
+      {error ? (
+        <div role="alert">
+          {t("样例加载失败。", "Could not load the sample.")}{" "}
+          <button onClick={() => retry(attempt + 1)}>
+            {t("重试", "Retry")}
+          </button>
+        </div>
+      ) : saved?.sample !== slug ? (
+        <p role="status">{t("正在打开样例…", "Loading sample…")}</p>
+      ) : (
+        <AnnualReport saved={saved} />
+      )}
+    </div>
+  );
+}
+
+type State = "checking" | "ready" | "version" | "offline" | "config";
+type Featured = {
+  date: string;
+  priorDate: string;
+  ratio: string;
+  growth: string;
+  current: number;
+  prior: number;
+};
+function Live({ featured: a }: { featured: Featured }) {
+  const { zh, t } = useLanguage();
+  const [service, setService] = useState<State>("checking"),
+    [attempt, retry] = useState(0);
+  const [stage, setStage] = useState(""),
+    [error, fail] = useState(""),
+    [recent, setRecent] = useState<Saved[]>([]);
+  const [saved, ...history] = recent;
+  const basic = history.find(
+    (x) =>
+      x.report.filing.model === "disabled" &&
+      x.report.filing.snapshot === saved.report.filing.snapshot,
+  );
+  function openReport(next: Saved) {
+    // Bounded, per-page history. Never store request bodies or credentials.
+    setRecent((prev) =>
+      [next, ...prev.filter((x) => x.report.id !== next.report.id)].slice(0, 4),
+    );
+    fail("");
+  }
+  const active = useRef<AbortController | null>(null);
+  const ready = service === "ready",
+    busy = !!stage;
+  const alert = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const ctl = new AbortController();
+    setService("checking");
+    fetch("/api/online", {
       cache: "no-store",
-      redirect: "error",
+      signal: AbortSignal.any([ctl.signal, AbortSignal.timeout(9000)]),
     })
       .then((res) => {
-        if (!res.ok) throw new Error("Unavailable");
+        if (!res.ok) throw new Error();
         return res.json();
       })
       .then((data) => {
-        if (ctl.signal.aborted) return;
-        if (sample) setR(data);
-        else if (
-          data.ready &&
-          "v" + data.runtime === release &&
-          (location.protocol === "https:" || location.hostname === "127.0.0.1")
-        )
-          setReady(true);
-        else
-          setError(
-            "Live review is unavailable for this version. You can still explore sample reports.",
+        if (!ctl.signal.aborted)
+          setService(
+            !data.basic || "v" + data.runtime !== release
+              ? "version"
+              : !data.ready
+                ? "config"
+                : location.protocol === "https:" ||
+                    ["127.0.0.1", "localhost"].includes(location.hostname)
+                  ? "ready"
+                  : "offline",
           );
       })
       .catch(() => {
-        if (!ctl.signal.aborted)
-          setError(
-            sample
-              ? "Could not load the report. Reload to retry."
-              : "Could not reach the live review service. Sample reports are still available.",
-          );
+        if (!ctl.signal.aborted) setService("offline");
       });
-    return () => {
-      ctl.abort();
-      active.current?.abort();
-    };
-  }, [sample, example]);
+    return () => ctl.abort();
+  }, [attempt]);
   useEffect(() => {
-    const clear = () => {
-      if (key.current) key.current.value = "";
+    function stop() {
       active.current?.abort();
+    }
+    window.addEventListener("pagehide", stop);
+    return () => {
+      stop();
+      window.removeEventListener("pagehide", stop);
     };
-    window.addEventListener("pagehide", clear);
-    return () => window.removeEventListener("pagehide", clear);
   }, []);
-  function selectExample(slug: string) {
-    if (slug === example) return;
-    setR(undefined);
-    setExample(slug);
-  }
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!ready || active.current || !key.current) return;
-    const form = new FormData(e.currentTarget),
-      ctl = new AbortController();
+  useEffect(() => {
+    const target = error
+      ? alert.current
+      : saved
+        ? document.getElementById("result-title")
+        : null;
+    if (target && !busy) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    }
+  }, [error, saved, busy]);
+  async function send(body: RequestBody) {
+    if (!ready || active.current) return;
+    const ctl = new AbortController();
     active.current = ctl;
-    setStatus("Connecting to FinRisk");
-    setError("");
-    setFiles({});
-    setR(undefined);
+    const paid = !!body.provider;
+    if (paid)
+      document.querySelector(".compact")?.scrollIntoView({ block: "start" });
+    setStage("Connecting");
+    fail("");
     try {
-      const body = JSON.stringify({
-        company: form.get("company"),
-        year: Number(form.get("year")) || null,
-        provider,
-        key: key.current.value.trim(),
-      });
-      key.current.value = "";
+      const signal = AbortSignal.any([ctl.signal, AbortSignal.timeout(175000)]);
       const res = await fetch("/api/online", {
         method: "POST",
         headers: {
@@ -421,145 +312,261 @@ export function Online({ sample = false }: { sample?: boolean }) {
         credentials: "same-origin",
         redirect: "error",
         cache: "no-store",
-        signal: ctl.signal,
-        body,
+        signal,
+        body: JSON.stringify(body),
       });
-      if (!res.ok) {
-        setError((await res.json()).error || "Request failed.");
+      const result = res.ok
+        ? await readAnnual<Report>(res.body, setStage)
+        : { error: String((await res.json()).error) };
+      signal.throwIfAborted();
+      if ("error" in result) {
+        fail(
+          zh
+            ? help[result.error] ||
+                t("查询未完成，请检查公司或稍后重试。", "Request failed.")
+            : result.error,
+        );
         return;
       }
-      const result = await readAnnual<Report>(res.body, setStatus);
-      ctl.signal.throwIfAborted();
-      if ("error" in result) setError(result.error);
-      else {
-        setFiles(result.files);
-        setR(result.report);
-      }
+      if (
+        !result.report.brief ||
+        (paid && body.snapshot !== result.report.filing.snapshot)
+      )
+        throw new Error();
+      openReport(result);
     } catch {
-      setError(
+      fail(
         ctl.signal.aborted
-          ? "Stopped. A request already sent to the provider may still be billed."
-          : "Connection interrupted. Check provider usage before retrying.",
+          ? t("本次查询已取消。", "Review cancelled.")
+          : t(
+              "连接中断或报告不完整，请重试。",
+              "Connection interrupted or report incomplete. Retry when ready.",
+            ),
       );
     } finally {
-      setStatus("");
+      if (paid)
+        fail((old) =>
+          old
+            ? old +
+              " " +
+              t(
+                "再次提交前请核对服务商用量。",
+                "Check provider usage before retrying.",
+              )
+            : "",
+        );
+      setStage("");
       active.current = null;
     }
   }
-  return (
-    <div className="wrap online">
-      {!sample && (
-        <div className="eyebrow">
-          <Guardian size={32} /> FinRisk · Public filings
+  const r = saved?.report,
+    f = r?.filing;
+  const message = {
+    checking: t("正在检查查询服务…", "Checking availability…"),
+    ready: "",
+    offline: t(
+      "暂时无法连接查询服务，可直接查看存档样例。",
+      "Live service unavailable. Explore an archived sample.",
+    ),
+    config: t(
+      "服务尚未配置 SEC 联系信息，样例可正常使用。",
+      "SEC access is not configured. Samples are available.",
+    ),
+    version: t(
+      "网页和查询服务版本不匹配，请稍后重试。",
+      "The website and review service versions differ.",
+    ),
+  }[service];
+  const search = (
+    <>
+      {!ready && (
+        <div className="service" role="status">
+          {message}{" "}
+          {service !== "checking" && (
+            <button onClick={() => retry(attempt + 1)}>
+              {t("重试", "Retry")}
+            </button>
+          )}
         </div>
       )}
-      <h1>{sample ? "Company reports" : "Analyze a company"}</h1>
-      {sample ? (
-        <div className="downloads">
-          <button
-            aria-pressed={example === "apple"}
-            onClick={() => selectExample("apple")}
-          >
-            Apple
+      <CompanySearch
+        ready={ready}
+        busy={busy}
+        run={(company) => send({ company, year: null })}
+      />
+      <div className="progress" role="status">
+        {stage ? (
+          zh ? (
+            stages[stage] || stage
+          ) : (
+            stage
+          )
+        ) : saved && !error ? (
+          <span className="sr">
+            {t("已生成报告", "Report ready")} · {r?.assessment.company} ·{" "}
+            {f?.period}
+          </span>
+        ) : null}
+        {busy && (
+          <button onClick={() => active.current?.abort()}>
+            {t("取消", "Cancel")}
           </button>
-          <button
-            aria-pressed={example === "home-depot"}
-            onClick={() => selectExample("home-depot")}
-          >
-            Home Depot
-          </button>
-          <Link href="/analyze">Run a new analysis →</Link>
-        </div>
-      ) : (
-        <div className="entry">
-          <form autoComplete="off" onSubmit={submit}>
-            <fieldset disabled={!ready || !!status}>
-              <label>
-                Company name or ticker
-                <input
-                  name="company"
-                  required
-                  maxLength={100}
-                  placeholder="AAPL"
-                />
-              </label>
-              <label>
-                Reporting period
-                <select name="year">
-                  <option value="">Latest available annual filing</option>
-                  {Array.from(
-                    { length: 6 },
-                    (_, i) => new Date().getFullYear() - i,
-                  ).map((y) => (
-                    <option key={y} value={y}>
-                      Year ended in {y}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Model provider
-                <select
-                  value={provider}
-                  onChange={(e) => {
-                    if (key.current) key.current.value = "";
-                    setProvider(e.target.value);
-                  }}
-                >
-                  <option value="openai">OpenAI</option>
-                  <option value="deepseek">DeepSeek</option>
-                </select>
-              </label>
-              <label>
-                {provider === "openai" ? "OpenAI" : "DeepSeek"} API Key
-                <input
-                  ref={key}
-                  type="password"
-                  autoComplete="off"
-                  required
-                  maxLength={303}
-                  placeholder="Enter your API key"
-                />
-              </label>
-              <small>
-                FinRisk forwards your key to the selected provider for one
-                billable review. The field clears on submission.
-              </small>
-              <button className="primary" type="submit">
-                Analyze company
-              </button>
-            </fieldset>
-            {status && (
-              <button type="button" onClick={() => active.current?.abort()}>
-                Cancel
-              </button>
+        )}
+      </div>
+      {error && (
+        <div ref={alert} role="alert" tabIndex={-1}>
+          {error}{" "}
+          {saved &&
+            t(
+              "下方仍为上次成功的报告。",
+              "Your previous report is still available below.",
             )}
-          </form>
-          <aside>
-            {error && <p role="alert">{error}</p>}
-            <h3>Inside the report</h3>
+        </div>
+      )}
+    </>
+  );
+  return (
+    <div className="wrap online">
+      {saved && r && f ? (
+        <>
+          <div className="compact">{search}</div>
+          {basic && (
+            <button
+              className="restore"
+              disabled={busy}
+              onClick={() => {
+                openReport(basic);
+              }}
+            >
+              {t("返回本期基础报告", "Return to the basic report")}
+            </button>
+          )}
+          <AnnualReport
+            saved={saved}
+            key={r.id}
+            recent={
+              history.length > 0 ? (
+                <Recent
+                  current={saved}
+                  history={history}
+                  open={openReport}
+                  clear={() => setRecent([saved])}
+                  busy={busy}
+                />
+              ) : null
+            }
+            period={
+              f.available_periods &&
+              f.available_periods.length > 1 && (
+                <label className="period">
+                  {t("切换截止日期", "Period end")}
+                  <select
+                    disabled={busy}
+                    value={f.period}
+                    onChange={(e) =>
+                      send({
+                        company: f.cik,
+                        year: Number(e.target.value.slice(0, 4)),
+                      })
+                    }
+                  >
+                    {f.available_periods.map((date) => (
+                      <option key={date}>{date}</option>
+                    ))}
+                  </select>
+                </label>
+              )
+            }
+          >
+            <OptionalAI key={r.id} r={r} busy={busy} send={send} />
+          </AnnualReport>
+        </>
+      ) : (
+        <div className="start">
+          <div className="introSearch">
+            <div className="eyebrow">
+              {t("SEC 公开年报", "SEC annual filings")}
+            </div>
+            <h1>
+              {t("读懂一家公司的年报", "Understand a company’s annual report")}
+            </h1>
             <p>
-              Compare annual results, inspect liquidity and debt, and check
-              management’s statements against SEC evidence.
+              {t(
+                "对比两年财务数据，找出值得复核的问题，直接核对年报原文。",
+                "Compare two years, spot risks and trace each figure back to the filing.",
+              )}
             </p>
-            <Link href="/examples">View a complete sample →</Link>
+            {search}
             <p className="fine">
-              Reports stay in this tab. Download before leaving or starting
-              another review.
+              {t(
+                "免注册、免密钥 · 最新 10-K · 美元 / US GAAP",
+                "No account or API key · Latest 10-K · US GAAP · USD",
+              )}
             </p>
+            <div className="try">
+              <b>{t("先看完整样例", "Explore a saved report")}</b>
+              <ExampleLinks />
+            </div>
+          </div>
+          <aside className="spotlight">
+            <div className="spotTop">
+              <b>Apple Inc.</b>
+              <span>AAPL · 10-K</span>
+            </div>
+            <h2>
+              {t(
+                "经营现金流涨了 " + a.growth + "%，短期资金还紧吗？",
+                "Cash flow rose " +
+                  a.growth +
+                  "%. Is there room to pay the bills?",
+              )}
+            </h2>
+            <small>
+              {t("经营现金流，十亿美元", "Operating cash flow, USD billions")}
+            </small>
+            <div className="bars">
+              {[
+                [a.priorDate.slice(0, 4), a.prior.toFixed(2)],
+                [a.date.slice(0, 4), a.current.toFixed(2)],
+              ].map(([year, num]) => (
+                <div key={year}>
+                  <span>{year}</span>
+                  <span>
+                    <i
+                      style={{
+                        width:
+                          (Number(num) / Math.max(a.prior, a.current)) * 100 +
+                          "%",
+                      }}
+                    />
+                  </span>
+                  <b>{num}</b>
+                </div>
+              ))}
+            </div>
+            <p>
+              {t(
+                "截至 " +
+                  a.date +
+                  "，每 1 美元流动负债对应约 " +
+                  a.ratio +
+                  " 美元流动资产。",
+                "On " +
+                  a.date +
+                  ", Apple held $" +
+                  a.ratio +
+                  " in current assets for every $1 of current liabilities.",
+              )}
+            </p>
+            <Link href="/examples?company=apple&focus=LIQ_002">
+              {t("核对苹果的流动比率", "Inspect Apple’s liquidity")} →
+            </Link>
           </aside>
         </div>
       )}
-      <p role="status">{sample && !r && !error ? "Loading report…" : status}</p>
-      {sample && error && <p role="alert">{error}</p>}
-      {r && (
-        <Result
-          r={r}
-          files={files}
-          key={r.id}
-          example={sample ? example : undefined}
-        />
-      )}
     </div>
   );
+}
+export function Online(props: { sample: true } | { featured: Featured }) {
+  return "sample" in props ? <Examples /> : <Live featured={props.featured} />;
 }
