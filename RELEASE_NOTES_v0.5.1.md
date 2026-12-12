@@ -1,6 +1,6 @@
 # FinRisk v0.5.1 candidate
 
-This branch has no release tag or published images. The saved examples, certificates and historical research outputs retain their original runtime identities.
+This branch has no release tag or published images. The Apple and Home Depot samples, their certificates and historical research outputs retain their original runtime identities.
 
 ## Financial evidence
 
@@ -17,4 +17,4 @@ Searchable PDF rows with unmatched columns require review. Turnover and returns 
 
 ## Review boundaries
 
-The interface puts financial questions, comparative figures and sources first. Research tools remain accessible separately. Quote checks reject unsupported amounts and flag negated or conditional risk disclosures conservatively. Lexical checks can miss nuances and may withhold valid statements. Human interpretation remains necessary. Scores, rule thresholds, calibration and E5 authorization policy are unchanged.
+The interface puts financial questions, comparative figures and sources first. Public reviews now clear the provider key on every submission. The synthetic workbench and Intel sample report have been regenerated against this candidate. Research tools remain accessible separately. Quote checks reject unsupported amounts and flag negated or conditional risk disclosures conservatively. Lexical checks can miss nuances and may withhold valid statements. Human interpretation remains necessary. Scoring weights, rule thresholds, calibration and E5 authorization policy are unchanged. Corrected inputs and claim checks can change individual scores.

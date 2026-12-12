@@ -2,71 +2,22 @@
 import Link from "next/link";
 import { useEffect, useState, useRef, FormEvent } from "react";
 import { Guardian } from "./Guardian";
-import { bytes, readAnnual } from "../lib/annual.mjs";
+import {
+  bytes,
+  readAnnual,
+  comparisonSources,
+  reviewPriorities,
+  ruleEvidence,
+  type AnnualReport as Report,
+} from "../lib/annual.mjs";
 import { release } from "../lib/project";
 import "./online.css";
 type Files = Record<string, string>;
-type Report = {
-  id: string;
-  filing: {
-    url: string;
-    period: string;
-    previous: { period: string } | null;
-    form: string;
-    accession: string;
-    cik: string;
-    model: string;
-    narrative: string;
-    requests: number;
-    reported_tokens: number | null;
-    facts: {
-      concept: string;
-      amount: number;
-      unit: string;
-      end: string;
-      context: string | null;
-      url: string;
-    }[];
-    conflicting_facts: string[];
-    amendments: { url: string; filed: string }[];
-    changed_comparatives: string[];
-    derivations: string[];
-  };
-  assessment: {
-    company: string;
-    proposed_decision: string;
-    final_decision: string;
-    assurance: { assurance_status: string; reason_codes: string[] };
-    triggered_rules: {
-      rule_id: string;
-      severity: string;
-      rationale: string;
-      evidence: string[];
-    }[];
-    models: {
-      name: string;
-      output: number | null;
-      interpretation: string;
-      applicability: string;
-    }[];
-    metrics: Record<
-      string,
-      { value: number | null; formula: string; missing_reason: string }
-    >;
-  };
-  certificate: {
-    created_at: string;
-    policy_version: string;
-    certificate_hash: string;
-    agent_trace: unknown;
-  };
-  management: { coverage: number; total: number; findings: string[] };
-  overview: string[][];
-  disclosures: {
-    claim: string;
-    evidence: { page: number; source_text: string };
-  }[];
-  excerpts: { topic: string; page: number; text: string }[];
+const reasons: Record<string, string> = {
+  EVIDENCE_FRAGILITY_HIGH: "The outcome depends on a small set of evidence.",
+  DISTRIBUTION_VALIDITY_UNKNOWN:
+    "It is unclear whether the reference data fits this company.",
+  ASSURANCE_POLICY_UNCALIBRATED: "The decision policy is uncalibrated.",
 };
 const names = {
   pdf: "PDF report",
@@ -74,6 +25,98 @@ const names = {
   json: "Analysis JSON",
   certificate: "Certificate JSON",
 };
+function Comparison({ report }: { report: Report }) {
+  const { filing, assessment } = report;
+  return (
+    <section className="comparison" aria-label="Financial overview">
+      <div className="columnLabels" aria-hidden="true">
+        <span>Indicator</span>
+        <span>{filing.period}</span>
+        <span>{filing.previous?.period ?? "Previous"}</span>
+        <span>Change</span>
+      </div>
+      {report.overview.map(([label, current, prior, delta]) => {
+        const key = label.toLowerCase().replaceAll(" ", "_");
+        const metric = assessment.metrics[key];
+        const currency = current.endsWith(" USD m");
+        const growth = assessment.metrics[key + "_growth"]?.value;
+        const facts = comparisonSources(report, key, prior !== "—");
+        return (
+          <details key={key}>
+            <summary>
+              <span>
+                {label}
+                {currency && <small> · USD m</small>}
+              </span>
+              <span>
+                <span className="sr">{filing.period} </span>
+                {current.replace(" USD m", "")}
+              </span>
+              <span>
+                <span className="sr">
+                  {filing.previous?.period ?? "Previous"}{" "}
+                </span>
+                {prior.replace(" USD m", "")}
+              </span>
+              <span>
+                <span className="sr">Change </span>
+                {delta.replace(" USD m", "")}
+              </span>
+            </summary>
+            <div className="sourcePanel">
+              {metric && <p>{metric.formula.replaceAll("_", " ")}</p>}
+              {key === "total_debt" &&
+                filing.derivations
+                  .filter((line) => line.includes("debt"))
+                  .map((line) => <p key={line}>{line.replaceAll("_", " ")}</p>)}
+              {growth != null && prior !== "—" && (
+                <p>
+                  Year-over-year change <b>{(growth * 100).toFixed(1)}%</b>
+                </p>
+              )}
+              {facts.length === 0 && (
+                <p>No matching source amount available.</p>
+              )}
+              {facts.map((fact, i) => (
+                <div className="fact" key={i}>
+                  <time>{fact.end}</time>
+                  <div>
+                    <a href={fact.url}>{fact.concept}</a>
+                    <small>
+                      {fact.context
+                        ? "Inline XBRL · " + fact.context
+                        : "SEC Company Facts · Unmatched"}
+                    </small>
+                  </div>
+                  <b>
+                    {fact.amount.toLocaleString("en-US")} {fact.unit}
+                  </b>
+                </div>
+              ))}
+            </div>
+          </details>
+        );
+      })}
+    </section>
+  );
+}
+
+function Finding({
+  rule,
+}: {
+  rule: Report["assessment"]["triggered_rules"][number];
+}) {
+  return (
+    <div className="finding">
+      <b>{rule.rationale}</b>
+      <p>{ruleEvidence(rule.evidence)}</p>
+      <small>
+        {rule.rule_id} · {rule.severity} priority
+      </small>
+    </div>
+  );
+}
+
 function Result({
   r,
   files,
@@ -84,6 +127,8 @@ function Result({
   example?: string;
 }) {
   const { assessment: a, filing: f, management: m, certificate: c } = r;
+  const priorities = reviewPriorities(a.triggered_rules);
+  const remaining = a.triggered_rules.filter((x) => !priorities.includes(x));
   function save(k: string) {
     const link = document.createElement("a");
     const url = !example
@@ -112,7 +157,43 @@ function Result({
         Annual review · {f.form} · {f.period}
       </div>
       <h2>{a.company}</h2>
-      <p>
+      <div className="brief">
+        <div>
+          <h3>Review priorities</h3>
+          {priorities.map((rule) => (
+            <Finding key={rule.rule_id} rule={rule} />
+          ))}
+          {!priorities.length && (
+            <p>No rule triggered on the available inputs.</p>
+          )}
+          {remaining.length > 0 && (
+            <details>
+              <summary>Other findings ({remaining.length})</summary>
+              {remaining.map((rule) => (
+                <Finding key={rule.rule_id} rule={rule} />
+              ))}
+            </details>
+          )}
+        </div>
+        <aside>
+          <div className="eyebrow">Final decision</div>
+          <h3>{a.final_decision.replaceAll("_", " ")}</h3>
+          <ul>
+            {a.assurance.reason_codes.map((code) => (
+              <li key={code}>
+                {reasons[code] ?? code.toLowerCase().replaceAll("_", " ")}
+              </li>
+            ))}
+          </ul>
+          <small>
+            {m.coverage} of {m.total} core indicators available
+            <br />
+            {f.facts.filter((x) => x.context).length} of {f.facts.length}{" "}
+            amounts matched to Inline XBRL
+          </small>
+        </aside>
+      </div>
+      <p className="fine">
         <a href={f.url}>SEC filing {f.accession}</a> · CIK {f.cik} · Reviewed{" "}
         {c.created_at.slice(0, 10)}
       </p>
@@ -123,71 +204,34 @@ function Result({
           </button>
         ))}
       </div>
-      <div className="brief">
-        <div>
-          <h3>Executive summary</h3>
-          <p>{m.findings.join(" ")}</p>
-        </div>
-        <aside>
-          <b>{a.final_decision}</b>
-          <p>
-            {m.coverage} of {m.total} core indicators available
-            <br />
-            {f.facts.filter((x) => x.context).length} of {f.facts.length}{" "}
-            amounts matched to Inline XBRL
-          </p>
-        </aside>
-      </div>
       <h3>Financial overview</h3>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Indicator</th>
-              <th>{f.period}</th>
-              <th>{f.previous?.period ?? "Previous"}</th>
-              <th>Change</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.overview.map((row) => (
-              <tr key={row[0]}>
-                {row.map((v, i) => (
-                  <td key={i}>{v}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
       <p className="fine">
-        USD m denotes millions. Margin changes are in percentage points. A dash
-        marks unavailable or non-comparable data. Turnover days use average
-        balances.
+        Open an indicator to see source amounts. USD m means millions, pp means
+        percentage points and a dash marks a missing or non-comparable figure.
+        Turnover days use ending balances if opening balances are missing.
       </p>
-      <h3>Risk findings</h3>
-      {a.triggered_rules.map((x) => (
-        <div className="finding" key={x.rule_id}>
-          <b>{x.rationale}</b>
-          <p>
-            {x.severity} priority · {x.rule_id} · {x.evidence.join(" · ")}
+      <Comparison report={r} />
+      <details>
+        <summary>Year-over-year highlights</summary>
+        <ul>
+          {m.findings.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </details>
+      <details>
+        <summary>Financial screens ({a.models.length})</summary>
+        {a.models.map((x) => (
+          <p key={x.name}>
+            <b>
+              {x.name} {x.output ?? "—"}
+            </b>{" "}
+            · {x.interpretation}
+            <br />
+            <small>{x.applicability}</small>
           </p>
-        </div>
-      ))}
-      {!a.triggered_rules.length && (
-        <p>No rule triggered on the available inputs.</p>
-      )}
-      <h3>Financial screens</h3>
-      {a.models.map((x) => (
-        <p key={x.name}>
-          <b>
-            {x.name} {x.output ?? "—"}
-          </b>{" "}
-          · {x.interpretation}
-          <br />
-          <small>{x.applicability}</small>
-        </p>
-      ))}
+        ))}
+      </details>
       <h3>Disclosure review</h3>
       <p>
         {f.model === "disabled"
@@ -226,16 +270,12 @@ function Result({
           <blockquote>{q.text}</blockquote>
         </details>
       ))}
-      <h3>Decision and evidence</h3>
+      <h3>Evidence checks</h3>
       <p>
         Proposal <b>{a.proposed_decision}</b> · Assurance{" "}
-        <b>{a.assurance.assurance_status}</b> · Final <b>{a.final_decision}</b>
+        <b>{a.assurance.assurance_status}</b>
       </p>
-      <p>
-        {a.assurance.reason_codes
-          .map((x) => x.toLowerCase().replace(/_/g, " "))
-          .join(" · ")}
-      </p>
+      <p className="fine">{a.assurance.reason_codes.join(" · ")}</p>
       {f.amendments.map((x) => (
         <p key={x.url}>
           <a href={x.url}>Check amendment filed {x.filed}</a>
@@ -297,8 +337,7 @@ export function Online({ sample = false }: { sample?: boolean }) {
     [files, setFiles] = useState<Files>({}),
     [provider, setProvider] = useState("openai"),
     [status, setStatus] = useState(""),
-    [error, setError] = useState(""),
-    [keep, setKeep] = useState(false);
+    [error, setError] = useState("");
   const active = useRef<AbortController | null>(null),
     key = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -320,15 +359,22 @@ export function Online({ sample = false }: { sample?: boolean }) {
         if (sample) setR(data);
         else if (
           data.ready &&
-          "v" + data.version === release &&
+          "v" + data.runtime === release &&
           (location.protocol === "https:" || location.hostname === "127.0.0.1")
         )
           setReady(true);
-        else setError("Live review is unavailable. Read a saved report below.");
+        else
+          setError(
+            "Live review is unavailable for this version. You can still explore sample reports.",
+          );
       })
       .catch(() => {
         if (!ctl.signal.aborted)
-          setError("Could not reach the review service. Reload to retry.");
+          setError(
+            sample
+              ? "Could not load the report. Reload to retry."
+              : "Could not reach the live review service. Sample reports are still available.",
+          );
       });
     return () => {
       ctl.abort();
@@ -343,6 +389,11 @@ export function Online({ sample = false }: { sample?: boolean }) {
     window.addEventListener("pagehide", clear);
     return () => window.removeEventListener("pagehide", clear);
   }, []);
+  function selectExample(slug: string) {
+    if (slug === example) return;
+    setR(undefined);
+    setExample(slug);
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!ready || active.current || !key.current) return;
@@ -360,7 +411,7 @@ export function Online({ sample = false }: { sample?: boolean }) {
         provider,
         key: key.current.value.trim(),
       });
-      if (!keep) key.current.value = "";
+      key.current.value = "";
       const res = await fetch("/api/online", {
         method: "POST",
         headers: {
@@ -397,72 +448,32 @@ export function Online({ sample = false }: { sample?: boolean }) {
   }
   return (
     <div className="wrap online">
-      <div className="eyebrow">
-        <Guardian size={32} /> FinRisk · Public filings
-      </div>
+      {!sample && (
+        <div className="eyebrow">
+          <Guardian size={32} /> FinRisk · Public filings
+        </div>
+      )}
       <h1>{sample ? "Company reports" : "Analyze a company"}</h1>
       {sample ? (
         <div className="downloads">
           <button
             aria-pressed={example === "apple"}
-            onClick={() => setExample("apple")}
+            onClick={() => selectExample("apple")}
           >
             Apple
           </button>
           <button
             aria-pressed={example === "home-depot"}
-            onClick={() => setExample("home-depot")}
+            onClick={() => selectExample("home-depot")}
           >
             Home Depot
           </button>
-          <Link href="/certificates">Insufficient evidence</Link>
           <Link href="/analyze">Run a new analysis →</Link>
         </div>
       ) : (
         <div className="entry">
           <form autoComplete="off" onSubmit={submit}>
             <fieldset disabled={!ready || !!status}>
-              <label>
-                Model provider
-                <select
-                  value={provider}
-                  onChange={(e) => {
-                    if (key.current) key.current.value = "";
-                    setKeep(false);
-                    setProvider(e.target.value);
-                  }}
-                >
-                  <option value="openai">OpenAI</option>
-                  <option value="deepseek">DeepSeek</option>
-                </select>
-              </label>
-              <label>
-                {provider === "openai" ? "OpenAI" : "DeepSeek"} API Key
-                <input
-                  ref={key}
-                  type="password"
-                  autoComplete="off"
-                  required
-                  maxLength={303}
-                  placeholder="Enter your API key"
-                />
-              </label>
-              <small>
-                FinRisk forwards your key to the selected provider for one
-                billable review. It isn’t saved in the report or on the server.
-              </small>
-              <label className="retain">
-                <input
-                  type="checkbox"
-                  checked={keep}
-                  onChange={(e) => {
-                    setKeep(e.target.checked);
-                    if (!e.target.checked && key.current)
-                      key.current.value = "";
-                  }}
-                />{" "}
-                Keep key on this page for another company
-              </label>
               <label>
                 Company name or ticker
                 <input
@@ -486,6 +497,34 @@ export function Online({ sample = false }: { sample?: boolean }) {
                   ))}
                 </select>
               </label>
+              <label>
+                Model provider
+                <select
+                  value={provider}
+                  onChange={(e) => {
+                    if (key.current) key.current.value = "";
+                    setProvider(e.target.value);
+                  }}
+                >
+                  <option value="openai">OpenAI</option>
+                  <option value="deepseek">DeepSeek</option>
+                </select>
+              </label>
+              <label>
+                {provider === "openai" ? "OpenAI" : "DeepSeek"} API Key
+                <input
+                  ref={key}
+                  type="password"
+                  autoComplete="off"
+                  required
+                  maxLength={303}
+                  placeholder="Enter your API key"
+                />
+              </label>
+              <small>
+                FinRisk forwards your key to the selected provider for one
+                billable review. The field clears on submission.
+              </small>
               <button className="primary" type="submit">
                 Analyze company
               </button>
@@ -497,6 +536,7 @@ export function Online({ sample = false }: { sample?: boolean }) {
             )}
           </form>
           <aside>
+            {error && <p role="alert">{error}</p>}
             <h3>Inside the report</h3>
             <p>
               Compare annual results, inspect liquidity and debt, and check
@@ -510,19 +550,14 @@ export function Online({ sample = false }: { sample?: boolean }) {
           </aside>
         </div>
       )}
-      <p role="status">{status}</p>
-      {error && <p role="alert">{error}</p>}
+      <p role="status">{sample && !r && !error ? "Loading report…" : status}</p>
+      {sample && error && <p role="alert">{error}</p>}
       {r && (
         <Result
           r={r}
           files={files}
-          example={
-            sample
-              ? r.filing.cik === "0000320193"
-                ? "apple"
-                : "home-depot"
-              : undefined
-          }
+          key={r.id}
+          example={sample ? example : undefined}
         />
       )}
     </div>

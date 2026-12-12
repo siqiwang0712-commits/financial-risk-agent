@@ -5,19 +5,17 @@ export function Frontier({
   robust,
   q,
   limit,
-  dark = false,
 }: {
   known: Series;
   robust: Series;
   q: number;
   limit: number;
-  dark?: boolean;
 }) {
-  const ink = dark ? "#f3f8f4" : "#18372f",
-    muted = dark ? "#c1d6ce" : "#425f54",
-    grid = dark ? "#416058" : "#cedbd4";
-  const green = dark ? "#9de9c5" : "#17674f",
-    ochre = dark ? "#f3bc78" : "#a45019";
+  const ink = "#18372f",
+    muted = "#425f54",
+    grid = "#cedbd4";
+  const green = "#17674f",
+    ochre = "#a45019";
   const x = (v: number) => 48 + 392 * v,
     y = (v: number) => 238 - (184 * v) / limit;
   const point = (s: Series) => [x(s.ceiling), y(s.price * s.ceiling)];
@@ -37,7 +35,7 @@ export function Frontier({
         Solid line: one policy across the interval. Dashed line: known dependence at the upper
         endpoint. Lines end at the maximum feasible coverage.
       </desc>
-      <rect width="466" height="304" fill={dark ? "#102e27" : "#ffffff"} />
+      <rect width="466" height="304" fill="#ffffff" />
       <text x="2" y="17" fill={muted}>
         Expected fee (units)
       </text>
@@ -84,7 +82,7 @@ export function Frontier({
                 r={i ? 3.8 : 5.8}
                 stroke={color}
                 strokeWidth="2"
-                fill={dark ? "#102e27" : "white"}
+                fill="white"
               />
             )}
           </g>

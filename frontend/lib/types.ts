@@ -8,7 +8,7 @@
 
 export type Decision = "PASS" | "FLAG" | "REVIEW" | "ABSTAIN";
 export type Severity = "critical" | "high" | "moderate" | "low" | "very_low" | "unknown";
-export type VerificationStatus = "verified" | "unverified" | "located" | "rejected";
+export type VerificationStatus = "verified" | "unverified" | "located" | "derived" | "rejected";
 
 export interface Evidence {
   source?: string | null;

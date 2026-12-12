@@ -4,7 +4,7 @@ import { PageIntro } from "../../components/PageIntro";
 import { Copy } from "../../components/Actions";
 export const metadata = pageInfo(
   "/developers",
-  "Install FinRisk, run the Python SDK offline and reproduce results from the research branch.",
+  "Install FinRisk, run the Python SDK offline and reproduce results from the project branch.",
 );
 const sdk = `from finrisk.assurance.sdk import robust_pair
 
@@ -20,7 +20,7 @@ export default function Page() {
       <section id="workspace">
         <h2>Private workspace</h2>
         <p>
-          Start in the repository root on the v0.5 branch. Use Python 3.11 or
+          Start in the repository root on the v0.5.1 branch. Use Python 3.11 or
           3.12, Node 22 or 24 and Docker Compose for local PostgreSQL.
         </p>
         <pre>{`python -m pip install -c requirements.lock ".[postgres]"
@@ -37,7 +37,7 @@ python -m scripts.workspace --offline`}</pre>
         </a>
       </section>
       <section>
-        <h2>Install the research branch</h2>
+        <h2>Install the project branch</h2>
         <pre>{setup}</pre>
         <Copy text={setup} label="Copy commands" />
         <p>

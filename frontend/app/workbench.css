@@ -202,7 +202,7 @@
   color: var(--error);
 }
 .work .warn,
-.review {
+.work .review {
   color: var(--warning);
 }
 .work .ok {

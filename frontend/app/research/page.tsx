@@ -31,6 +31,7 @@ export default function Research() {
         <a href="#race">RACE results</a>
         <a href="#e4">Historical E4</a>
         <a href="#replication">Reproduction</a>
+        <a href="#tools">Interactive tools</a>
       </nav>
       <section className="spread" id="theory">
         <div>
@@ -180,6 +181,15 @@ export default function Research() {
             <a href={source + "research/e4r_automated_robustness/README.md"}>E4-R analyses</a>
           </div>
         </div>
+      </section>
+      <section id="tools">
+        <h2>Interactive tools</h2>
+        <nav className="crosslinks" aria-label="Interactive tools">
+          <Link href="/lab">Research lab</Link>
+          <Link href="/benchmark">FinRiskBench</Link>
+          <Link href="/filings">Filing audit</Link>
+          <Link href="/certificates">Certificate explorer</Link>
+        </nav>
       </section>
       <section id="replication">
         <h2>Reproduce the results</h2>

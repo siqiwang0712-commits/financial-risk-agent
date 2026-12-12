@@ -3,7 +3,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { AppHeader } from "../components/AppHeader";
 import { Guardian } from "../components/Guardian";
-import { origin, source, routes, release } from "../lib/project";
+import { origin, source, release } from "../lib/project";
 import "./styles.css";
 import "./forms.css";
 import "./lab.css";
@@ -60,15 +60,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <Guardian size={37} />
                 FinRisk
               </div>
-              <p>Evidence-Constrained Decision Intelligence</p>
+              <p>Financial review with filing evidence</p>
               <Link href="/status">FinRisk {release}</Link>
             </div>
-            <nav aria-label="All pages">
-              {Object.entries(routes).map(([path, name]) => (
-                <Link key={path} href={path}>
-                  {name}
-                </Link>
-              ))}
+            <nav aria-label="Resources">
+              <Link href="/analyze">Analyze</Link>
+              <Link href="/examples">Examples</Link>
+              <Link href="/workbench">Workspace</Link>
+              <Link href="/research">Research</Link>
+              <Link href="/developers">Developers</Link>
+              <Link href="/status">Project status</Link>
             </nav>
             <div className="smallprint">
               <span>Heuristic policy · Uncalibrated risk index</span>

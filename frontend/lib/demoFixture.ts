@@ -13,13 +13,13 @@ export interface DemoFixture {
 }
 
 export const DEMO_FIXTURE: DemoFixture = {
-  "generatedBy": "FinRisk v0.5.0 Assurance Runtime (deterministic offline provider)",
+  "generatedBy": "FinRisk v0.5.1 Assurance Runtime (deterministic offline provider)",
   "sourceFixture": "examples/synthetic_company.json",
   "sourceFiling": "research/results/public_v1/summary.json",
   "notice": "Bundled offline sample. The assessment is a real pipeline output for the repository's synthetic fixture - not a real issuer, and not a live run. The Assurance policy is HEURISTIC and UNCALIBRATED; automation is withheld.",
   "pilot": {
     "snapshot": "v0.3.0 frozen public pilot",
-    "runtime": "v0.5.0",
+    "runtime": "v0.5.1",
     "annotation_status": "single-reviewer pilot; not a definitive financial-risk benchmark",
     "benchmark_evidence_coverage": 0.5833,
     "rows": [
@@ -135,7 +135,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "phase": "analyze",
           "tool": "risk_rules",
           "status": "success",
-          "summary": "Produced 21 structured result(s)",
+          "summary": "Produced 20 structured result(s)",
           "evidence_ids": [],
           "error": null,
           "latency_ms": 0
@@ -168,7 +168,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "summary": "Produced 1 structured result(s)",
           "evidence_ids": [],
           "error": null,
-          "latency_ms": 1
+          "latency_ms": 0
         },
         {
           "step_id": "verification",
@@ -187,7 +187,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Current assets do not cover current liabilities.",
           "tool": "risk_rules",
           "rationale": "Configured rule LIQ_001 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -208,7 +208,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Liquidity cushion is thin.",
           "tool": "risk_rules",
           "rationale": "Configured rule LIQ_002 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -229,7 +229,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Liquid assets provide weak short-term coverage.",
           "tool": "risk_rules",
           "rationale": "Configured rule LIQ_003 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -250,7 +250,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Immediate cash coverage is limited.",
           "tool": "risk_rules",
           "rationale": "Configured rule LIQ_004 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -271,7 +271,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Negative working capital increases short-term funding pressure.",
           "tool": "risk_rules",
           "rationale": "Configured rule LIQ_005 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -292,7 +292,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Cash declined materially year over year.",
           "tool": "risk_rules",
           "rationale": "Configured rule LIQ_006 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -313,7 +313,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Deteriorating liquidity combines with rising refinancing pressure.",
           "tool": "risk_rules",
           "rationale": "Configured rule LIQ_007 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -358,7 +358,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Both cash reserves and operating cash generation weakened.",
           "tool": "risk_rules",
           "rationale": "Configured rule LIQ_008 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -391,7 +391,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Debt is high relative to book equity.",
           "tool": "risk_rules",
           "rationale": "Configured rule SOL_001 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -412,7 +412,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Operating earnings weakly cover interest expense.",
           "tool": "risk_rules",
           "rationale": "Configured rule SOL_004 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -433,7 +433,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Interest coverage has limited headroom.",
           "tool": "risk_rules",
           "rationale": "Configured rule SOL_005 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -454,7 +454,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Debt burden is high relative to EBITDA.",
           "tool": "risk_rules",
           "rationale": "Configured rule SOL_006 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -475,7 +475,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Gross margin contracted materially.",
           "tool": "risk_rules",
           "rationale": "Configured rule PRO_003 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -496,7 +496,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Free cash flow is negative.",
           "tool": "risk_rules",
           "rationale": "Configured rule CFL_002 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -517,7 +517,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Operating cash flow declined rapidly.",
           "tool": "risk_rules",
           "rationale": "Configured rule CFL_004 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -538,7 +538,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Positive earnings have not converted into free cash flow.",
           "tool": "risk_rules",
           "rationale": "Configured rule CFL_005 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -571,7 +571,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Cash conversion from reported earnings is weak.",
           "tool": "risk_rules",
           "rationale": "Configured rule CFL_007 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -592,7 +592,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Revenue and earnings rose while operating cash flow fell.",
           "tool": "risk_rules",
           "rationale": "Configured rule EQ_001 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -637,7 +637,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Receivables growth substantially outpaces revenue growth.",
           "tool": "risk_rules",
           "rationale": "Configured rule EQ_002 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -670,7 +670,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "reason": "Inventory growth outpaces sales and may indicate slowing demand.",
           "tool": "risk_rules",
           "rationale": "Configured rule EQ_003 triggered",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "evidence": [
             {
               "source": "deterministic",
@@ -697,27 +697,6 @@ export const DEMO_FIXTURE: DemoFixture = {
               "verification_status": "derived"
             }
           ]
-        },
-        {
-          "claim": "business_going_concern risk signal BUS_003",
-          "reason": "Operations depend materially on successful refinancing.",
-          "tool": "risk_rules",
-          "rationale": "Configured rule BUS_003 triggered",
-          "confidence": 0.9,
-          "evidence": [
-            {
-              "source": "Annual Report",
-              "document": "Annual Report",
-              "company": "Northstar Components (Synthetic)",
-              "period": "2025",
-              "page": 54,
-              "quote": "The company may pursue refinancing during the coming year",
-              "value": null,
-              "unit": null,
-              "confidence": 0.9,
-              "verification_status": "verified"
-            }
-          ]
         }
       ],
       "warnings": [],
@@ -726,27 +705,27 @@ export const DEMO_FIXTURE: DemoFixture = {
         "Missing inputs reduce evidence coverage; missing values were not treated as zero."
       ],
       "risk_score": 95.0,
-      "confidence": 0.9,
+      "confidence": 0.65,
       "confidence_semantics": "LEGACY_EVIDENCE_QUALITY_INDEX_NOT_PROBABILITY",
-      "evidence_coverage": 0.045,
+      "evidence_coverage": 0.0,
       "risk_severity": "critical",
       "risk_trajectory": "insufficient_history",
       "proposed_decision": "ABSTAIN",
       "decision": "ABSTAIN",
-      "model_disagreement": 0.435,
+      "model_disagreement": 0.427,
       "fusion": {
         "method": "hierarchical_escalation",
         "severity": "critical",
         "score": 95.0,
         "decision": "ABSTAIN",
-        "evidence_coverage": 0.045,
-        "decision_confidence": 0.9,
-        "disagreement": 0.435,
+        "evidence_coverage": 0.0,
+        "decision_confidence": 0.65,
+        "disagreement": 0.427,
         "drivers": [
           "liquidity"
         ],
         "rationale": "Coverage-aware non-compensatory fusion; the highest supported dimension is a monotonic floor and missing dimensions are excluded",
-        "evidence_quality": 0.9,
+        "evidence_quality": 0.65,
         "reliability": null,
         "reliability_status": "UNCALIBRATED",
         "reason_codes": [
@@ -779,9 +758,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "liquidity_coverage",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -817,9 +796,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "LIQ_003",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -855,9 +834,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "LIQ_004",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -893,9 +872,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "LIQ_006",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -933,9 +912,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "LIQ_008",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -971,9 +950,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "interest_coverage",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 63,
@@ -1009,9 +988,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "SOL_001",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 63,
@@ -1047,9 +1026,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "SOL_006",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 63,
@@ -1085,9 +1064,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "PRO_003",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 20,
@@ -1125,9 +1104,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "cash_deficit",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 45,
@@ -1163,9 +1142,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "CFL_004",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 45,
@@ -1201,9 +1180,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "CFL_007",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 45,
@@ -1243,9 +1222,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "EQ_001",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 56,
@@ -1283,9 +1262,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "EQ_002",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 56,
@@ -1323,9 +1302,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "EQ_003",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 56,
@@ -1337,76 +1316,6 @@ export const DEMO_FIXTURE: DemoFixture = {
               "computational_contribution": 56
             },
             "evidence_path_status": "UNVERIFIED",
-            "path": [
-              "document",
-              "evidence_span",
-              "fact",
-              "metric",
-              "rule/model",
-              "dimension",
-              "fusion",
-              "decision"
-            ]
-          },
-          {
-            "reason_code": "BUS_003",
-            "risk_domain": "business_going_concern",
-            "source_evidence": [
-              {
-                "document": "Annual Report",
-                "page": 54,
-                "source_text": "The company may pursue refinancing during the coming year",
-                "fiscal_year": 2025,
-                "confidence": 0.9,
-                "verified": true,
-                "verification_status": "verified",
-                "source": "Annual Report",
-                "company": null,
-                "period": "2025",
-                "quote": "The company may pursue refinancing during the coming year",
-                "value": null,
-                "unit": null
-              }
-            ],
-            "required_inputs": [
-              "refinancing_dependency"
-            ],
-            "input_provenance": {
-              "refinancing_dependency": [
-                {
-                  "document": "Annual Report",
-                  "page": 54,
-                  "source_text": "The company may pursue refinancing during the coming year",
-                  "fiscal_year": 2025,
-                  "confidence": 0.9,
-                  "verified": true,
-                  "verification_status": "verified",
-                  "source": "Annual Report",
-                  "company": null,
-                  "period": "2025",
-                  "quote": "The company may pursue refinancing during the coming year",
-                  "value": null,
-                  "unit": null
-                }
-              ]
-            },
-            "rule_or_model": "BUS_003",
-            "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
-            "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
-            "coverage": 1.0,
-            "disagreement": 0.435,
-            "fusion_contribution": {
-              "method": "hierarchical_escalation",
-              "dimension_score": 28,
-              "role": "supporting"
-            },
-            "decision_dependency": {
-              "proposed_decision": "ABSTAIN",
-              "risk_dimension": "business_going_concern",
-              "computational_contribution": 28
-            },
-            "evidence_path_status": "VERIFIED",
             "path": [
               "document",
               "evidence_span",
@@ -1463,7 +1372,7 @@ export const DEMO_FIXTURE: DemoFixture = {
             "fusion_version": "hierarchical_escalation:9776c631a261",
             "confidence": 0.9,
             "coverage": 0.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -1486,16 +1395,16 @@ export const DEMO_FIXTURE: DemoFixture = {
             ]
           }
         ],
-        "verified_path_count": 1,
-        "material_path_count": 17,
-        "proof_coverage": 0.059,
+        "verified_path_count": 0,
+        "material_path_count": 16,
+        "proof_coverage": 0.0,
         "initial_fusion_decision": "ABSTAIN",
         "failure_aware_proposal": "ABSTAIN",
         "failure_aware_decision": "ABSTAIN",
         "review_proposal": "ABSTAIN",
         "review_decision": "ABSTAIN",
         "final_decision": "ABSTAIN",
-        "assurance_certificate_hash": "759d6a8196c2eac4c4b37176eca4649e2cae2ab89b3ec5940632876c2080610c"
+        "assurance_certificate_hash": "103f832a026107494e7cf8d4e9ed58afa502e96efcbdc45cd1f28c62fca0ed94"
       },
       "role_review": {
         "analyst": [
@@ -1631,15 +1540,6 @@ export const DEMO_FIXTURE: DemoFixture = {
             "strength": "material",
             "evidence_path_ids": [
               "EQ_003"
-            ],
-            "model": null
-          },
-          {
-            "claim": "business_going_concern risk signal BUS_003",
-            "risk_domain": "business_going_concern",
-            "strength": "material",
-            "evidence_path_ids": [
-              "BUS_003"
             ],
             "model": null
           }
@@ -1817,14 +1717,14 @@ export const DEMO_FIXTURE: DemoFixture = {
               "message": "earnings_quality risk signal EQ_003"
             }
           ],
-          "checked_claims": 16
+          "checked_claims": 15
         },
         "recommended_decision": "REVIEW"
       },
       "epistemics": {
-        "evidence_coverage": 0.045,
-        "evidence_quality": 0.9,
-        "model_disagreement": 0.435,
+        "evidence_coverage": 0.0,
+        "evidence_quality": 0.65,
+        "model_disagreement": 0.427,
         "reliability": null,
         "calibration_status": "UNCALIBRATED",
         "probability": null
@@ -1837,8 +1737,8 @@ export const DEMO_FIXTURE: DemoFixture = {
           "risk_after": 0.0,
           "delta_risk": 0.0,
           "coverage_before": 0.0,
-          "coverage_after": 1.0,
-          "delta_coverage": 1.0,
+          "coverage_after": 0.0,
+          "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
           "delta_disagreement": 0.0,
@@ -1853,8 +1753,8 @@ export const DEMO_FIXTURE: DemoFixture = {
           "risk_before": 0.0,
           "risk_after": 53.8,
           "delta_risk": 53.8,
-          "coverage_before": 1.0,
-          "coverage_after": 1.0,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
@@ -1870,8 +1770,8 @@ export const DEMO_FIXTURE: DemoFixture = {
           "risk_before": 53.8,
           "risk_after": 53.8,
           "delta_risk": 0.0,
-          "coverage_before": 1.0,
-          "coverage_after": 1.0,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
@@ -1885,27 +1785,27 @@ export const DEMO_FIXTURE: DemoFixture = {
           "component": "LLM_narrative",
           "status": "executed",
           "risk_before": 53.8,
-          "risk_after": 53.0,
-          "delta_risk": -0.8,
-          "coverage_before": 1.0,
-          "coverage_after": 0.045,
-          "delta_coverage": -0.955,
+          "risk_after": 56.1,
+          "delta_risk": 2.3,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
+          "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
           "delta_disagreement": 0.0,
           "decision_changed": false,
-          "new_evidence": 2,
+          "new_evidence": 1,
           "latency_ms": 0,
           "estimated_cost_usd": 0.0
         },
         {
           "component": "Critic",
           "status": "executed",
-          "risk_before": 53.0,
-          "risk_after": 53.0,
+          "risk_before": 56.1,
+          "risk_after": 56.1,
           "delta_risk": 0.0,
-          "coverage_before": 0.045,
-          "coverage_after": 0.045,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
@@ -1918,34 +1818,34 @@ export const DEMO_FIXTURE: DemoFixture = {
         {
           "component": "Verifier",
           "status": "executed",
-          "risk_before": 53.0,
-          "risk_after": 53.0,
+          "risk_before": 56.1,
+          "risk_after": 56.1,
           "delta_risk": 0.0,
-          "coverage_before": 0.045,
-          "coverage_after": 0.045,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
           "delta_disagreement": 0.0,
           "decision_changed": false,
-          "new_evidence": 29,
+          "new_evidence": 28,
           "latency_ms": 0,
           "estimated_cost_usd": 0.0
         },
         {
           "component": "fusion",
           "status": "executed",
-          "risk_before": 53.0,
+          "risk_before": 56.1,
           "risk_after": 95.0,
-          "delta_risk": 42.0,
-          "coverage_before": 0.045,
-          "coverage_after": 0.045,
+          "delta_risk": 38.9,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
-          "disagreement_after": 0.435,
-          "delta_disagreement": 0.435,
+          "disagreement_after": 0.427,
+          "delta_disagreement": 0.427,
           "decision_changed": false,
-          "new_evidence": 17,
+          "new_evidence": 16,
           "latency_ms": 0,
           "estimated_cost_usd": 0.0
         },
@@ -1955,14 +1855,14 @@ export const DEMO_FIXTURE: DemoFixture = {
           "risk_before": 95.0,
           "risk_after": 95.0,
           "delta_risk": 0.0,
-          "coverage_before": 0.045,
-          "coverage_after": 0.059,
-          "delta_coverage": 0.014,
-          "disagreement_before": 0.435,
-          "disagreement_after": 0.435,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
+          "delta_coverage": 0.0,
+          "disagreement_before": 0.427,
+          "disagreement_after": 0.427,
           "delta_disagreement": 0.0,
           "decision_changed": false,
-          "new_evidence": 1,
+          "new_evidence": 0,
           "latency_ms": 0,
           "estimated_cost_usd": 0.0
         }
@@ -1973,48 +1873,25 @@ export const DEMO_FIXTURE: DemoFixture = {
         "automation_allowed": false,
         "assurance_status": "RESTRICTED",
         "evidence_assurance": {
-          "state": "PARTIAL",
-          "material_path_count": 17,
-          "verified_path_count": 1,
-          "coverage": 0.058824,
-          "verified_evidence_ids": [
-            "evidence_58466f281bbf3b983dae"
-          ],
-          "supported_claims": [
-            "BUS_003"
-          ],
+          "state": "INSUFFICIENT",
+          "material_path_count": 16,
+          "verified_path_count": 0,
+          "coverage": 0.0,
+          "verified_evidence_ids": [],
+          "supported_claims": [],
           "diagnostics": [
-            "Only part of the material decision path is verified."
+            "No material path has complete verified provenance."
           ]
         },
         "evidence_fragility": {
-          "state": "STABLE",
+          "state": "NOT_ESTIMABLE",
           "largest_single_evidence_impact": null,
           "decision_flip_count": 0,
-          "decision_flip_rate": 0.0,
-          "severity_change_count": 1,
-          "affected_dimensions": [
-            "business_going_concern"
-          ],
-          "affected_claims": [
-            "BUS_003"
-          ],
-          "ablations": [
-            {
-              "evidence_id": "evidence_58466f281bbf3b983dae",
-              "score_delta": null,
-              "severity_change": true,
-              "proposed_decision_change": false,
-              "final_decision_impact": false,
-              "recomputed_proposed_decision": "ABSTAIN",
-              "affected_dimensions": [
-                "business_going_concern"
-              ],
-              "affected_claims": [
-                "BUS_003"
-              ]
-            }
-          ]
+          "decision_flip_rate": null,
+          "severity_change_count": 0,
+          "affected_dimensions": [],
+          "affected_claims": [],
+          "ablations": []
         },
         "distribution_validity": {
           "state": "IN_REFERENCE",
@@ -2027,32 +1904,33 @@ export const DEMO_FIXTURE: DemoFixture = {
           "diagnostics": []
         },
         "decision_sufficient_evidence": {
-          "evidence_ids": [
-            "evidence_58466f281bbf3b983dae"
-          ],
-          "method": "EXACT",
-          "exact": true,
-          "preserves_proposed_decision": true,
-          "evaluated_subsets": 1,
+          "evidence_ids": [],
+          "method": "NOT_ESTIMABLE",
+          "exact": false,
+          "preserves_proposed_decision": false,
+          "evaluated_subsets": 0,
           "baseline_decision": "ABSTAIN"
         },
         "policy_status": "HEURISTIC_POLICY",
         "calibration_status": "UNCALIBRATED",
         "reason_codes": [
           "INSUFFICIENT_VERIFIED_EVIDENCE",
+          "EVIDENCE_FRAGILITY_NOT_ESTIMABLE",
           "RUNTIME_FAILURE_REQUIRES_REVIEW",
           "ASSURANCE_POLICY_UNCALIBRATED",
           "PROPOSED_DECISION_WITHHELD"
         ],
         "policy_version": "assurance-policy-v0.4.0-development",
         "policy_hash": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
-        "certificate_hash": "759d6a8196c2eac4c4b37176eca4649e2cae2ab89b3ec5940632876c2080610c",
+        "certificate_hash": "103f832a026107494e7cf8d4e9ed58afa502e96efcbdc45cd1f28c62fca0ed94",
         "diagnostics": {
           "authorization_blockers": [
             "evidence",
+            "fragility_unknown",
             "runtime_failure"
           ],
           "runtime_failures": [
+            "missing_evidence",
             "conflicting_evidence"
           ],
           "reliability": null,
@@ -2060,21 +1938,21 @@ export const DEMO_FIXTURE: DemoFixture = {
         }
       },
       "decision_certificate": {
-        "bundle_id": "bundle_8428fa48abc03b73cb01",
+        "bundle_id": "bundle_bf3bbdd2c3c46453e22e",
         "organization_id": "local",
         "entity_id": "Northstar Components (Synthetic)",
-        "created_at": "2026-12-07T15:12:09.791996+00:00",
+        "created_at": "2026-12-12T02:45:51.779270+00:00",
         "document_hashes": {
           "Annual Report": "4b04f86ed1c1757d9f6b5a73a5fd6a12aac55b6d275411faeb032fc4fcba5688"
         },
         "input_hash": "3511ad46222dcd978c78ba31533b84d1cf676f2036d70b61aad9ed5da3e38003",
-        "output_hash": "b0b48eb887b288dd95ac03a0d1c426e8ff0b5951ed380ec48578ee8fb18bdcf2",
+        "output_hash": "2d92add85c74c6518d8c604983882ffd44cd1cccf4330a406604c77333f60d03",
         "risk_state": {
           "score": 95.0,
           "severity": "critical",
           "trajectory": "insufficient_history",
-          "coverage": 0.045,
-          "confidence": 0.9
+          "coverage": 0.0,
+          "confidence": 0.65
         },
         "risk_delta": null,
         "evidence_paths": [
@@ -2091,9 +1969,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "liquidity_coverage",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -2129,9 +2007,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "LIQ_003",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -2167,9 +2045,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "LIQ_004",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -2205,9 +2083,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "LIQ_006",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -2245,9 +2123,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "LIQ_008",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -2283,9 +2161,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "interest_coverage",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 63,
@@ -2321,9 +2199,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "SOL_001",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 63,
@@ -2359,9 +2237,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "SOL_006",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 63,
@@ -2397,9 +2275,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "PRO_003",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 20,
@@ -2437,9 +2315,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "cash_deficit",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 45,
@@ -2475,9 +2353,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "CFL_004",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 45,
@@ -2513,9 +2391,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "CFL_007",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 45,
@@ -2555,9 +2433,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "EQ_001",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 56,
@@ -2595,9 +2473,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "EQ_002",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 56,
@@ -2635,9 +2513,9 @@ export const DEMO_FIXTURE: DemoFixture = {
             "rule_or_model": "EQ_003",
             "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
+            "confidence": 0.65,
             "coverage": 1.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 56,
@@ -2649,76 +2527,6 @@ export const DEMO_FIXTURE: DemoFixture = {
               "computational_contribution": 56
             },
             "evidence_path_status": "UNVERIFIED",
-            "path": [
-              "document",
-              "evidence_span",
-              "fact",
-              "metric",
-              "rule/model",
-              "dimension",
-              "fusion",
-              "decision"
-            ]
-          },
-          {
-            "reason_code": "BUS_003",
-            "risk_domain": "business_going_concern",
-            "source_evidence": [
-              {
-                "document": "Annual Report",
-                "page": 54,
-                "source_text": "The company may pursue refinancing during the coming year",
-                "fiscal_year": 2025,
-                "confidence": 0.9,
-                "verified": true,
-                "verification_status": "verified",
-                "source": "Annual Report",
-                "company": null,
-                "period": "2025",
-                "quote": "The company may pursue refinancing during the coming year",
-                "value": null,
-                "unit": null
-              }
-            ],
-            "required_inputs": [
-              "refinancing_dependency"
-            ],
-            "input_provenance": {
-              "refinancing_dependency": [
-                {
-                  "document": "Annual Report",
-                  "page": 54,
-                  "source_text": "The company may pursue refinancing during the coming year",
-                  "fiscal_year": 2025,
-                  "confidence": 0.9,
-                  "verified": true,
-                  "verification_status": "verified",
-                  "source": "Annual Report",
-                  "company": null,
-                  "period": "2025",
-                  "quote": "The company may pursue refinancing during the coming year",
-                  "value": null,
-                  "unit": null
-                }
-              ]
-            },
-            "rule_or_model": "BUS_003",
-            "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
-            "fusion_version": "hierarchical_escalation:9776c631a261",
-            "confidence": 0.9,
-            "coverage": 1.0,
-            "disagreement": 0.435,
-            "fusion_contribution": {
-              "method": "hierarchical_escalation",
-              "dimension_score": 28,
-              "role": "supporting"
-            },
-            "decision_dependency": {
-              "proposed_decision": "ABSTAIN",
-              "risk_dimension": "business_going_concern",
-              "computational_contribution": 28
-            },
-            "evidence_path_status": "VERIFIED",
             "path": [
               "document",
               "evidence_span",
@@ -2775,7 +2583,7 @@ export const DEMO_FIXTURE: DemoFixture = {
             "fusion_version": "hierarchical_escalation:9776c631a261",
             "confidence": 0.9,
             "coverage": 0.0,
-            "disagreement": 0.435,
+            "disagreement": 0.427,
             "fusion_contribution": {
               "method": "hierarchical_escalation",
               "dimension_score": 85,
@@ -3111,7 +2919,7 @@ export const DEMO_FIXTURE: DemoFixture = {
                 "prior": -8
               },
               "fiscal_year": 2025,
-              "missing_reason": "Denominator is zero.",
+              "missing_reason": "Growth requires a positive prior value.",
               "source_refs": []
             },
             "total_debt_growth": {
@@ -3649,56 +3457,6 @@ export const DEMO_FIXTURE: DemoFixture = {
                 "inventory_growth": [],
                 "revenue_growth": []
               }
-            },
-            {
-              "rule_id": "BUS_003",
-              "category": "business_going_concern",
-              "severity": "high",
-              "score_delta": 18,
-              "rationale": "Operations depend materially on successful refinancing.",
-              "evidence": [
-                "refinancing_dependency=True == True"
-              ],
-              "source_refs": [
-                {
-                  "document": "Annual Report",
-                  "page": 54,
-                  "source_text": "The company may pursue refinancing during the coming year",
-                  "fiscal_year": 2025,
-                  "confidence": 0.9,
-                  "verified": true,
-                  "verification_status": "verified",
-                  "source": "Annual Report",
-                  "company": null,
-                  "period": "2025",
-                  "quote": "The company may pursue refinancing during the coming year",
-                  "value": null,
-                  "unit": null
-                }
-              ],
-              "family": null,
-              "required_inputs": [
-                "refinancing_dependency"
-              ],
-              "input_provenance": {
-                "refinancing_dependency": [
-                  {
-                    "document": "Annual Report",
-                    "page": 54,
-                    "source_text": "The company may pursue refinancing during the coming year",
-                    "fiscal_year": 2025,
-                    "confidence": 0.9,
-                    "verified": true,
-                    "verification_status": "verified",
-                    "source": "Annual Report",
-                    "company": null,
-                    "period": "2025",
-                    "quote": "The company may pursue refinancing during the coming year",
-                    "value": null,
-                    "unit": null
-                  }
-                ]
-              }
             }
           ]
         },
@@ -3738,7 +3496,7 @@ export const DEMO_FIXTURE: DemoFixture = {
             "phase": "analyze",
             "tool": "risk_rules",
             "status": "success",
-            "summary": "Produced 21 structured result(s)",
+            "summary": "Produced 20 structured result(s)",
             "evidence_ids": [],
             "error": null,
             "latency_ms": 0
@@ -3771,7 +3529,7 @@ export const DEMO_FIXTURE: DemoFixture = {
             "summary": "Produced 1 structured result(s)",
             "evidence_ids": [],
             "error": null,
-            "latency_ms": 1
+            "latency_ms": 0
           },
           {
             "step_id": "verification",
@@ -3793,17 +3551,17 @@ export const DEMO_FIXTURE: DemoFixture = {
           "calibration": "UNCALIBRATED:v1",
           "assurance_policy": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
           "assurance_runtime": "assurance-runtime:v0.4",
-          "evidence_verifier": "exact-page-quote:v1",
+          "evidence_verifier": "exact-page-quote:v2",
           "agent_review": "analyst-critic-verifier:v1",
-          "prompt": "mock-narrative-v1",
+          "prompt": "mock-narrative-v2",
           "model": "mock"
         },
         "human_review": null,
         "final_decision": "ABSTAIN",
         "epistemics": {
-          "evidence_coverage": 0.045,
-          "evidence_quality": 0.9,
-          "model_disagreement": 0.435,
+          "evidence_coverage": 0.0,
+          "evidence_quality": 0.65,
+          "model_disagreement": 0.427,
           "reliability": null,
           "calibration_status": "UNCALIBRATED",
           "probability": null
@@ -3816,8 +3574,8 @@ export const DEMO_FIXTURE: DemoFixture = {
             "risk_after": 0.0,
             "delta_risk": 0.0,
             "coverage_before": 0.0,
-            "coverage_after": 1.0,
-            "delta_coverage": 1.0,
+            "coverage_after": 0.0,
+            "delta_coverage": 0.0,
             "disagreement_before": 0.0,
             "disagreement_after": 0.0,
             "delta_disagreement": 0.0,
@@ -3832,8 +3590,8 @@ export const DEMO_FIXTURE: DemoFixture = {
             "risk_before": 0.0,
             "risk_after": 53.8,
             "delta_risk": 53.8,
-            "coverage_before": 1.0,
-            "coverage_after": 1.0,
+            "coverage_before": 0.0,
+            "coverage_after": 0.0,
             "delta_coverage": 0.0,
             "disagreement_before": 0.0,
             "disagreement_after": 0.0,
@@ -3849,8 +3607,8 @@ export const DEMO_FIXTURE: DemoFixture = {
             "risk_before": 53.8,
             "risk_after": 53.8,
             "delta_risk": 0.0,
-            "coverage_before": 1.0,
-            "coverage_after": 1.0,
+            "coverage_before": 0.0,
+            "coverage_after": 0.0,
             "delta_coverage": 0.0,
             "disagreement_before": 0.0,
             "disagreement_after": 0.0,
@@ -3864,27 +3622,27 @@ export const DEMO_FIXTURE: DemoFixture = {
             "component": "LLM_narrative",
             "status": "executed",
             "risk_before": 53.8,
-            "risk_after": 53.0,
-            "delta_risk": -0.8,
-            "coverage_before": 1.0,
-            "coverage_after": 0.045,
-            "delta_coverage": -0.955,
+            "risk_after": 56.1,
+            "delta_risk": 2.3,
+            "coverage_before": 0.0,
+            "coverage_after": 0.0,
+            "delta_coverage": 0.0,
             "disagreement_before": 0.0,
             "disagreement_after": 0.0,
             "delta_disagreement": 0.0,
             "decision_changed": false,
-            "new_evidence": 2,
+            "new_evidence": 1,
             "latency_ms": 0,
             "estimated_cost_usd": 0.0
           },
           {
             "component": "Critic",
             "status": "executed",
-            "risk_before": 53.0,
-            "risk_after": 53.0,
+            "risk_before": 56.1,
+            "risk_after": 56.1,
             "delta_risk": 0.0,
-            "coverage_before": 0.045,
-            "coverage_after": 0.045,
+            "coverage_before": 0.0,
+            "coverage_after": 0.0,
             "delta_coverage": 0.0,
             "disagreement_before": 0.0,
             "disagreement_after": 0.0,
@@ -3897,34 +3655,34 @@ export const DEMO_FIXTURE: DemoFixture = {
           {
             "component": "Verifier",
             "status": "executed",
-            "risk_before": 53.0,
-            "risk_after": 53.0,
+            "risk_before": 56.1,
+            "risk_after": 56.1,
             "delta_risk": 0.0,
-            "coverage_before": 0.045,
-            "coverage_after": 0.045,
+            "coverage_before": 0.0,
+            "coverage_after": 0.0,
             "delta_coverage": 0.0,
             "disagreement_before": 0.0,
             "disagreement_after": 0.0,
             "delta_disagreement": 0.0,
             "decision_changed": false,
-            "new_evidence": 29,
+            "new_evidence": 28,
             "latency_ms": 0,
             "estimated_cost_usd": 0.0
           },
           {
             "component": "fusion",
             "status": "executed",
-            "risk_before": 53.0,
+            "risk_before": 56.1,
             "risk_after": 95.0,
-            "delta_risk": 42.0,
-            "coverage_before": 0.045,
-            "coverage_after": 0.045,
+            "delta_risk": 38.9,
+            "coverage_before": 0.0,
+            "coverage_after": 0.0,
             "delta_coverage": 0.0,
             "disagreement_before": 0.0,
-            "disagreement_after": 0.435,
-            "delta_disagreement": 0.435,
+            "disagreement_after": 0.427,
+            "delta_disagreement": 0.427,
             "decision_changed": false,
-            "new_evidence": 17,
+            "new_evidence": 16,
             "latency_ms": 0,
             "estimated_cost_usd": 0.0
           },
@@ -3934,19 +3692,19 @@ export const DEMO_FIXTURE: DemoFixture = {
             "risk_before": 95.0,
             "risk_after": 95.0,
             "delta_risk": 0.0,
-            "coverage_before": 0.045,
-            "coverage_after": 0.059,
-            "delta_coverage": 0.014,
-            "disagreement_before": 0.435,
-            "disagreement_after": 0.435,
+            "coverage_before": 0.0,
+            "coverage_after": 0.0,
+            "delta_coverage": 0.0,
+            "disagreement_before": 0.427,
+            "disagreement_after": 0.427,
             "delta_disagreement": 0.0,
             "decision_changed": false,
-            "new_evidence": 1,
+            "new_evidence": 0,
             "latency_ms": 0,
             "estimated_cost_usd": 0.0
           }
         ],
-        "bundle_hash": "8428fa48abc03b73cb01ae88df07cfc76f66dd862bc9d8c0e530ec5b7f8d038f",
+        "bundle_hash": "bf3bbdd2c3c46453e22e6eb06b2a324bf2b586456406c9b40e43e76dd9308f21",
         "proposed_decision": "ABSTAIN",
         "assurance": {
           "proposed_decision": "ABSTAIN",
@@ -3954,48 +3712,25 @@ export const DEMO_FIXTURE: DemoFixture = {
           "automation_allowed": false,
           "assurance_status": "RESTRICTED",
           "evidence_assurance": {
-            "state": "PARTIAL",
-            "material_path_count": 17,
-            "verified_path_count": 1,
-            "coverage": 0.058824,
-            "verified_evidence_ids": [
-              "evidence_58466f281bbf3b983dae"
-            ],
-            "supported_claims": [
-              "BUS_003"
-            ],
+            "state": "INSUFFICIENT",
+            "material_path_count": 16,
+            "verified_path_count": 0,
+            "coverage": 0.0,
+            "verified_evidence_ids": [],
+            "supported_claims": [],
             "diagnostics": [
-              "Only part of the material decision path is verified."
+              "No material path has complete verified provenance."
             ]
           },
           "evidence_fragility": {
-            "state": "STABLE",
+            "state": "NOT_ESTIMABLE",
             "largest_single_evidence_impact": null,
             "decision_flip_count": 0,
-            "decision_flip_rate": 0.0,
-            "severity_change_count": 1,
-            "affected_dimensions": [
-              "business_going_concern"
-            ],
-            "affected_claims": [
-              "BUS_003"
-            ],
-            "ablations": [
-              {
-                "evidence_id": "evidence_58466f281bbf3b983dae",
-                "score_delta": null,
-                "severity_change": true,
-                "proposed_decision_change": false,
-                "final_decision_impact": false,
-                "recomputed_proposed_decision": "ABSTAIN",
-                "affected_dimensions": [
-                  "business_going_concern"
-                ],
-                "affected_claims": [
-                  "BUS_003"
-                ]
-              }
-            ]
+            "decision_flip_rate": null,
+            "severity_change_count": 0,
+            "affected_dimensions": [],
+            "affected_claims": [],
+            "ablations": []
           },
           "distribution_validity": {
             "state": "IN_REFERENCE",
@@ -4008,32 +3743,33 @@ export const DEMO_FIXTURE: DemoFixture = {
             "diagnostics": []
           },
           "decision_sufficient_evidence": {
-            "evidence_ids": [
-              "evidence_58466f281bbf3b983dae"
-            ],
-            "method": "EXACT",
-            "exact": true,
-            "preserves_proposed_decision": true,
-            "evaluated_subsets": 1,
+            "evidence_ids": [],
+            "method": "NOT_ESTIMABLE",
+            "exact": false,
+            "preserves_proposed_decision": false,
+            "evaluated_subsets": 0,
             "baseline_decision": "ABSTAIN"
           },
           "policy_status": "HEURISTIC_POLICY",
           "calibration_status": "UNCALIBRATED",
           "reason_codes": [
             "INSUFFICIENT_VERIFIED_EVIDENCE",
+            "EVIDENCE_FRAGILITY_NOT_ESTIMABLE",
             "RUNTIME_FAILURE_REQUIRES_REVIEW",
             "ASSURANCE_POLICY_UNCALIBRATED",
             "PROPOSED_DECISION_WITHHELD"
           ],
           "policy_version": "assurance-policy-v0.4.0-development",
           "policy_hash": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
-          "certificate_hash": "759d6a8196c2eac4c4b37176eca4649e2cae2ab89b3ec5940632876c2080610c",
+          "certificate_hash": "103f832a026107494e7cf8d4e9ed58afa502e96efcbdc45cd1f28c62fca0ed94",
           "diagnostics": {
             "authorization_blockers": [
               "evidence",
+              "fragility_unknown",
               "runtime_failure"
             ],
             "runtime_failures": [
+              "missing_evidence",
               "conflicting_evidence"
             ],
             "reliability": null,
@@ -4041,13 +3777,11 @@ export const DEMO_FIXTURE: DemoFixture = {
           }
         },
         "decision_sufficient_evidence": {
-          "evidence_ids": [
-            "evidence_58466f281bbf3b983dae"
-          ],
-          "method": "EXACT",
-          "exact": true,
-          "preserves_proposed_decision": true,
-          "evaluated_subsets": 1,
+          "evidence_ids": [],
+          "method": "NOT_ESTIMABLE",
+          "exact": false,
+          "preserves_proposed_decision": false,
+          "evaluated_subsets": 0,
           "baseline_decision": "ABSTAIN"
         },
         "policy_version": "assurance-policy-v0.4.0-development",
@@ -4056,7 +3790,7 @@ export const DEMO_FIXTURE: DemoFixture = {
         "replay": {
           "deterministic": true,
           "input_hash": "3511ad46222dcd978c78ba31533b84d1cf676f2036d70b61aad9ed5da3e38003",
-          "output_hash": "b0b48eb887b288dd95ac03a0d1c426e8ff0b5951ed380ec48578ee8fb18bdcf2",
+          "output_hash": "2d92add85c74c6518d8c604983882ffd44cd1cccf4330a406604c77333f60d03",
           "component_versions": {
             "rules": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
             "scoring": "1f9e90b86bd627f47b39e0ed0aec6cb488993ad2b8be8dae9c200e533ffa6040",
@@ -4066,14 +3800,14 @@ export const DEMO_FIXTURE: DemoFixture = {
             "calibration": "UNCALIBRATED:v1",
             "assurance_policy": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
             "assurance_runtime": "assurance-runtime:v0.4",
-            "evidence_verifier": "exact-page-quote:v1",
+            "evidence_verifier": "exact-page-quote:v2",
             "agent_review": "analyst-critic-verifier:v1",
-            "prompt": "mock-narrative-v1",
+            "prompt": "mock-narrative-v2",
             "model": "mock"
           }
         },
         "certificate_version": "decision-certificate-v0.4",
-        "certificate_hash": "8428fa48abc03b73cb01ae88df07cfc76f66dd862bc9d8c0e530ec5b7f8d038f"
+        "certificate_hash": "bf3bbdd2c3c46453e22e6eb06b2a324bf2b586456406c9b40e43e76dd9308f21"
       }
     },
     "assurance": {
@@ -4082,48 +3816,25 @@ export const DEMO_FIXTURE: DemoFixture = {
       "automation_allowed": false,
       "assurance_status": "RESTRICTED",
       "evidence_assurance": {
-        "state": "PARTIAL",
-        "material_path_count": 17,
-        "verified_path_count": 1,
-        "coverage": 0.058824,
-        "verified_evidence_ids": [
-          "evidence_58466f281bbf3b983dae"
-        ],
-        "supported_claims": [
-          "BUS_003"
-        ],
+        "state": "INSUFFICIENT",
+        "material_path_count": 16,
+        "verified_path_count": 0,
+        "coverage": 0.0,
+        "verified_evidence_ids": [],
+        "supported_claims": [],
         "diagnostics": [
-          "Only part of the material decision path is verified."
+          "No material path has complete verified provenance."
         ]
       },
       "evidence_fragility": {
-        "state": "STABLE",
+        "state": "NOT_ESTIMABLE",
         "largest_single_evidence_impact": null,
         "decision_flip_count": 0,
-        "decision_flip_rate": 0.0,
-        "severity_change_count": 1,
-        "affected_dimensions": [
-          "business_going_concern"
-        ],
-        "affected_claims": [
-          "BUS_003"
-        ],
-        "ablations": [
-          {
-            "evidence_id": "evidence_58466f281bbf3b983dae",
-            "score_delta": null,
-            "severity_change": true,
-            "proposed_decision_change": false,
-            "final_decision_impact": false,
-            "recomputed_proposed_decision": "ABSTAIN",
-            "affected_dimensions": [
-              "business_going_concern"
-            ],
-            "affected_claims": [
-              "BUS_003"
-            ]
-          }
-        ]
+        "decision_flip_rate": null,
+        "severity_change_count": 0,
+        "affected_dimensions": [],
+        "affected_claims": [],
+        "ablations": []
       },
       "distribution_validity": {
         "state": "IN_REFERENCE",
@@ -4136,32 +3847,33 @@ export const DEMO_FIXTURE: DemoFixture = {
         "diagnostics": []
       },
       "decision_sufficient_evidence": {
-        "evidence_ids": [
-          "evidence_58466f281bbf3b983dae"
-        ],
-        "method": "EXACT",
-        "exact": true,
-        "preserves_proposed_decision": true,
-        "evaluated_subsets": 1,
+        "evidence_ids": [],
+        "method": "NOT_ESTIMABLE",
+        "exact": false,
+        "preserves_proposed_decision": false,
+        "evaluated_subsets": 0,
         "baseline_decision": "ABSTAIN"
       },
       "policy_status": "HEURISTIC_POLICY",
       "calibration_status": "UNCALIBRATED",
       "reason_codes": [
         "INSUFFICIENT_VERIFIED_EVIDENCE",
+        "EVIDENCE_FRAGILITY_NOT_ESTIMABLE",
         "RUNTIME_FAILURE_REQUIRES_REVIEW",
         "ASSURANCE_POLICY_UNCALIBRATED",
         "PROPOSED_DECISION_WITHHELD"
       ],
       "policy_version": "assurance-policy-v0.4.0-development",
       "policy_hash": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
-      "certificate_hash": "759d6a8196c2eac4c4b37176eca4649e2cae2ab89b3ec5940632876c2080610c",
+      "certificate_hash": "103f832a026107494e7cf8d4e9ed58afa502e96efcbdc45cd1f28c62fca0ed94",
       "diagnostics": {
         "authorization_blockers": [
           "evidence",
+          "fragility_unknown",
           "runtime_failure"
         ],
         "runtime_failures": [
+          "missing_evidence",
           "conflicting_evidence"
         ],
         "reliability": null,
@@ -4169,33 +3881,6 @@ export const DEMO_FIXTURE: DemoFixture = {
       }
     },
     "claim_consistency_evaluations": [
-      {
-        "claim": "The company may pursue refinancing during the coming year",
-        "risk_dimension": "liquidity",
-        "claim_target": "category_general",
-        "required_evidence_types": [
-          "liquidity_position",
-          "cash_generation",
-          "funding_pressure"
-        ],
-        "available_evidence_types": [
-          "liquidity_position",
-          "cash_generation",
-          "funding_pressure"
-        ],
-        "missing_evidence_types": [],
-        "supporting_evidence": [],
-        "opposing_evidence": [
-          "Cash declined by more than 10% [cash_growth=-0.3731]",
-          "Operating cash flow declined by more than 10% [operating_cash_flow_growth=-0.6538]",
-          "Short-term debt increased by more than 20% [short_term_debt_growth=0.7273]",
-          "Current ratio is below 1.0 [current_ratio=0.8283]"
-        ],
-        "classification": "NOT_APPLICABLE",
-        "reason_code": "CLAIM_NOT_OPTIMISTIC",
-        "policy_version": "narrative-numeric-consistency-v3",
-        "policy_hash": "fb4ac313d2e31033001c2794fa232cb2e69035d787df2f819fd9d104f22db905"
-      },
       {
         "claim": "Management believes liquidity remains strong",
         "risk_dimension": "liquidity",
@@ -4225,10 +3910,10 @@ export const DEMO_FIXTURE: DemoFixture = {
       }
     ],
     "company": "Northstar Components (Synthetic)",
-    "confidence": 0.9,
+    "confidence": 0.65,
     "confidence_components": {
       "core_data_completeness": 1.0,
-      "numeric_provenance_coverage": 1.0,
+      "numeric_provenance_coverage": 0.0,
       "verified_claim_coverage": 1.0,
       "applicable_model_coverage": 0.0,
       "temporal_depth": 1.0
@@ -4282,21 +3967,21 @@ export const DEMO_FIXTURE: DemoFixture = {
       }
     ],
     "decision_certificate": {
-      "bundle_id": "bundle_8428fa48abc03b73cb01",
+      "bundle_id": "bundle_bf3bbdd2c3c46453e22e",
       "organization_id": "local",
       "entity_id": "Northstar Components (Synthetic)",
-      "created_at": "2026-12-07T15:12:09.791996+00:00",
+      "created_at": "2026-12-12T02:45:51.779270+00:00",
       "document_hashes": {
         "Annual Report": "4b04f86ed1c1757d9f6b5a73a5fd6a12aac55b6d275411faeb032fc4fcba5688"
       },
       "input_hash": "3511ad46222dcd978c78ba31533b84d1cf676f2036d70b61aad9ed5da3e38003",
-      "output_hash": "b0b48eb887b288dd95ac03a0d1c426e8ff0b5951ed380ec48578ee8fb18bdcf2",
+      "output_hash": "2d92add85c74c6518d8c604983882ffd44cd1cccf4330a406604c77333f60d03",
       "risk_state": {
         "score": 95.0,
         "severity": "critical",
         "trajectory": "insufficient_history",
-        "coverage": 0.045,
-        "confidence": 0.9
+        "coverage": 0.0,
+        "confidence": 0.65
       },
       "risk_delta": null,
       "evidence_paths": [
@@ -4313,9 +3998,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "liquidity_coverage",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 85,
@@ -4351,9 +4036,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "LIQ_003",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 85,
@@ -4389,9 +4074,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "LIQ_004",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 85,
@@ -4427,9 +4112,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "LIQ_006",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 85,
@@ -4467,9 +4152,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "LIQ_008",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 85,
@@ -4505,9 +4190,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "interest_coverage",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 63,
@@ -4543,9 +4228,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "SOL_001",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 63,
@@ -4581,9 +4266,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "SOL_006",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 63,
@@ -4619,9 +4304,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "PRO_003",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 20,
@@ -4659,9 +4344,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "cash_deficit",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 45,
@@ -4697,9 +4382,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "CFL_004",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 45,
@@ -4735,9 +4420,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "CFL_007",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 45,
@@ -4777,9 +4462,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "EQ_001",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 56,
@@ -4817,9 +4502,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "EQ_002",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 56,
@@ -4857,9 +4542,9 @@ export const DEMO_FIXTURE: DemoFixture = {
           "rule_or_model": "EQ_003",
           "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
+          "confidence": 0.65,
           "coverage": 1.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 56,
@@ -4871,76 +4556,6 @@ export const DEMO_FIXTURE: DemoFixture = {
             "computational_contribution": 56
           },
           "evidence_path_status": "UNVERIFIED",
-          "path": [
-            "document",
-            "evidence_span",
-            "fact",
-            "metric",
-            "rule/model",
-            "dimension",
-            "fusion",
-            "decision"
-          ]
-        },
-        {
-          "reason_code": "BUS_003",
-          "risk_domain": "business_going_concern",
-          "source_evidence": [
-            {
-              "document": "Annual Report",
-              "page": 54,
-              "source_text": "The company may pursue refinancing during the coming year",
-              "fiscal_year": 2025,
-              "confidence": 0.9,
-              "verified": true,
-              "verification_status": "verified",
-              "source": "Annual Report",
-              "company": null,
-              "period": "2025",
-              "quote": "The company may pursue refinancing during the coming year",
-              "value": null,
-              "unit": null
-            }
-          ],
-          "required_inputs": [
-            "refinancing_dependency"
-          ],
-          "input_provenance": {
-            "refinancing_dependency": [
-              {
-                "document": "Annual Report",
-                "page": 54,
-                "source_text": "The company may pursue refinancing during the coming year",
-                "fiscal_year": 2025,
-                "confidence": 0.9,
-                "verified": true,
-                "verification_status": "verified",
-                "source": "Annual Report",
-                "company": null,
-                "period": "2025",
-                "quote": "The company may pursue refinancing during the coming year",
-                "value": null,
-                "unit": null
-              }
-            ]
-          },
-          "rule_or_model": "BUS_003",
-          "rule_version": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
-          "fusion_version": "hierarchical_escalation:9776c631a261",
-          "confidence": 0.9,
-          "coverage": 1.0,
-          "disagreement": 0.435,
-          "fusion_contribution": {
-            "method": "hierarchical_escalation",
-            "dimension_score": 28,
-            "role": "supporting"
-          },
-          "decision_dependency": {
-            "proposed_decision": "ABSTAIN",
-            "risk_dimension": "business_going_concern",
-            "computational_contribution": 28
-          },
-          "evidence_path_status": "VERIFIED",
           "path": [
             "document",
             "evidence_span",
@@ -4997,7 +4612,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "fusion_version": "hierarchical_escalation:9776c631a261",
           "confidence": 0.9,
           "coverage": 0.0,
-          "disagreement": 0.435,
+          "disagreement": 0.427,
           "fusion_contribution": {
             "method": "hierarchical_escalation",
             "dimension_score": 85,
@@ -5333,7 +4948,7 @@ export const DEMO_FIXTURE: DemoFixture = {
               "prior": -8
             },
             "fiscal_year": 2025,
-            "missing_reason": "Denominator is zero.",
+            "missing_reason": "Growth requires a positive prior value.",
             "source_refs": []
           },
           "total_debt_growth": {
@@ -5871,56 +5486,6 @@ export const DEMO_FIXTURE: DemoFixture = {
               "inventory_growth": [],
               "revenue_growth": []
             }
-          },
-          {
-            "rule_id": "BUS_003",
-            "category": "business_going_concern",
-            "severity": "high",
-            "score_delta": 18,
-            "rationale": "Operations depend materially on successful refinancing.",
-            "evidence": [
-              "refinancing_dependency=True == True"
-            ],
-            "source_refs": [
-              {
-                "document": "Annual Report",
-                "page": 54,
-                "source_text": "The company may pursue refinancing during the coming year",
-                "fiscal_year": 2025,
-                "confidence": 0.9,
-                "verified": true,
-                "verification_status": "verified",
-                "source": "Annual Report",
-                "company": null,
-                "period": "2025",
-                "quote": "The company may pursue refinancing during the coming year",
-                "value": null,
-                "unit": null
-              }
-            ],
-            "family": null,
-            "required_inputs": [
-              "refinancing_dependency"
-            ],
-            "input_provenance": {
-              "refinancing_dependency": [
-                {
-                  "document": "Annual Report",
-                  "page": 54,
-                  "source_text": "The company may pursue refinancing during the coming year",
-                  "fiscal_year": 2025,
-                  "confidence": 0.9,
-                  "verified": true,
-                  "verification_status": "verified",
-                  "source": "Annual Report",
-                  "company": null,
-                  "period": "2025",
-                  "quote": "The company may pursue refinancing during the coming year",
-                  "value": null,
-                  "unit": null
-                }
-              ]
-            }
           }
         ]
       },
@@ -5960,7 +5525,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "phase": "analyze",
           "tool": "risk_rules",
           "status": "success",
-          "summary": "Produced 21 structured result(s)",
+          "summary": "Produced 20 structured result(s)",
           "evidence_ids": [],
           "error": null,
           "latency_ms": 0
@@ -5993,7 +5558,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "summary": "Produced 1 structured result(s)",
           "evidence_ids": [],
           "error": null,
-          "latency_ms": 1
+          "latency_ms": 0
         },
         {
           "step_id": "verification",
@@ -6015,17 +5580,17 @@ export const DEMO_FIXTURE: DemoFixture = {
         "calibration": "UNCALIBRATED:v1",
         "assurance_policy": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
         "assurance_runtime": "assurance-runtime:v0.4",
-        "evidence_verifier": "exact-page-quote:v1",
+        "evidence_verifier": "exact-page-quote:v2",
         "agent_review": "analyst-critic-verifier:v1",
-        "prompt": "mock-narrative-v1",
+        "prompt": "mock-narrative-v2",
         "model": "mock"
       },
       "human_review": null,
       "final_decision": "ABSTAIN",
       "epistemics": {
-        "evidence_coverage": 0.045,
-        "evidence_quality": 0.9,
-        "model_disagreement": 0.435,
+        "evidence_coverage": 0.0,
+        "evidence_quality": 0.65,
+        "model_disagreement": 0.427,
         "reliability": null,
         "calibration_status": "UNCALIBRATED",
         "probability": null
@@ -6038,8 +5603,8 @@ export const DEMO_FIXTURE: DemoFixture = {
           "risk_after": 0.0,
           "delta_risk": 0.0,
           "coverage_before": 0.0,
-          "coverage_after": 1.0,
-          "delta_coverage": 1.0,
+          "coverage_after": 0.0,
+          "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
           "delta_disagreement": 0.0,
@@ -6054,8 +5619,8 @@ export const DEMO_FIXTURE: DemoFixture = {
           "risk_before": 0.0,
           "risk_after": 53.8,
           "delta_risk": 53.8,
-          "coverage_before": 1.0,
-          "coverage_after": 1.0,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
@@ -6071,8 +5636,8 @@ export const DEMO_FIXTURE: DemoFixture = {
           "risk_before": 53.8,
           "risk_after": 53.8,
           "delta_risk": 0.0,
-          "coverage_before": 1.0,
-          "coverage_after": 1.0,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
@@ -6086,27 +5651,27 @@ export const DEMO_FIXTURE: DemoFixture = {
           "component": "LLM_narrative",
           "status": "executed",
           "risk_before": 53.8,
-          "risk_after": 53.0,
-          "delta_risk": -0.8,
-          "coverage_before": 1.0,
-          "coverage_after": 0.045,
-          "delta_coverage": -0.955,
+          "risk_after": 56.1,
+          "delta_risk": 2.3,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
+          "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
           "delta_disagreement": 0.0,
           "decision_changed": false,
-          "new_evidence": 2,
+          "new_evidence": 1,
           "latency_ms": 0,
           "estimated_cost_usd": 0.0
         },
         {
           "component": "Critic",
           "status": "executed",
-          "risk_before": 53.0,
-          "risk_after": 53.0,
+          "risk_before": 56.1,
+          "risk_after": 56.1,
           "delta_risk": 0.0,
-          "coverage_before": 0.045,
-          "coverage_after": 0.045,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
@@ -6119,34 +5684,34 @@ export const DEMO_FIXTURE: DemoFixture = {
         {
           "component": "Verifier",
           "status": "executed",
-          "risk_before": 53.0,
-          "risk_after": 53.0,
+          "risk_before": 56.1,
+          "risk_after": 56.1,
           "delta_risk": 0.0,
-          "coverage_before": 0.045,
-          "coverage_after": 0.045,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
           "disagreement_after": 0.0,
           "delta_disagreement": 0.0,
           "decision_changed": false,
-          "new_evidence": 29,
+          "new_evidence": 28,
           "latency_ms": 0,
           "estimated_cost_usd": 0.0
         },
         {
           "component": "fusion",
           "status": "executed",
-          "risk_before": 53.0,
+          "risk_before": 56.1,
           "risk_after": 95.0,
-          "delta_risk": 42.0,
-          "coverage_before": 0.045,
-          "coverage_after": 0.045,
+          "delta_risk": 38.9,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
           "delta_coverage": 0.0,
           "disagreement_before": 0.0,
-          "disagreement_after": 0.435,
-          "delta_disagreement": 0.435,
+          "disagreement_after": 0.427,
+          "delta_disagreement": 0.427,
           "decision_changed": false,
-          "new_evidence": 17,
+          "new_evidence": 16,
           "latency_ms": 0,
           "estimated_cost_usd": 0.0
         },
@@ -6156,19 +5721,19 @@ export const DEMO_FIXTURE: DemoFixture = {
           "risk_before": 95.0,
           "risk_after": 95.0,
           "delta_risk": 0.0,
-          "coverage_before": 0.045,
-          "coverage_after": 0.059,
-          "delta_coverage": 0.014,
-          "disagreement_before": 0.435,
-          "disagreement_after": 0.435,
+          "coverage_before": 0.0,
+          "coverage_after": 0.0,
+          "delta_coverage": 0.0,
+          "disagreement_before": 0.427,
+          "disagreement_after": 0.427,
           "delta_disagreement": 0.0,
           "decision_changed": false,
-          "new_evidence": 1,
+          "new_evidence": 0,
           "latency_ms": 0,
           "estimated_cost_usd": 0.0
         }
       ],
-      "bundle_hash": "8428fa48abc03b73cb01ae88df07cfc76f66dd862bc9d8c0e530ec5b7f8d038f",
+      "bundle_hash": "bf3bbdd2c3c46453e22e6eb06b2a324bf2b586456406c9b40e43e76dd9308f21",
       "proposed_decision": "ABSTAIN",
       "assurance": {
         "proposed_decision": "ABSTAIN",
@@ -6176,48 +5741,25 @@ export const DEMO_FIXTURE: DemoFixture = {
         "automation_allowed": false,
         "assurance_status": "RESTRICTED",
         "evidence_assurance": {
-          "state": "PARTIAL",
-          "material_path_count": 17,
-          "verified_path_count": 1,
-          "coverage": 0.058824,
-          "verified_evidence_ids": [
-            "evidence_58466f281bbf3b983dae"
-          ],
-          "supported_claims": [
-            "BUS_003"
-          ],
+          "state": "INSUFFICIENT",
+          "material_path_count": 16,
+          "verified_path_count": 0,
+          "coverage": 0.0,
+          "verified_evidence_ids": [],
+          "supported_claims": [],
           "diagnostics": [
-            "Only part of the material decision path is verified."
+            "No material path has complete verified provenance."
           ]
         },
         "evidence_fragility": {
-          "state": "STABLE",
+          "state": "NOT_ESTIMABLE",
           "largest_single_evidence_impact": null,
           "decision_flip_count": 0,
-          "decision_flip_rate": 0.0,
-          "severity_change_count": 1,
-          "affected_dimensions": [
-            "business_going_concern"
-          ],
-          "affected_claims": [
-            "BUS_003"
-          ],
-          "ablations": [
-            {
-              "evidence_id": "evidence_58466f281bbf3b983dae",
-              "score_delta": null,
-              "severity_change": true,
-              "proposed_decision_change": false,
-              "final_decision_impact": false,
-              "recomputed_proposed_decision": "ABSTAIN",
-              "affected_dimensions": [
-                "business_going_concern"
-              ],
-              "affected_claims": [
-                "BUS_003"
-              ]
-            }
-          ]
+          "decision_flip_rate": null,
+          "severity_change_count": 0,
+          "affected_dimensions": [],
+          "affected_claims": [],
+          "ablations": []
         },
         "distribution_validity": {
           "state": "IN_REFERENCE",
@@ -6230,32 +5772,33 @@ export const DEMO_FIXTURE: DemoFixture = {
           "diagnostics": []
         },
         "decision_sufficient_evidence": {
-          "evidence_ids": [
-            "evidence_58466f281bbf3b983dae"
-          ],
-          "method": "EXACT",
-          "exact": true,
-          "preserves_proposed_decision": true,
-          "evaluated_subsets": 1,
+          "evidence_ids": [],
+          "method": "NOT_ESTIMABLE",
+          "exact": false,
+          "preserves_proposed_decision": false,
+          "evaluated_subsets": 0,
           "baseline_decision": "ABSTAIN"
         },
         "policy_status": "HEURISTIC_POLICY",
         "calibration_status": "UNCALIBRATED",
         "reason_codes": [
           "INSUFFICIENT_VERIFIED_EVIDENCE",
+          "EVIDENCE_FRAGILITY_NOT_ESTIMABLE",
           "RUNTIME_FAILURE_REQUIRES_REVIEW",
           "ASSURANCE_POLICY_UNCALIBRATED",
           "PROPOSED_DECISION_WITHHELD"
         ],
         "policy_version": "assurance-policy-v0.4.0-development",
         "policy_hash": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
-        "certificate_hash": "759d6a8196c2eac4c4b37176eca4649e2cae2ab89b3ec5940632876c2080610c",
+        "certificate_hash": "103f832a026107494e7cf8d4e9ed58afa502e96efcbdc45cd1f28c62fca0ed94",
         "diagnostics": {
           "authorization_blockers": [
             "evidence",
+            "fragility_unknown",
             "runtime_failure"
           ],
           "runtime_failures": [
+            "missing_evidence",
             "conflicting_evidence"
           ],
           "reliability": null,
@@ -6263,13 +5806,11 @@ export const DEMO_FIXTURE: DemoFixture = {
         }
       },
       "decision_sufficient_evidence": {
-        "evidence_ids": [
-          "evidence_58466f281bbf3b983dae"
-        ],
-        "method": "EXACT",
-        "exact": true,
-        "preserves_proposed_decision": true,
-        "evaluated_subsets": 1,
+        "evidence_ids": [],
+        "method": "NOT_ESTIMABLE",
+        "exact": false,
+        "preserves_proposed_decision": false,
+        "evaluated_subsets": 0,
         "baseline_decision": "ABSTAIN"
       },
       "policy_version": "assurance-policy-v0.4.0-development",
@@ -6278,7 +5819,7 @@ export const DEMO_FIXTURE: DemoFixture = {
       "replay": {
         "deterministic": true,
         "input_hash": "3511ad46222dcd978c78ba31533b84d1cf676f2036d70b61aad9ed5da3e38003",
-        "output_hash": "b0b48eb887b288dd95ac03a0d1c426e8ff0b5951ed380ec48578ee8fb18bdcf2",
+        "output_hash": "2d92add85c74c6518d8c604983882ffd44cd1cccf4330a406604c77333f60d03",
         "component_versions": {
           "rules": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
           "scoring": "1f9e90b86bd627f47b39e0ed0aec6cb488993ad2b8be8dae9c200e533ffa6040",
@@ -6288,14 +5829,14 @@ export const DEMO_FIXTURE: DemoFixture = {
           "calibration": "UNCALIBRATED:v1",
           "assurance_policy": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
           "assurance_runtime": "assurance-runtime:v0.4",
-          "evidence_verifier": "exact-page-quote:v1",
+          "evidence_verifier": "exact-page-quote:v2",
           "agent_review": "analyst-critic-verifier:v1",
-          "prompt": "mock-narrative-v1",
+          "prompt": "mock-narrative-v2",
           "model": "mock"
         }
       },
       "certificate_version": "decision-certificate-v0.4",
-      "certificate_hash": "8428fa48abc03b73cb01ae88df07cfc76f66dd862bc9d8c0e530ec5b7f8d038f"
+      "certificate_hash": "bf3bbdd2c3c46453e22e6eb06b2a324bf2b586456406c9b40e43e76dd9308f21"
     },
     "dimensions": {
       "liquidity": {
@@ -6368,47 +5909,15 @@ export const DEMO_FIXTURE: DemoFixture = {
         "key_drivers": []
       },
       "business_going_concern": {
-        "score": 28,
-        "level": "Low",
+        "score": null,
+        "level": "N/A",
         "trend": "unknown",
-        "coverage": 1.0,
-        "key_drivers": [
-          "BUS_003"
-        ]
+        "coverage": 0.0,
+        "key_drivers": []
       }
     },
     "disclaimer": "Risk scores are heuristic assessment scores, not bankruptcy probabilities or investment advice.",
     "disclosure_tensions": [
-      {
-        "claim": "The company may pursue refinancing during the coming year",
-        "supporting_evidence": [],
-        "opposing_evidence": [
-          "Cash declined by more than 10% [cash_growth=-0.3731]",
-          "Operating cash flow declined by more than 10% [operating_cash_flow_growth=-0.6538]",
-          "Short-term debt increased by more than 20% [short_term_debt_growth=0.7273]",
-          "Current ratio is below 1.0 [current_ratio=0.8283]"
-        ],
-        "context": "Compared with all available normalized evidence for the claim category.",
-        "classification": "Material Contradiction",
-        "confidence": 0.9,
-        "source": {
-          "document": "Annual Report",
-          "page": 54,
-          "source_text": "The company may pursue refinancing during the coming year",
-          "fiscal_year": 2025,
-          "confidence": 0.9,
-          "verified": true,
-          "verification_status": "verified",
-          "source": "Annual Report",
-          "company": null,
-          "period": "2025",
-          "quote": "The company may pursue refinancing during the coming year",
-          "value": null,
-          "unit": null
-        },
-        "reason_code": "CLAIM_NOT_OPTIMISTIC",
-        "evidence_sufficiency": "complete"
-      },
       {
         "claim": "Management believes liquidity remains strong",
         "supporting_evidence": [],
@@ -6445,14 +5954,14 @@ export const DEMO_FIXTURE: DemoFixture = {
       "severity": "critical",
       "score": 95.0,
       "decision": "ABSTAIN",
-      "evidence_coverage": 0.045,
-      "decision_confidence": 0.9,
-      "disagreement": 0.435,
+      "evidence_coverage": 0.0,
+      "decision_confidence": 0.65,
+      "disagreement": 0.427,
       "drivers": [
         "liquidity"
       ],
       "rationale": "Coverage-aware non-compensatory fusion; the highest supported dimension is a monotonic floor and missing dimensions are excluded",
-      "evidence_quality": 0.9,
+      "evidence_quality": 0.65,
       "reliability": null,
       "reliability_status": "UNCALIBRATED",
       "reason_codes": [
@@ -6463,14 +5972,16 @@ export const DEMO_FIXTURE: DemoFixture = {
       "proposed_decision": "ABSTAIN",
       "decision_semantics": "LEGACY_ALIAS_FOR_PROPOSED_DECISION"
     },
-    "evidence_coverage": 0.045,
-    "evidence_quality": 0.9,
+    "evidence_coverage": 0.0,
+    "evidence_quality": 0.65,
     "failure_state": {
       "decision": "ABSTAIN",
       "proposed_decision": "ABSTAIN",
       "decision_semantics": "LEGACY_ALIAS_FOR_PROPOSED_DECISION",
       "degraded": true,
-      "blocking_failures": [],
+      "blocking_failures": [
+        "missing_evidence"
+      ],
       "review_failures": [
         "conflicting_evidence"
       ],
@@ -6501,9 +6012,9 @@ export const DEMO_FIXTURE: DemoFixture = {
       "operating_cash_flow": 18.0,
       "capital_expenditure": 75.0
     },
-    "legacy_weighted_score": 53.0,
+    "legacy_weighted_score": 56.1,
     "missing_information": [
-      "free_cash_flow_growth: N/A — Denominator is zero. Impact: assessment confidence reduced."
+      "free_cash_flow_growth: N/A — Growth requires a positive prior value. Impact: assessment confidence reduced."
     ],
     "models": [
       {
@@ -7059,56 +6570,6 @@ export const DEMO_FIXTURE: DemoFixture = {
         "input_provenance": {
           "inventory_growth": [],
           "revenue_growth": []
-        }
-      },
-      {
-        "rule_id": "BUS_003",
-        "category": "business_going_concern",
-        "severity": "high",
-        "score_delta": 18,
-        "rationale": "Operations depend materially on successful refinancing.",
-        "evidence": [
-          "refinancing_dependency=True == True"
-        ],
-        "source_refs": [
-          {
-            "document": "Annual Report",
-            "page": 54,
-            "source_text": "The company may pursue refinancing during the coming year",
-            "fiscal_year": 2025,
-            "confidence": 0.9,
-            "verified": true,
-            "verification_status": "verified",
-            "source": "Annual Report",
-            "company": null,
-            "period": "2025",
-            "quote": "The company may pursue refinancing during the coming year",
-            "value": null,
-            "unit": null
-          }
-        ],
-        "family": null,
-        "required_inputs": [
-          "refinancing_dependency"
-        ],
-        "input_provenance": {
-          "refinancing_dependency": [
-            {
-              "document": "Annual Report",
-              "page": 54,
-              "source_text": "The company may pursue refinancing during the coming year",
-              "fiscal_year": 2025,
-              "confidence": 0.9,
-              "verified": true,
-              "verification_status": "verified",
-              "source": "Annual Report",
-              "company": null,
-              "period": "2025",
-              "quote": "The company may pursue refinancing during the coming year",
-              "value": null,
-              "unit": null
-            }
-          ]
         }
       }
     ]

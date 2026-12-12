@@ -121,7 +121,6 @@ small,
   max-width: 60ch;
 }
 .eyebrow,
-.edition,
 .plateHeading span {
   font: 500 0.79rem/1.5 var(--mono);
   letter-spacing: 0.04em;
@@ -148,8 +147,7 @@ small,
 .mast nav,
 .actions,
 .smallprint,
-.plateHeading,
-.modelnote {
+.plateHeading {
   display: flex;
   align-items: center;
 }
@@ -201,10 +199,10 @@ small,
   grid-template-columns: 0.94fr 1.06fr;
   align-items: center;
   gap: 6%;
-  padding: var(--space) 0 28px;
+  padding: var(--space) 0;
 }
 .opening h1 {
-  font-size: clamp(3.4rem, 5.7vw, 5rem);
+  font-size: clamp(2.9rem, 5.1vw, 4.5rem);
   line-height: 1.02;
   letter-spacing: -0.052em;
   margin: 24px 0;
@@ -224,10 +222,6 @@ small,
   font-size: 0.96rem;
   font-weight: 560;
 }
-.edition {
-  color: var(--muted);
-  text-decoration: none;
-}
 .plate {
   background: var(--forest);
   color: white;
@@ -236,6 +230,8 @@ small,
 }
 .plateHeading {
   gap: 18px;
+  justify-content: space-between;
+  flex-wrap: wrap;
   font:
     460 clamp(1.18rem, 1.7vw, 1.52rem)/1.25 var(--serif),
     serif;
@@ -244,34 +240,11 @@ small,
   color: var(--mint);
   white-space: nowrap;
 }
-.plate figcaption {
-  font-size: 0.95rem;
-  border-top: 1px solid #47625a;
-  color: #dbe8e1;
-  padding-top: 18px;
-}
-.plate b {
-  color: white;
-}
-.plate svg,
 .plot svg {
   display: block;
   width: 100%;
   height: auto;
   margin: 6px auto 14px;
-}
-.plate svg {
-  max-width: 480px;
-}
-.modelnote {
-  font-size: 0.91rem;
-  gap: 22px;
-  padding: 0 0 28px;
-  color: var(--muted);
-}
-.modelnote b,
-.modelnote a {
-  flex: none;
 }
 .spread {
   display: grid;
@@ -285,31 +258,6 @@ small,
 .labGrid > *,
 .audit > * {
   min-width: 0;
-}
-.directory a {
-  display: grid;
-  grid-template-columns: 1fr 1.45fr auto;
-  gap: 18px;
-  align-items: baseline;
-  text-decoration: none;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--line);
-}
-.directory a:first-child {
-  padding-top: 0;
-}
-.directory a:hover span:first-child {
-  text-decoration: underline;
-}
-.directory a span {
-  font:
-    500 1.3rem/1.25 var(--serif),
-    serif;
-}
-.directory p {
-  font-size: 0.97rem;
-  color: var(--muted);
-  margin: 0;
 }
 .section,
 .intro {
@@ -452,14 +400,6 @@ small,
   .openingText > p:not(.lead) {
     max-width: 64ch;
   }
-  .modelnote {
-    display: block;
-  }
-  .modelnote b,
-  .modelnote a {
-    display: block;
-    margin-block: 7px;
-  }
   .spread h2 {
     margin-bottom: 0;
   }
@@ -468,20 +408,12 @@ small,
   }
 }
 @media (max-width: 590px) {
-  .directory a {
-    grid-template-columns: 1fr auto;
-    gap: 6px;
-  }
-  .directory a p {
-    grid-area: 2/1/3/3;
-  }
   .colophon nav {
     grid-template-columns: 1fr 1fr;
   }
   .plateHeading {
     gap: 10px;
   }
-  .plate svg,
   .plot svg {
     width: 100%;
   }
@@ -493,8 +425,39 @@ small,
   }
 }
 
-.annualLead h2,
-.annualLead a {
+.plate h2,
+.plate a {
   color: var(--mint);
   margin: 1em 0 0.5em;
+}
+.cashChart {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+  padding-block: 20px;
+  border-block: 1px solid #456159;
+  font: 500 0.9rem/1.5 var(--mono);
+}
+.cashChart div, .cashChart dd {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.cashChart dt {
+  color: #d7ece2;
+}
+.cashChart dd span {
+  flex: none;
+  white-space: nowrap;
+}
+.cashChart dd {
+  min-width: 0;
+  flex: 1;
+}
+.cashChart svg {
+  min-width: 0;
+  color: var(--mint);
+}
+.cashChart div:first-child svg {
+  color: #80a598;
 }

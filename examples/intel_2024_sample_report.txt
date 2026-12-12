@@ -41,5 +41,5 @@ CONTRADICTIONS
 MISSING INFORMATION
 interest_coverage: N/A — Required input(s) not reliably identified: interest_expense. Impact: assessment confidence reduced.
 debt_to_ebitda: N/A — Required input(s) not reliably identified: EBITDA. Impact: assessment confidence reduced.
-cfo_to_net_income: N/A — Denominator is zero. Impact: assessment confidence reduced.
-free_cash_flow_growth: N/A — Denominator is zero. Impact: assessment confidence reduced.
+cfo_to_net_income: N/A — Cash conversion requires positive net income. Impact: assessment confidence reduced.
+free_cash_flow_growth: N/A — Growth requires a positive prior value. Impact: assessment confidence reduced.

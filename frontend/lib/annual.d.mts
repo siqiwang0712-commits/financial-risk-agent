@@ -3,3 +3,88 @@ export function readAnnual<T>(
   onStage: (stage: string) => void,
 ): Promise<{ error: string } | { report: T; files: Record<string, string> }>;
 export function bytes(s: string): Uint8Array<ArrayBuffer>;
+
+type Rule = { category: string; score_delta: number };
+export function reviewPriorities<T extends Rule>(rules: T[]): T[];
+export function ruleEvidence(items: string[]): string;
+export type FilingFact = {
+  item: string;
+  concept: string;
+  amount: number;
+  unit: string;
+  end: string;
+  context: string | null;
+  url: string;
+};
+type Values = Record<string, number | null>;
+export type AnnualReport = {
+  id: string;
+  filing: {
+    url: string;
+    period: string;
+    previous: { period: string } | null;
+    form: string;
+    accession: string;
+    cik: string;
+    model: string;
+    narrative: string;
+    requests: number;
+    reported_tokens: number | null;
+    facts: FilingFact[];
+    conflicting_facts: string[];
+    amendments: { url: string; filed: string }[];
+    changed_comparatives: string[];
+    derivations: string[];
+  };
+  inputs: {
+    current: Values;
+    previous: Values | null;
+  };
+  assessment: {
+    company: string;
+    proposed_decision: string;
+    final_decision: string;
+    assurance: { assurance_status: string; reason_codes: string[] };
+    triggered_rules: {
+      rule_id: string;
+      severity: string;
+      score_delta: number;
+      category: string;
+      rationale: string;
+      evidence: string[];
+    }[];
+    models: {
+      name: string;
+      output: number | null;
+      interpretation: string;
+      applicability: string;
+    }[];
+    metrics: Record<
+      string,
+      {
+        value: number | null;
+        formula: string;
+        missing_reason: string | null;
+        inputs: Values;
+      }
+    >;
+  };
+  certificate: {
+    created_at: string;
+    policy_version: string;
+    certificate_hash: string;
+    agent_trace: unknown;
+  };
+  management: { coverage: number; total: number; findings: string[] };
+  overview: string[][];
+  disclosures: {
+    claim: string;
+    evidence: { page: number; source_text: string };
+  }[];
+  excerpts: { topic: string; page: number; text: string }[];
+};
+export function comparisonSources(
+  report: AnnualReport,
+  key: string,
+  compare: boolean,
+): FilingFact[];
