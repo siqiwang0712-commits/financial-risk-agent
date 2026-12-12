@@ -320,3 +320,9 @@ def test_saved_first_page_matches_current_priorities(slug):
     if slug == "home-depot":
         assert ids == ["SOL_001", "LIQ_003"]
         assert [r[0] for r in obj["overview"][:2]] == ["Debt to equity", "Quick ratio"]
+    trend = obj["brief"]["changes"][0]
+    if slug == "apple":
+        assert "0.89 升至 1.02" in trend[0] and "营运资金由负转正" in trend[0]
+    else:
+        assert "1.11 降至 1.06" in trend[0]
+    assert "1.25x screen" in trend[1] and "1.25" in first

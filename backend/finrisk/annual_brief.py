@@ -202,11 +202,37 @@ def review_notes(record):
     return notes
 
 
-def changes(record):
+def changes(record, prior):
     inputs = record["inputs"]
     previous = inputs["previous"] or {}
     metrics = record["assessment"]["metrics"]
     result = []
+    # Show direction separately from the rule. A rising ratio may still trigger.
+    before, after = prior["current_ratio"].value, metrics["current_ratio"]["value"]
+    if before is not None and after is not None and f"{before:.2f}" != f"{after:.2f}":
+        verb, action = ("升至", "rose") if after > before else ("降至", "fell")
+        cn = f"流动比率从 {before:.2f} {verb} {after:.2f} 倍"
+        en = f"Current ratio {action} from {before:.2f}x to {after:.2f}x"
+        limits = [
+            float(evidence.split(" < ")[1])
+            for r in record["assessment"]["triggered_rules"]
+            if r["rule_id"] in {"LIQ_001", "LIQ_002"}
+            for evidence in r["evidence"]
+            if evidence.startswith("current_ratio=") and " < " in evidence
+        ]
+        if limits and round(after, 2) < min(limits):
+            cn += f"，低于 {min(limits):g} 倍提示线"
+            en += f", below the {min(limits):g}x screen"
+        old_capital = prior["working_capital"].value
+        capital = metrics["working_capital"]["value"]
+        if (
+            old_capital is not None
+            and capital is not None
+            and old_capital < 0 < capital
+        ):
+            cn += "。营运资金由负转正"
+            en += ". Working capital turned positive"
+        result.append((cn + "。", en + "."))
     for key, cn, en in [
         ("net_income", "净利润", "Net income"),
         ("operating_cash_flow", "经营现金流", "Operating cash flow"),
@@ -370,6 +396,6 @@ def attach_brief(record):
         "priorities": priorities,
         "others": others,
         "notes": notes,
-        "changes": changes(record),
+        "changes": changes(record, prior),
     }
     return record
