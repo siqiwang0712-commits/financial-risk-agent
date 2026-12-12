@@ -237,3 +237,86 @@ def test_no_mixed_basis_efficiency_trend():
     )
     row = next(r for r in rows if r[0] == "Receivable days")
     assert row[1:] == ["20.00 days", "—", "—"]
+
+
+def post_annual(client, payload):
+    return client.post(
+        "/api/online",
+        headers={"origin": "https://testserver", "idempotency-key": str(uuid.uuid4())},
+        json=payload,
+    )
+
+
+def test_basic_is_keyless_and_ai_review_is_bound_to_the_same_filing(
+    browser, monkeypatch
+):
+    from scripts.verify_online import verify
+
+    calls = []
+
+    def model(self, payload):
+        calls.append(self.model)
+        return {"choices": [{"message": {"content": '{"claims":[]}'}}]}
+
+    monkeypatch.setattr(DisclosureProvider, "_http_transport", model)
+    monkeypatch.setattr(
+        gateway,
+        "ticker_index",
+        lambda bucket: {"0": {"title": "Example", "ticker": "AAPL", "cik_str": 1}},
+    )
+    directory = browser.get("/api/online?directory=1").json()
+    assert directory["companies"] == [["AAPL", "Example", "0000000001"]]
+    assert directory["aliases"]["苹果"] == "AAPL"
+    monkeypatch.setenv("OPENAI_API_KEY", "must-never-be-used")
+    result = unpack(post_annual(browser, {"company": "苹果"}))
+    filing = result["filing"]
+    assert filing["available_periods"] == ["2026-01-31", "2025-01-31"]
+    assert filing["model"] == "disabled" and filing["requests"] == 0
+    assert result["brief"]["notes"]
+    assert verify(result, result["certificate"])
+    assert post_annual(browser, {"company": "1", "key": "invalid"}).status_code == 400
+    assert post_annual(browser, {"company": "1", "year": True}).status_code == 400
+    payload = {
+        "company": "1",
+        "year": 2026,
+        "provider": "openai",
+        "key": "sk-" + "x" * 25,
+        "snapshot": "0" * 64,
+    }
+    frames = post_annual(browser, payload).text.splitlines()
+    assert "Filing changed" in json.loads(frames[-1])["error"]
+    assert not calls
+    payload["snapshot"] = filing["snapshot"]
+    reviewed = unpack(post_annual(browser, payload))
+    assert reviewed["filing"]["requests"] == len(calls) == 1
+    assert reviewed["filing"]["snapshot"] == filing["snapshot"]
+    assert reviewed["id"] != result["id"]
+
+
+def test_company_directory_requires_contact_and_fails_closed(browser, monkeypatch):
+    def offline(bucket):
+        raise OSError("internal")
+
+    monkeypatch.setattr(gateway, "ticker_index", offline)
+    assert browser.get("/api/online?directory=1").status_code == 503
+    monkeypatch.delenv("FINRISK_SEC_USER_AGENT")
+    assert browser.get("/api/online?directory=1").status_code == 503
+
+
+@pytest.mark.parametrize("slug", ["apple", "home-depot"])
+def test_saved_first_page_matches_current_priorities(slug):
+    from finrisk.annual_brief import attach_brief
+
+    path = Path("frontend/public/examples") / f"{slug}.json"
+    obj = json.loads(path.read_bytes())
+    before = json.loads(path.read_bytes())
+    attach_brief(obj)
+    assert json.loads(json.dumps(obj)) == before
+    with fitz.open(path.with_suffix(".pdf")) as pdf:
+        first = pdf[0].get_text()
+    ids = [q["id"] for q in obj["brief"]["priorities"]]
+    indices = [first.index(r) for r in ids]
+    assert indices == sorted(indices)
+    if slug == "home-depot":
+        assert ids == ["SOL_001", "LIQ_003"]
+        assert [r[0] for r in obj["overview"][:2]] == ["Debt to equity", "Quick ratio"]

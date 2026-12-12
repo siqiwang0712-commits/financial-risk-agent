@@ -17,7 +17,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from . import __version__
-from .acquire import SelectionError
+from .acquire import ALIASES, SelectionError
 from .exports import export_response
 from .llm import _NoCredentialRedirect
 from .online import DisclosureProvider, analyze
@@ -35,6 +35,7 @@ seen = OrderedDict()
 hits = OrderedDict()
 opener = urllib.request.build_opener(_NoCredentialRedirect())
 next_request = 0.0
+directory_lock = threading.Lock()
 
 
 def contact():
@@ -42,10 +43,16 @@ def contact():
 
 
 @lru_cache(maxsize=2)
-def ticker_index(bucket):
+def _load_tickers(bucket):
     return SecClient(contact(), open_url=polite_open, max_retries=1).get_json(
         "https://www.sec.gov/files/company_tickers.json"
     )
+
+
+def ticker_index(bucket):
+    # Coalesce a cold-start burst before the first cached directory is available.
+    with directory_lock:
+        return _load_tickers(bucket)
 
 
 def polite_open(req, timeout):
@@ -86,9 +93,28 @@ def response(message, status):
 
 
 @app.get("/api/online")
-def health():
+def health(directory: bool = False):
+    if directory:
+        if "@" not in contact():
+            return response("SEC access is not configured.", 503)
+        try:
+            # Serve a public, bounded index. Keystrokes never leave the browser.
+            entries = ticker_index(int(time.time() // 3600))
+            companies = [
+                [r["ticker"], r["title"], str(r["cik_str"]).zfill(10)]
+                for r in entries.values()
+            ]
+            if not companies or len(companies) > 50000:
+                return response("Ticker index unavailable.", 503)
+            return JSONResponse(
+                {"companies": companies, "aliases": ALIASES},
+                headers={"Cache-Control": "public, max-age=3600"},
+            )
+        except (OSError, ValueError, RuntimeError, TypeError, KeyError, AttributeError):
+            return response("Ticker index unavailable.", 503)
     return JSONResponse(
         {
+            "basic": True,
             "ready": "@" in contact(),
             "version": __version__.rsplit(".", 1)[0],
             "runtime": __version__,
@@ -101,7 +127,10 @@ def health():
 async def online(request: Request):
     host = request.headers.get("host", "")
     local = host.split(":")[0] in {"localhost", "127.0.0.1"} and not os.getenv("VERCEL")
-    if request.headers.get("origin") != ("http://" if local else "https://") + host or (
+    origin = ("http://" if local else "https://") + host
+    if local and host == "127.0.0.1:8011" and os.getenv("FINRISK_LOCAL_ANNUAL") == "1":
+        origin = "http://127.0.0.1:3000"
+    if request.headers.get("origin") != origin or (
         not local
         and request.headers.get("x-forwarded-proto", request.url.scheme) != "https"
     ):
@@ -117,22 +146,28 @@ async def online(request: Request):
         body.extend(chunk)
     try:
         data = json.loads(body)
-        if not isinstance(data, dict) or set(data) != {
-            "company",
-            "year",
-            "provider",
-            "key",
-        }:
-            raise ValueError
+        if not isinstance(data, dict) or not isinstance(data.get("company"), str):
+            raise TypeError
         company = data["company"].strip()
         if re.search(r"sk-[a-zA-Z0-9_-]{20,}", company) or not re.fullmatch(
             r"[\w .&'(),/-]{1,100}", company
         ):
-            raise ValueError
-        year = data["year"]
+            return response("Check the company name or ticker.", 400)
+        year = data.get("year")
         if year is not None and (type(year) is not int or not 1994 <= year <= 2100):
+            return response("Check the period end year.", 400)
+        # Two disjoint schemas. Never interpret an incomplete paid request as free.
+        provider = None
+        snapshot = data.get("snapshot")
+        if set(data) in (
+            {"company", "year", "key", "provider"},
+            {"company", "year", "key", "provider", "snapshot"},
+        ):
+            if "snapshot" in data and not re.fullmatch(r"[a-f0-9]{64}", snapshot):
+                raise ValueError
+            provider = DisclosureProvider(data["provider"], data.pop("key"))
+        elif set(data) not in ({"company"}, {"company", "year"}):
             raise ValueError
-        provider = DisclosureProvider(data["provider"], data.pop("key"))
         token = request.headers.get("idempotency-key", "")
         if not re.fullmatch(
             r"[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}",
@@ -145,8 +180,13 @@ async def online(request: Request):
         body.clear()
     ip = request.headers.get("x-vercel-forwarded-for") if os.getenv("VERCEL") else None
     code = reserve(hashlib.sha256((ip or request.client.host).encode()).digest(), token)
+
+    def forget_key():
+        if provider is not None:
+            provider.api_key = None
+
     if code != 200:
-        provider.api_key = None
+        forget_key()
         return response(
             "Already submitted." if code == 409 else "Busy. Try again in one minute.",
             code,
@@ -162,8 +202,8 @@ async def online(request: Request):
     def worker():
         try:
             client = PublicSEC(contact(), max_retries=1, open_url=polite_open)
-            report = analyze(client, company, year, provider, stage)
-            provider.api_key = None
+            report = analyze(client, company, year, provider, stage, snapshot=snapshot)
+            forget_key()
             files = {}
             for k in ("pdf", "csv", "json", "certificate"):
                 if stop.is_set():
@@ -184,14 +224,14 @@ async def online(request: Request):
                 }
             )
         finally:
-            provider.api_key = None
+            forget_key()
             slots.release()
             queue.put(None)
 
     try:
         threading.Thread(target=worker, daemon=True).start()
     except RuntimeError:
-        provider.api_key = None
+        forget_key()
         slots.release()
         return response("Review service busy. Please try again.", 503)
 
@@ -209,7 +249,16 @@ async def online(request: Request):
                 yield (
                     item if isinstance(item, str) else json.dumps(item, allow_nan=False)
                 ) + "\n"
-            yield '{"error":"Review timed out. Check provider usage before resubmitting."}\n'
+            yield (
+                json.dumps(
+                    {
+                        "error": "Review timed out. Check provider usage before resubmitting."
+                        if provider
+                        else "Review timed out."
+                    }
+                )
+                + "\n"
+            )
         finally:
             stop.set()
 

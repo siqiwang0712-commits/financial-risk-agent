@@ -363,6 +363,21 @@ def _numeric_value(item: dict[str, Any]) -> float | None:
     return value if math.isfinite(value) else None
 
 
+def debt_mismatch(items: dict[str, FinancialValue]) -> bool:
+    """Check only like-for-like plain term debt in the same filing and unit."""
+    keys = ("term_debt", "current_maturities", "long_term_debt")
+    if not all(k in items for k in keys):
+        return False
+    total, current, long = (items[k] for k in keys)
+    if total.concept != "LongTermDebt":
+        return False
+    identity = {(v.accession, v.period_end, v.filed_at, v.original_unit, v.taxonomy)
+                for v in (total, current, long)}
+    return len(identity) == 1 and not math.isclose(
+        total.value, current.value + long.value, rel_tol=1e-9, abs_tol=0.01,
+    )
+
+
 def debt_derivations(reported: dict) -> dict[str, tuple[str, ...]]:
     """Return dependencies in calculation order, after any filing-specific exclusions.
 
@@ -390,7 +405,10 @@ def parse_companyfacts(payload: dict[str, Any], fiscal_years: list[int] | None =
     for value in reported:
         by_year[value.fiscal_year][value.line_item] = value
     for items in by_year.values():
+        mismatch = debt_mismatch(items)
         for name, keys in debt_derivations(items).items():
+            if name == "total_debt" and mismatch:
+                continue
             parents = [items[key] for key in keys if key in items]
             if len(parents) != len(keys):
                 continue

@@ -123,6 +123,8 @@ def annual_pdf(record):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
     from reportlab.platypus import (
         CondPageBreak,
         Paragraph,
@@ -131,6 +133,7 @@ def annual_pdf(record):
         TableStyle,
     )
 
+    pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
     buf = BytesIO()
     a, f, c = record["assessment"], record["filing"], record["certificate"]
     doc = SimpleDocTemplate(
@@ -147,11 +150,17 @@ def annual_pdf(record):
     story = []
 
     def para(s, size=10, *, keep=True):
+        cjk = any(ord(ch) > 0x3000 for ch in str(s))
         return Paragraph(
             escape(str(s)),
             ParagraphStyle(
                 "report",
-                fontName="Times-Bold" if size > 12 else "Helvetica",
+                fontName="STSong-Light"
+                if cjk
+                else "Times-Bold"
+                if size > 12
+                else "Helvetica",
+                wordWrap="CJK" if cjk else None,
                 fontSize=size,
                 leading=size * 1.3,
                 textColor=green,
@@ -203,9 +212,27 @@ def annual_pdf(record):
     put(
         f"{f['form']}   /   Period ended {f['period']}   /   Decision   {a['final_decision']}"
     )
-    put("Executive summary", 15)
+    brief = record["brief"]
+    rules = {r["rule_id"]: r for r in a["triggered_rules"]}
     summary = record["management"]
-    put(" ".join(summary["findings"]))
+    put("Review priorities   /   优先核对", 15)
+    decision = {
+        "REVIEW": "需人工复核",
+        "ABSTAIN": "证据不足，暂不判断",
+        "PASS": "通过当前规则检查",
+    }.get(a["final_decision"], a["final_decision"])
+    put(
+        decision
+        + " · "
+        + ("未使用模型解读披露" if f["model"] == "disabled" else f["narrative"])
+    )
+    for item in brief["priorities"]:
+        rule = rules[item["id"]]
+        put(item["id"] + "   " + item["zh"] + "。 " + item["next"][0], 11)
+        put(rule["rationale"] + " " + item["next"][1], 9)
+        put("  /  ".join(rule["evidence"]), 9)
+    for zh, en in brief["changes"] + brief["notes"]:
+        put(zh + "   /   " + en, 9)
     put(
         f"{summary['coverage']} of {summary['total']} core indicators available. See the appendix for missing inputs.",
         8,
@@ -229,12 +256,16 @@ def annual_pdf(record):
         8,
     )
     story.append(CondPageBreak(150))
-    put("Risk findings and review priorities", 18)
-    for rule in a["triggered_rules"]:
+    put("Other findings", 15)
+    for item in brief["others"]:
+        rule = rules[item["id"]]
         put(f"{rule['severity'].upper()}   /   {rule['rule_id']}   {rule['rationale']}")
         put(" · ".join(map(str, rule["evidence"])), 9)
-    if not a["triggered_rules"]:
-        put("No rule triggered on the available inputs.")
+    if not brief["others"]:
+        put("No additional findings.")
+    for item in brief["priorities"] + brief["others"]:
+        if item["related"]:
+            put(item["id"] + " also groups " + ", ".join(item["related"]), 9)
     put("Financial screens", 15)
     for v in a["models"]:
         put(

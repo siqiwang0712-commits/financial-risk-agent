@@ -10,10 +10,31 @@ from pathlib import Path
 
 from .domain import Evidence
 from .inline import inline_index
-from .xbrl import SEC_ARCHIVES, SecClient, debt_derivations, reported_companyfacts
+from .xbrl import (
+    SEC_ARCHIVES,
+    SecClient,
+    debt_derivations,
+    debt_mismatch,
+    reported_companyfacts,
+)
 
 CACHE = json.loads(Path(__file__).with_name("filings.json").read_text())
 ALIASES = {
+    "苹果": "AAPL",
+    "苹果公司": "AAPL",
+    "微软": "MSFT",
+    "福特": "F",
+    "家得宝": "HD",
+    "home depot": "HD",
+    "英伟达": "NVDA",
+    "英特尔": "INTC",
+    "特斯拉": "TSLA",
+    "谷歌": "GOOGL",
+    "亚马逊": "AMZN",
+    "沃尔玛": "WMT",
+    "可口可乐": "KO",
+    "伯克希尔": "BRK-B",
+    "苹果电脑": "AAPL",
     "apple": "AAPL",
     "apple inc": "AAPL",
     "microsoft": "MSFT",
@@ -131,6 +152,7 @@ def annual(
         raise SelectionError("SEC issuer identifiers disagree.")
     recent = sub["filings"]["recent"]
     filings = {}
+    periods = {}
     amendments = []
     if accession:
         if accession not in recent["accessionNumber"]:
@@ -156,6 +178,8 @@ def annual(
             or filed < end
         ):
             continue
+        if form == "10-K" and (end.year not in periods or filed > periods[end.year][0]):
+            periods[end.year] = (filed, end)
         if accession and acc != accession and end.year == year:
             continue
         if year and end.year > year:
@@ -272,6 +296,7 @@ def annual(
                 if v.line_item in original and v.value != original[v.line_item]
             ]
         values += latest if comparative else old
+    reported = defaultdict(dict)
     figures = defaultdict(dict)
     refs = defaultdict(list)
     conflicts = []
@@ -288,6 +313,7 @@ def annual(
             conflicts.append(f"{v.fiscal_year} {v.line_item}")
             continue
         context = matches.get(v.value)
+        reported[v.fiscal_year][v.line_item] = v
         figures[v.fiscal_year][v.line_item] = v.value
         facts.append(
             {
@@ -334,7 +360,12 @@ def annual(
         ):
             derive("gross_profit", "revenue", "cost_of_revenue", -1)
         # All inputs have been bound to this report, period and USD unit.
+        mismatch = debt_mismatch(reported[y])
+        if mismatch:
+            conflicts.append(f"{y} total_debt")
         for key, parents in debt_derivations(amounts).items():
+            if key == "total_debt" and mismatch:
+                continue
             if len(parents) == 2:
                 derive(key, *parents)
             else:
@@ -349,6 +380,10 @@ def annual(
         "source": "SEC",
         "cik": cik,
         **filing,
+        "available_periods": [
+            str(periods[y][1]) for y in sorted(periods, reverse=True)
+        ],
+        "ticker": next(iter(sub.get("tickers") or []), None),
         "conflicting_facts": conflicts,
         "previous": prior,
         "entity_type": "financial_institution"

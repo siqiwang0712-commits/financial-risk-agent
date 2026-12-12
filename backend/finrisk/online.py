@@ -6,10 +6,14 @@ from dataclasses import asdict
 
 from .acquire import SelectionError, annual
 from .agent import FinancialRiskAgent
+from .annual_brief import attach_brief, overview
+from .enterprise.decision import canonical_hash
 from .enterprise.decision_bundle import DecisionBundle, verify_decision_bundle
 from .llm import StructuredLLMProvider
 from .metrics import calculate_metrics
 from .workspace import Excerpts
+
+__all__ = ["DisclosureProvider", "analyze", "excerpts", "overview"]
 
 PROVIDERS = {
     "openai": ("gpt-4.1-mini", "https://api.openai.com/v1/chat/completions"),
@@ -136,67 +140,6 @@ class Review(Excerpts):
             self.progress("Checking supporting evidence")
 
 
-def overview(current, previous, metrics, old):
-    rows = []
-    for key in (
-        "revenue",
-        "net_income",
-        "operating_cash_flow",
-        "capital_expenditure",
-        "free_cash_flow",
-        "current_assets",
-        "current_liabilities",
-        "working_capital",
-        "total_debt",
-        "current_ratio",
-        "debt_to_assets",
-        "gross_margin",
-        "operating_margin",
-        "net_margin",
-        "receivable_days",
-        "inventory_days",
-    ):
-        a, b = (
-            (metrics[key]["value"], old[key].value)
-            if key in metrics
-            else (current.get(key), (previous or {}).get(key))
-        )
-        # With two filings only the current period has an opening balance.
-        # A prior closing-balance proxy would create a spurious change in days.
-        if key.endswith("_days"):
-            b = None
-        if a is None:
-            continue
-        unit = (
-            "pp"
-            if key.endswith("_margin") or key == "debt_to_assets"
-            else "x"
-            if key == "current_ratio"
-            else "days"
-            if key.endswith("days")
-            else "USD m"
-        )
-        scale = 100 if unit == "pp" else 1e-6 if unit == "USD m" else 1
-
-        def fmt(x, delta=False, unit=unit, scale=scale):
-            if x is None:
-                return "—"
-            suffix = ("%" if not delta else " pp") if unit == "pp" else " " + unit
-            return (
-                f"{x * scale:+,.2f}" + suffix if delta else f"{x * scale:,.2f}" + suffix
-            )
-
-        rows.append(
-            [
-                key.replace("_", " ").capitalize(),
-                fmt(a),
-                fmt(b),
-                fmt(a - b if b is not None else None, True),
-            ]
-        )
-    return rows
-
-
 def findings(a, old=None):
     m = {k: v["value"] for k, v in a["metrics"].items()}
     lines = []
@@ -251,11 +194,27 @@ def findings(a, old=None):
     ]
 
 
-def analyze(client, company, year=None, provider=None, progress=lambda _: None):
+def analyze(
+    client, company, year=None, provider=None, progress=lambda _: None, *, snapshot=None
+):
     progress("Retrieving financial statements")
     name, y, current, prior, refs, f, pages = annual(
         client, company, year, progress=progress
     )
+    f["snapshot"] = canonical_hash(
+        {
+            "cik": f["cik"],
+            "accession": f["accession"],
+            "html": f["html_sha256"],
+            "current": current,
+            "previous": prior,
+            "facts": f["facts"],
+        }
+    )
+    if snapshot is not None and (not pages or f["snapshot"] != snapshot):
+        raise SelectionError(
+            "Filing changed or unavailable. Refresh the basic report first."
+        )
     selected, quotes = excerpts(pages)
     review = Review(provider, progress)
     progress("Calculating financial indicators")
@@ -285,23 +244,24 @@ def analyze(client, company, year=None, provider=None, progress=lambda _: None):
     core = [v for k, v in a["metrics"].items() if not k.endswith("_growth")]
     old = calculate_metrics(prior or {}, y - 1)
     progress("Preparing the report")
-    return {
-        "id": state.decision_bundle["bundle_id"],
-        "assessment": a,
-        "certificate": state.decision_bundle,
-        "filing": f,
-        "inputs": state.analysis_snapshot["frozen_input"],
-        "overview": overview(current, prior, a["metrics"], old),
-        "management": {
-            "findings": findings(a, old if prior else None),
-            "coverage": sum(x["value"] is not None for x in core),
-            "total": len(core),
-        },
-        "excerpts": quotes,
-        "disclosures": [
-            asdict(c)
-            for c in review.claims
-            if c.evidence.verified
-            and c.evidence.source_text in selected.get(c.evidence.page, "")
-        ],
-    }
+    return attach_brief(
+        {
+            "id": state.decision_bundle["bundle_id"],
+            "assessment": a,
+            "certificate": state.decision_bundle,
+            "filing": f,
+            "inputs": state.analysis_snapshot["frozen_input"],
+            "management": {
+                "findings": findings(a, old if prior else None),
+                "coverage": sum(x["value"] is not None for x in core),
+                "total": len(core),
+            },
+            "excerpts": quotes,
+            "disclosures": [
+                asdict(c)
+                for c in review.claims
+                if c.evidence.verified
+                and c.evidence.source_text in selected.get(c.evidence.page, "")
+            ],
+        }
+    )

@@ -14,11 +14,22 @@ def ingest_pdf(path: Path, document: str, fiscal_year: int) -> dict:
     if len(pages) > 500:
         raise ValueError("PDF exceeds the 500-page analysis limit")
     extracted = parser.extract_values(pages, document, fiscal_year)
+    aligned_pages = {}
+    if not extracted and Path(path).suffix.lower() == ".pdf":
+        aligned_pages = parser.aligned_tables(path, pages)
+        extracted = parser.extract_values(aligned_pages, document, fiscal_year)
     if not extracted:
         raise ValueError(
             "No reliable financial line items were extracted; manual review is required"
         )
     current, previous, sources, candidates, review_issues = {}, {}, {}, {}, []
+    if aligned_pages:
+        review_issues.append(
+            {
+                "reason": "Confirm columns reconstructed from PDF coordinates",
+                "pages": sorted(aligned_pages),
+            }
+        )
     selected_verification: list[bool] = []
     for item in extracted:
         candidates.setdefault((item.fiscal_year, item.line_item), []).append(item)
@@ -65,7 +76,8 @@ def ingest_pdf(path: Path, document: str, fiscal_year: int) -> dict:
             # for this line item/year. Ambiguous candidates remain `located` and
             # therefore cannot satisfy the proof gate.
             verified = (
-                bool(source_row)
+                not aligned_pages
+                and bool(source_row)
                 and source_row in source_page
                 and selected.statement != "unknown"
                 and selected.value is not None
@@ -96,7 +108,9 @@ def ingest_pdf(path: Path, document: str, fiscal_year: int) -> dict:
                 {
                     "line_item": key,
                     "fiscal_year": candidate_year,
-                    "reason": "conflicting top-ranked candidates" if usable else "missing or misaligned financial cell",
+                    "reason": "conflicting top-ranked candidates"
+                    if usable
+                    else "missing or misaligned financial cell",
                     "values": sorted(usable),
                 }
             )

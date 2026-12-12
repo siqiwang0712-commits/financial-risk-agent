@@ -272,3 +272,128 @@ def test_material_disclosures_get_space_within_four_block_budget():
 def test_refinancing_mentions_need_dependency_evidence(text, expected):
     review = FinRiskPipeline(ROOT).assess("synthetic", 2025, {}, pages={1: text})
     assert ("BUS_003" in {r.rule_id for r in review.triggered_rules}) is expected
+
+
+def test_opposite_direction_and_calendar_month_are_not_model_qualifiers():
+    quote = "Operating income decreased 12% in 2025."
+    assert not claim_is_grounded(quote.replace("decreased", "increased"), quote, quote)
+    for month in ("April", "May"):
+        text = f"On {month} 30, management identified a material weakness in internal control."
+        assert claim_is_grounded(text, text, text)
+        review = FinRiskPipeline(ROOT).assess("synthetic", 2025, {}, pages={1: text})
+        assert "ACC_005" in {r.rule_id for r in review.triggered_rules}
+    conditional = "A material weakness may occur."
+    assert not claim_is_grounded(conditional, conditional, conditional)
+
+
+def test_conflicting_debt_breakdown_cannot_supply_a_ratio():
+    data = synthetic_facts(
+        LongTermDebt=50,
+        LongTermDebtCurrent=10,
+        LongTermDebtNoncurrent=60,
+        CommercialPaper=5,
+        Assets=120,
+    )
+    x = values_by_year(parse_companyfacts(data))[2025]
+    assert "total_debt" not in x
+    assert calculate_metrics(x, 2025)["debt_to_assets"].value is None
+
+
+@pytest.mark.parametrize("offset", [0, 35])
+def test_separate_pdf_cells_require_column_alignment(tmp_path, offset):
+    source = tmp_path / "cells.pdf"
+    with pymupdf.open() as pdf:
+        p = pdf.new_page()
+        for i, (label, v, w) in enumerate(
+            [
+                ("BALANCE SHEET", "2025", "2024"),
+                ("Total current assets", "200", "180"),
+                ("Total current liabilities", "150", "120"),
+            ]
+        ):
+            for x, s in [(40, label), (280 + (offset if i == 1 else 0), v), (340, w)]:
+                p.insert_text((x, 80 + i * 28), s)
+        pdf.save(source)
+    if offset:
+        with pytest.raises(ValueError, match="manual review"):
+            ingest_pdf(source, "annual", 2025)
+    else:
+        doc = ingest_pdf(source, "annual", 2025)
+        assert doc["extraction"]["review_required"]
+        assert doc["extraction"]["review_issues"][0]["pages"] == [1]
+        assert all(
+            not ref.verified for refs in doc["source_map"].values() for ref in refs
+        )
+        assert doc["current"] == {"current_assets": 200, "current_liabilities": 150}
+        assert doc["previous"] == {"current_assets": 180, "current_liabilities": 120}
+
+
+def test_grouping_direction_and_signs_keep_the_frozen_assessment_intact():
+    from dataclasses import asdict
+
+    from finrisk.annual_brief import attach_brief
+
+    current = {
+        "current_assets": 30,
+        "current_liabilities": 100,
+        "total_assets": 130,
+        "shareholder_equity": -10,
+        "net_income": -2,
+        "operating_cash_flow": 50,
+        "inventory": 2,
+    }
+    prior = {"shareholder_equity": -15, "net_income": -4, "operating_cash_flow": -2}
+    a = asdict(FinRiskPipeline(ROOT).assess("synthetic", 2025, current, prior))
+    original = json.dumps(a, default=str)
+    result = attach_brief(
+        {
+            "assessment": a,
+            "filing": {"period": "2025-12-31", "previous": {"period": "2024-12-31"}},
+            "inputs": {"current": current, "previous": prior},
+        }
+    )
+    assert json.dumps(a, default=str) == original
+    brief = result["brief"]
+    assert [q["id"] for q in brief["priorities"]] == ["SOL_008", "LIQ_001"]
+    assert "LIQ_002" in brief["priorities"][1]["related"]
+    assert any("ROE" in en for zh, en in brief["notes"])
+    assert any("turned positive" in en for zh, en in brief["changes"])
+    assert result["overview"][0][0] == "Shareholder equity"
+
+
+def test_priority_turnover_and_model_keep_distinct_bases():
+    from dataclasses import asdict
+
+    from finrisk.annual_brief import attach_brief
+
+    current = {"revenue": 365, "accounts_receivable": 30}
+    prior = {"revenue": 365, "accounts_receivable": 10}
+    a = asdict(FinRiskPipeline(ROOT).assess("synthetic", 2025, current, prior))
+    a["triggered_rules"] = [
+        {
+            "category": "earnings_quality",
+            "score_delta": 11,
+            "rule_id": "EQ_005",
+            "rationale": "Slower collections",
+            "evidence": ["receivable_days_change=20.0 > 15"],
+        },
+        {
+            "category": "accounting",
+            "score_delta": 10,
+            "rule_id": "MODEL_BENEISH_ELEVATED",
+            "rationale": "High M-score",
+            "evidence": ["beneish_m_score=1.0 > -1.78"],
+        },
+    ]
+    a["models"] = [{"name": "Beneish M-Score", "output": 1.0}]
+    result = attach_brief(
+        {
+            "assessment": a,
+            "filing": {"period": "2025-12-31", "previous": {"period": "2024-12-31"}},
+            "inputs": {"current": current, "previous": prior},
+        }
+    )
+    rows = {name: cells for name, *cells in result["overview"]}
+    assert rows["Receivable days change"] == ["30.00 days", "10.00 days", "+20.00 days"]
+    assert rows["Receivable days"] == ["20.00 days", "—", "—"]
+    assert rows["Beneish m score"] == ["1", "—", "—"]

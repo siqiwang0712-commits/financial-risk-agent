@@ -54,7 +54,50 @@ class DocumentParser:
         try:
             import pymupdf as fitz
         except ImportError as exc: raise RuntimeError("PDF support requires PyMuPDF; install project dependencies.") from exc
-        with fitz.open(path) as doc:return {i+1:p.get_text("text") for i,p in enumerate(doc)}
+        with fitz.open(path) as doc:
+            return {i + 1: page.get_text("text") for i, page in enumerate(doc)}
+
+    def aligned_tables(self, path, pages):
+        """Recover table candidates without replacing the original page evidence."""
+        import pymupdf
+
+        candidates = {}
+        with pymupdf.open(path) as doc:
+            for number, raw in pages.items():
+                aligned = self._page_text(doc[number - 1], raw)
+                if aligned != raw:
+                    candidates[number] = aligned
+        return candidates
+
+    @staticmethod
+    def _page_text(page, raw) -> str:
+        """Join isolated table cells only under aligned two-year coordinates."""
+        if not re.search(r"(?m)^(?:19|20)\d\d\s*\n(?:19|20)\d\d$", raw):
+            return raw
+        lines = {}
+        for x, y, right, _, text, *_ in page.get_text("words", sort=True):
+            lines.setdefault(round(y, 1), []).append((x, right, text))
+        columns = None
+        recovered = 0
+        result = []
+        for y in sorted(lines):
+            words = sorted(lines[y])
+            tokens = [w[2] for w in words]
+            years = [w for w in words if re.fullmatch(r"(?:19|20)\d\d", w[2])]
+            label = normalize_line_item(" ".join(tokens[:-2])) if len(words) > 2 else None
+            if not label and len(years) == 2 and [w[2] for w in years] == tokens[-2:]:
+                if len(set(tokens[-2:])) != 2 or years[1][0] - years[0][1] <= 8:
+                    return raw
+                columns = years
+            elif label:
+                if not columns or any(
+                    min(abs(cell[0] - col[0]), abs(cell[1] - col[1])) > 5
+                    for cell, col in zip(words[-2:], columns)
+                ):
+                    return raw
+                recovered += 1
+            result.append(" ".join(tokens))
+        return "\n".join(result) if recovered else raw
 
     def identify_sections(self,pages:dict[int,str])->dict[str,list[int]]:
         found={k:[] for k in self.SECTION_PATTERNS}

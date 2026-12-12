@@ -141,8 +141,19 @@ _NEGATION = re.compile(
     re.IGNORECASE,
 )
 _CONDITIONAL = re.compile(
-    r"\b(?:if|unless|may|might|could|potential(?:ly)?|would)\b", re.IGNORECASE
+    r"\b(?:if|unless|may(?!\s+(?:[12]\d{3}|[12]?\d|3[01])\b)|might|could|potential(?:ly)?|would)\b", re.IGNORECASE
 )
+_DIRECTION = re.compile(
+    r"\b(?P<up>increas\w*|rose|rises?|rising|grew|growth|higher|improv\w*)\b"
+    r"|\b(?P<down>decreas\w*|declin\w*|fell|fall\w*|lower|drop\w*|reduc\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def _directions(text):
+    return [match.lastgroup for match in _DIRECTION.finditer(text)]
+
+
 _AMOUNT = re.compile(
     r"(?<!\w)[+-]?\d[\d,]*(?:\.\d+)?(?:%|\s+(?:million|billion|thousand))?",
     re.IGNORECASE,
@@ -166,6 +177,8 @@ def claim_is_grounded(claim_text: str, evidence_text: str, page_text: str = "") 
     )
     terms = _claim_terms(claim)
     if not terms or len(terms & _claim_terms(quote)) / len(terms) < 0.6:
+        return False
+    if _directions(claim) and _directions(claim) != _directions(quote):
         return False
     if not set(_AMOUNT.findall(claim)) <= set(_AMOUNT.findall(quote)):
         return False
