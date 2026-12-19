@@ -4,7 +4,7 @@ Unchanged adverse signals retain their original contributions. A negative
 finding carries the configured dimension base, never an invented zero.
 """
 
-from .banking import bank_checks
+from .banking import SPECS, bank_checks
 from .enterprise.fusion import hierarchical_escalation
 from .industry import ARTIFACT_HASH, FEATURES, peers
 from .screening import filing_checks
@@ -29,16 +29,14 @@ def filing_context(filing):
 def prepare_screen(payload, inputs, pipeline):
     ctx = inputs["annual"]
     if inputs["entity_type"] == "bank":
-        payload["annual_screen"] = {
-            "checks": bank_checks(payload["metrics"]),
-            "admitted": False,
-            "peers": {"reason": "BANK", "metrics": {}},
-        }
-        return None, []
-    rows = filing_checks(inputs, ctx)
-    reference, report = peers(ctx, rows, inputs["entity_type"])
+        rows = bank_checks(payload["metrics"])
+        reference, report = None, {"reason": "BANK", "metrics": {}}
+        domains = {row["rule"]: spec[-2] for row, spec in zip(rows, SPECS, strict=True)}
+    else:
+        rows = filing_checks(inputs, ctx)
+        reference, report = peers(ctx, rows, inputs["entity_type"])
+        domains = {r["id"]: r["category"] for r in pipeline.rules.rules}
     payload["annual_screen"] = {"checks": rows, "peers": report, "admitted": False}
-    rules = {r["id"]: r for r in pipeline.rules.rules}
     signals = payload["triggered_rules"]
     triggered = {s["rule_id"] for s in signals}
     dims = payload["dimensions"]
@@ -54,7 +52,7 @@ def prepare_screen(payload, inputs, pipeline):
         original.decision.value == "PASS"
         and triggered == {rid for d in dims.values() for rid in d["key_drivers"]}
         and all(
-            s["rule_id"] in rules
+            s["rule_id"] in domains
             and s["severity"] in ("low", "medium")
             and s["source_refs"]
             and all(
@@ -65,8 +63,7 @@ def prepare_screen(payload, inputs, pipeline):
         )
     )
     if (
-        reference is None
-        or not eligible
+        not eligible
         or payload.get("human_review_required")
         or not ctx["html_sha256"]
         or ctx["conflicting_facts"]
@@ -96,10 +93,18 @@ def prepare_screen(payload, inputs, pipeline):
             continue
         keys = q.get("bound_inputs") or list(payload["metrics"][metric]["inputs"])
         provenance = {
-            k: [e for e in inputs["source_map"][k] if e["period"] == ctx["period"]]
+            k: [
+                e
+                for e in inputs["source_map"][k.removeprefix("prior_")]
+                if (
+                    e["fiscal_year"] == inputs["year"] - 1
+                    if k.startswith("prior_")
+                    else e["period"] == ctx["period"]
+                )
+            ]
             for k in keys
         }
-        domain = rules[q["rule"]]["category"]
+        domain = domains[q["rule"]]
         dim = payload["dimensions"][domain]
         if dim["score"] is None:
             dim.update(score=base, level=severity_label(base), coverage=1.0)

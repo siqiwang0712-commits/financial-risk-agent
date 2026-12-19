@@ -5,7 +5,7 @@ import json
 import re
 from collections import defaultdict
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
@@ -295,10 +295,37 @@ def annual(
     comparative = False
     original = {}
     prior_index = {}
-    if prior:
-        old = list(_period_facts(gaap, cik, prior, prior["period"]))
-        latest = list(_period_facts(gaap, cik, filing, prior["period"]))
+    # Frequent issuers can fill SEC's recent submissions page in one year.
+    # The current 10-K still contains a comparative balance sheet and income
+    # statement. Anchor their end to the day before this fiscal year began.
+    period = prior["period"] if prior else None
+    if not period and index:
+        income = next((v for v, _ in values if v.line_item == "net_income"), None)
+        if income and income.period_start and not income.restated:
+            end = date.fromisoformat(income.period_start) - timedelta(days=1)
+            if (
+                end.year == fy - 1
+                and 350 <= (date.fromisoformat(filing["period"]) - end).days <= 378
+            ):
+                period = end.isoformat()
+    if period:
+        old = list(_period_facts(gaap, cik, prior, period)) if prior else []
+        latest = list(_period_facts(gaap, cik, filing, period))
         comparative = {"total_assets", "net_income"} <= {v.line_item for v, _ in latest}
+        if comparative and not prior:
+            # Do not manufacture an older accession or admit an unverified
+            # comparative anchor merely because Company Facts reports it.
+            anchors = [
+                v for v, _ in latest if v.line_item in {"total_assets", "net_income"}
+            ]
+            for v in [income, *anchors]:
+                key = (f"{v.taxonomy}:{v.concept}", "USD", v.period_start, v.period_end)
+                match = reconcile(index.get(key, ()), {Decimal(str(v.value))})
+                if v.restated or not match or not match[1]:
+                    comparative = False
+                    break
+            if comparative:
+                prior = {**filing, "period": period, "comparative_only": True}
         if comparative:
             original = {v.line_item: v.value for v, _ in old if not v.restated}
             values += latest

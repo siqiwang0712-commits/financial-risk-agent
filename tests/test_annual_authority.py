@@ -206,3 +206,89 @@ def test_calibration_exclusions_temporal_separation_and_event_counts():
     )
     assert result["counts"]["observed"] == 151 and result["counts"]["scored"] == 150
     assert sum(b["n"] for b in result["reliability"]) == 150
+
+
+def test_recent_feed_only_one_filing_recovers_inline_comparatives():
+    from finrisk.online import analyze
+    from finrisk.xbrl import SecClient
+
+    r = sample("jpmorgan")
+    f = r["filing"]
+
+    class Recent(SecClient):
+        omit = None
+
+        def submissions(self, cik):
+            recent = {
+                "form": ["10-K"],
+                "reportDate": [f["period"]],
+                "filingDate": [f["filed"]],
+                "accessionNumber": [f["accession"]],
+                "primaryDocument": [f["url"].split("/")[-1]],
+            }
+            return {
+                "cik": cik,
+                "name": "Recent only",
+                "sic": "6021",
+                "filings": {"recent": recent},
+            }
+
+        def companyfacts(self, cik):
+            rows = {}
+            for v in f["facts"]:
+                tag = v["concept"].split(":")[1]
+                rows.setdefault(tag, {"units": {"USD": []}})["units"]["USD"].append(
+                    {
+                        "end": v["end"],
+                        "start": v["start"],
+                        "filed": f["filed"],
+                        "form": "10-K",
+                        "accn": f["accession"],
+                        "val": v["amount"],
+                        "fy": 2025,
+                        "fp": "FY",
+                    }
+                )
+            return {"cik": cik, "facts": {"us-gaap": rows}}
+
+        def get_bytes(self, url):
+            assert url == f["url"]
+            content = ['<html><unit id="USD"><measure>iso4217:USD</measure></unit>']
+            for i, v in enumerate(f["facts"]):
+                if self.omit == v["item"] and v["end"] == "2024-12-31":
+                    continue
+                start, end = v["start"], v["end"]
+                period = (
+                    f"<startDate>{start}</startDate><endDate>{end}</endDate>"
+                    if start
+                    else f"<instant>{end}</instant>"
+                )
+                content.append(
+                    f'<context id="c{i}"><identifier>19617</identifier>{period}</context><nonFraction contextRef="c{i}" unitRef="USD" name="{v["concept"]}">{v["amount"]}</nonFraction>'
+                )
+            return ("".join(content) + "</html>").encode()
+
+    client = Recent("Annual tests tests@example.org")
+    live = analyze(client, "19617")
+    assert live["filing"]["available_periods"] == ["2025-12-31"]
+    assert live["filing"]["previous"]["comparative_only"]
+    assert live["filing"]["previous"]["accession"] == f["accession"]
+    assert live["brief"]["checks"] == r["brief"]["checks"]
+    assert live["assessment"]["final_decision"] == "REVIEW"
+    client.omit = "total_assets"
+    incomplete = analyze(client, "19617")
+    assert incomplete["filing"]["previous"] is None
+    assert incomplete["management"]["coverage"] == 1
+
+
+def test_fully_checked_bank_without_alerts_has_evidence_but_no_corporate_reference():
+    r = sample("jpmorgan")
+    x = r["inputs"]
+    change(x, "shareholder_equity", 400e9)
+    change(x, "loan_allowance", 30e9)
+    a = run(r)
+    assert not a["triggered_rules"]
+    assert a["assurance"]["evidence_assurance"]["verified_path_count"] == 6
+    assert a["proposed_decision"] == "PASS"
+    assert a["final_decision"] == "REVIEW"
+    assert "DISTRIBUTION_VALIDITY_UNKNOWN" in a["assurance"]["reason_codes"]

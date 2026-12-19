@@ -78,7 +78,7 @@ Only manufacturing and services meet the floor across all four ratios. For n usa
 
 ### Banks
 
-[Bank diagnostics](../backend/finrisk/banking.py) cover SIC 6021, 6022, 6029, 6035, 6036 and 6712. A check requires verified USD inputs in the same 10-K, including a comparative column for changes. Alerts cover net loans above deposits, shrinking deposits or net interest income, negative return on average opening and closing assets, a falling book equity ratio and a falling loan allowance share. The last denominator is net loans plus the loan allowance. Changes in shares use percentage points. A decline can reflect mix changes. The interactive deposit scenario fixes net loans. This panel cannot infer CET1, LCR or regulatory compliance. Banks never borrow the corporate reference.
+[Bank diagnostics](../backend/finrisk/banking.py) cover SIC 6021, 6022, 6029, 6035, 6036 and 6712. A check requires verified USD inputs in the same 10-K, including a comparative column for changes. Alerts cover net loans above deposits, shrinking deposits or net interest income, negative return on average opening and closing assets, a falling book equity ratio and a falling loan allowance share. The last denominator is net loans plus the loan allowance. Changes in shares use percentage points. A decline can reflect mix changes. The interactive deposit scenario fixes net loans. This panel cannot infer CET1, LCR or regulatory compliance. Banks never borrow the corporate reference. Fully verified negative findings can support a proposal even without sufficient peers. Assurance then requires review for missing comparability.
 
 ### Calibration boundary
 
