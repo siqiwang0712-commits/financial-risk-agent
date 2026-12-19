@@ -95,6 +95,8 @@ def dependencies_from_paths(paths: list[dict[str, Any]]) -> list[EvidenceDepende
                 score=score,
                 claims=claims,
                 verified=_verified_path(path),
+                base=contribution.get("base"),
+                delta=contribution.get("delta"),
             )
         )
     return dependencies

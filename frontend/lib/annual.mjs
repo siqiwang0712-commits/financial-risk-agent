@@ -89,6 +89,20 @@ export function comparisonSources(report, key, compare) {
     periods.push([filing.previous.period, inputs.previous]);
 
   const metric = assessment.metrics[key];
+  if (key.startsWith("bank_") && metric)
+    return filing.facts.filter((fact) => {
+      if (!fact.context || fact.unit !== "USD" || fact.url !== filing.url)
+        return false;
+      const prefix =
+        fact.end === filing.period
+          ? ""
+          : fact.end === filing.previous?.period
+            ? "prior_"
+            : null;
+      return (
+        prefix != null && metric.inputs[prefix + fact.item] === fact.amount
+      );
+    });
   const basis = {
     receivables_basis: "accounts_receivable",
     inventory_basis: "inventory",
@@ -267,16 +281,33 @@ export function liquidityStress(assets, liabilities, haircut) {
 
 export function screenNumber(check, value) {
   if (value == null) return "—";
-  const percent = ["operating_margin", "debt_to_assets"].includes(check.metric);
+  const percent =
+    check.metric.startsWith("bank_") ||
+    ["operating_margin", "debt_to_assets"].includes(check.metric);
   const money = check.metric === "free_cash_flow";
   const scale = percent ? 100 : money ? 1e-6 : 1;
   const n = value * scale;
   const limit = check.threshold * scale;
-  const rounded = Number(n.toFixed(2));
+  // Never round a bound towards the interior of the feasible interval.
+  const rounded =
+    check.basis === "upper"
+      ? Math.ceil(n * 100) / 100
+      : check.basis === "lower"
+        ? Math.floor(n * 100) / 100
+        : Number(n.toFixed(2));
   // A display must never put an amount on the wrong side of a strict threshold.
   const shown =
     Math.sign(n - limit) === Math.sign(rounded - limit)
       ? rounded.toLocaleString("en-US", { maximumFractionDigits: 2 })
       : String(n);
-  return shown + (percent ? "%" : money ? " M" : "×");
+  return (
+    shown +
+    (check.metric.endsWith("_delta")
+      ? " pp"
+      : percent
+        ? "%"
+        : money
+          ? " M"
+          : "×")
+  );
 }

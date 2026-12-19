@@ -24,6 +24,10 @@ MAX_SEC_RESPONSE_BYTES = 100 * 1024 * 1024
 # Ordered aliases: the first reliably present concept wins. Values in SEC
 # companyfacts are already expressed in the stated unit (normally USD/shares).
 CONCEPTS: dict[str, tuple[str, ...]] = {
+    "deposits": ("Deposits",),
+    "net_interest": ("InterestIncomeExpenseNet",),
+    "loans_net": ("FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLoss",),
+    "loan_allowance": ("FinancingReceivableAllowanceForCreditLossExcludingAccruedInterest",),
     "cash": ("CashAndCashEquivalentsAtCarryingValue",),
     "cash_including_restricted": ("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",),
     "accounts_receivable": ("AccountsReceivableNetCurrent", "AccountsNotesAndLoansReceivableNetCurrent"),
@@ -58,6 +62,7 @@ CONCEPTS: dict[str, tuple[str, ...]] = {
 }
 
 INSTANT_ITEMS = {
+    "deposits", "loans_net", "loan_allowance",
     "commercial_paper", "current_maturities", "shares_outstanding", "ppe",
     "cash", "accounts_receivable", "inventory", "current_assets", "total_assets",
     "accounts_payable", "current_liabilities", "borrowings", "long_term_debt",

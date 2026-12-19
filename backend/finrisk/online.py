@@ -7,6 +7,7 @@ from dataclasses import asdict
 from .acquire import SelectionError, annual
 from .agent import FinancialRiskAgent
 from .annual_brief import attach_brief, overview
+from .annual_decision import filing_context
 from .enterprise.decision import canonical_hash
 from .enterprise.decision_bundle import DecisionBundle, verify_decision_bundle
 from .llm import StructuredLLMProvider
@@ -229,6 +230,7 @@ def analyze(
         f["url"],
         f["entity_type"],
         refs,
+        annual_context=filing_context(f),
     )
     if not state.decision_bundle or not verify_decision_bundle(
         DecisionBundle(**state.decision_bundle), agent.pipeline.assurance.policy
@@ -243,6 +245,9 @@ def analyze(
         or None,
     )
     core = [v for k, v in a["metrics"].items() if not k.endswith("_growth")]
+    bank = f["entity_type"] == "bank"
+    if bank:
+        core = a["annual_screen"]["checks"]
     old = calculate_metrics(prior or {}, y - 1)
     progress("Preparing the report")
     return attach_brief(
@@ -253,7 +258,9 @@ def analyze(
             "filing": f,
             "inputs": state.analysis_snapshot["frozen_input"],
             "management": {
-                "findings": findings(a, old if prior else None),
+                "findings": [s["rationale"] for s in a["triggered_rules"]]
+                if bank
+                else findings(a, old if prior else None),
                 "coverage": sum(x["value"] is not None for x in core),
                 "total": len(core),
             },

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from . import banking
 from .assurance import (
     AssuranceEngine,
     AssuranceInput,
@@ -235,6 +236,8 @@ class FinRiskPipeline:
         pages=pages or {}
         source_map=source_map or {}
         metrics=calculate_metrics(current,year,previous)
+        if entity_type == "bank":
+            metrics.update(banking.bank_metrics(current, previous, year, source_map, document))
         def period_refs(raw_key: str, fiscal_year: int) -> list:
             refs = list(source_map.get(raw_key, []))
             return [ref for ref in refs if ref.fiscal_year == fiscal_year]
@@ -244,6 +247,8 @@ class FinRiskPipeline:
             return [(parent, fiscal_year) for parent in parents]
 
         def metric_requirements(name: str) -> list[tuple[str, int]]:
+            if name in banking.KEYS:
+                return banking.requirements(metrics[name].inputs, year)
             if name.endswith("_growth"):
                 base = name.removesuffix("_growth")
                 if base == "free_cash_flow":
@@ -385,6 +390,10 @@ class FinRiskPipeline:
                     else:
                         provenance[key] = complete_refs([(raw_key, period)])
                 signals.append(RuleSignal(mapping["id"],mapping["category"],"model",mapping["delta"],f'{mapping["model"]} crossed configured risk threshold; model limitations still apply.',[f'{mapping["metric"]}={value} {mapping["operator"]} {mapping["threshold"]}'],refs,family=f'model:{mapping["model"]}',required_inputs=required,input_provenance=provenance))
+        if entity_type == "bank":
+            # The industrial cash-flow and leverage rules do not measure deposit-taking risk.
+            signals = [s for s in signals if s.rule_id.startswith(("ACC_", "BUS_", "SOL_008", "PRO_001", "PRO_006"))]
+            signals.extend(banking.bank_signals(metrics))
         for signal in signals:
             keys=[item.split("=",1)[0] for item in signal.evidence]
             refs=list(signal.source_refs)

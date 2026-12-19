@@ -109,6 +109,8 @@ def export_response(record, kind):
         output = io.StringIO(newline="")
         writer = csv.writer(output)
         checks = {q["metric"]: q for q in record.get("brief", {}).get("checks", [])}
+        peers = a.get("annual_screen", {}).get("peers", {}).get("metrics", {})
+        stats = ("n", "median", "rank") if peers else ()
         fields = (
             (
                 "rule",
@@ -137,9 +139,12 @@ def export_response(record, kind):
                 "policy",
                 "decision",
                 *("check_" + field for field in fields),
+                *("peer_" + field for field in stats),
             ]
         )
         for k, v in a["metrics"].items():
+            if f.get("entity_type") == "bank" and checks and k not in checks:
+                continue
             units = ", ".join(
                 sorted({r["unit"] for r in v["source_refs"] if r.get("unit")})
             )
@@ -159,6 +164,7 @@ def export_response(record, kind):
                         b["policy_version"],
                         a["final_decision"],
                         *(checks.get(k, {}).get(field) for field in fields),
+                        *(peers.get(k, {}).get(field) for field in stats),
                     ],
                 )
             )

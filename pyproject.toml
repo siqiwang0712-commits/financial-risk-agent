@@ -71,4 +71,4 @@ omit = ["backend/finrisk/e4_*.py"]
 "backend/finrisk/sec_bulk.py" = ["F401"]
 
 [tool.setuptools.package-data]
-finrisk = ["filings.json"]
+finrisk = ["filings.json", "industry_2024.json"]

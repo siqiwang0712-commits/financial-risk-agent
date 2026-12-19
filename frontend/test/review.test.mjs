@@ -147,7 +147,7 @@ test("saved priorities map to expandable source rows and readable filenames", as
   }
   assert.equal(
     reportName(depot, "certificate", "home-depot"),
-    "HD_10-K_2026-02-01_6036caaa.certificate.json",
+    `HD_10-K_2026-02-01_${depot.certificate.bundle_id.slice(7, 15)}.certificate.json`,
   );
   assert.equal(basisKey("net_income_growth"), "net_income");
   assert.equal(basisKey("operating_margin_change"), "operating_margin");
@@ -220,4 +220,34 @@ test("near-threshold numbers never round across the decision boundary", async ()
   assert.equal(open.value, null);
   assert.equal(open.if_above, "capital_expenditure");
   assert.equal(open.crossing_usd, 16_325_000_000);
+});
+
+test("bank evidence spans both annual columns and keeps percentage-point units", async () => {
+  const { screenNumber } = await import("../lib/annual.mjs");
+  const jpm = sample("jpmorgan");
+  for (const q of jpm.brief.checks) {
+    const facts = comparisonSources(jpm, q.metric, false);
+    assert.equal(
+      facts.length,
+      Object.keys(jpm.assessment.metrics[q.metric].inputs).length,
+    );
+    assert.ok(facts.every((f) => f.context && f.url === jpm.filing.url));
+    assert.ok(
+      screenNumber(q, q.value).endsWith(
+        q.metric.endsWith("_delta") ? " pp" : "%",
+      ),
+    );
+  }
+  const prior = jpm.filing.facts.find(
+    (f) => f.item === "deposits" && f.end === jpm.filing.previous.period,
+  );
+  prior.amount++;
+  assert.equal(comparisonSources(jpm, "bank_deposit_yoy", false).length, 1);
+});
+
+test("bounds round outwards", async () => {
+  const { screenNumber } = await import("../lib/annual.mjs");
+  const q = sample("microsoft").brief.checks.find((x) => x.rule === "SOL_002");
+  assert.equal(screenNumber(q, q.value), "27.58%");
+  assert.equal(screenNumber({ ...q, basis: "lower" }, 0.673499), "67.34%");
 });

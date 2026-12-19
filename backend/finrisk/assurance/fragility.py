@@ -38,6 +38,9 @@ def _recompute(
         if item.score is None:
             continue
         current = scores.get(item.risk_dimension)
+        if item.delta is not None and item.base is not None:
+            scores[item.risk_dimension] = (item.base if current is None else current) + item.delta
+            continue
         scores[item.risk_dimension] = (
             item.score if current is None else max(current, item.score)
         )

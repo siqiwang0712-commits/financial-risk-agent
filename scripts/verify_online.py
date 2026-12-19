@@ -4,10 +4,14 @@ import argparse
 import json
 from pathlib import Path
 
+from finrisk.annual_decision import filing_context
+from finrisk.banking import bank_checks, bank_metrics
+from finrisk.domain import Evidence
 from finrisk.enterprise.decision import canonical_hash, material_decision_payload
 from finrisk.enterprise.decision_bundle import DecisionBundle, verify_decision_bundle
+from finrisk.industry import peers
 from finrisk.pipeline import FinRiskPipeline
-from finrisk.screening import annual_checks
+from finrisk.screening import annual_checks, filing_checks
 from finrisk.workspace import Excerpts
 
 
@@ -31,10 +35,40 @@ def verify(record, certificate):
     # Older downloads predate the per-question projection.
     if "checks" in record.get("brief", {}):
         filing = record["filing"]
+        screen = record["assessment"].get("annual_screen")
+        if inputs.get("entity_type") == "bank":
+            refs = {
+                k: [Evidence(**e) for e in v] for k, v in inputs["source_map"].items()
+            }
+            metrics = bank_metrics(
+                inputs["current"],
+                inputs["previous"],
+                inputs["year"],
+                refs,
+                inputs["document"],
+            )
+            checks = bank_checks({k: vars(m) for k, m in metrics.items()})
+            reference = {"reason": "BANK", "metrics": {}}
+        else:
+            checks = (
+                filing_checks(inputs, filing_context(filing))
+                if screen
+                else annual_checks(inputs, filing["period"])
+            )
+            if screen:
+                _, reference = peers(
+                    filing_context(filing), checks, inputs["entity_type"]
+                )
+        if screen and (
+            inputs.get("annual") != filing_context(filing)
+            or screen["checks"] != checks
+            or screen["peers"] != reference
+        ):
+            raise ValueError("Annual checks or peers do not match the frozen evidence.")
         if (
             filing["url"] != inputs["document"]
             or int(filing["period"][:4]) != inputs["year"]
-            or record["brief"]["checks"] != annual_checks(inputs, filing["period"])
+            or record["brief"]["checks"] != checks
         ):
             raise ValueError("Annual checks do not match the frozen evidence.")
     for claim in record["disclosures"]:

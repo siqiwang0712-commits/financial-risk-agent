@@ -13,6 +13,17 @@ import type { Saved } from "./AnnualReport";
 
 const names: Record<string, string> = {
   revenue: "营业收入",
+  bank_net_loans_to_deposits: "贷款净额 / 存款",
+  bank_deposit_yoy: "存款同比",
+  bank_interest_yoy: "净利息收入同比",
+  bank_return_on_assets: "平均资产回报率",
+  bank_equity_delta: "权益占比变化",
+  bank_allowance_delta: "贷款损失准备占比变化",
+  deposits: "存款",
+  net_interest: "净利息收入",
+  loans_net: "贷款净额",
+  loan_allowance: "贷款损失准备",
+  mean: "平均值",
   net_income: "净利润",
   operating_cash_flow: "经营现金流",
   capital_expenditure: "资本支出",
@@ -70,14 +81,16 @@ const names: Record<string, string> = {
   altman_z_score: "Altman Z 得分",
   ohlson_probability: "Ohlson 模型输出",
 };
-export function label(key: string, zh: boolean) {
+export function label(key: string, zh: boolean): string {
+  if (key.startsWith("prior_"))
+    return (zh ? "上期" : "Prior ") + label(key.slice(6), zh);
   const en = key.replaceAll("_", " ");
   return zh ? (names[key] ?? en) : en.charAt(0).toUpperCase() + en.slice(1);
 }
 function local(text: string, zh: boolean) {
   if (!zh) return text;
   return text
-    .replace(/\b[a-zA-Z_]+\b/g, (k) => names[k] ?? k)
+    .replace(/\b[a-zA-Z_]+\b/g, (k) => label(k, true))
     .replaceAll(" days", " 天")
     .replaceAll(" pp", " 个百分点")
     .replaceAll(" x", " 倍")

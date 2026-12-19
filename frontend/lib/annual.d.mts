@@ -35,6 +35,7 @@ export type Screen = {
   basis: "exact" | "lower" | "upper" | "unresolved";
   value: number | null;
   missing: string[];
+  bound_inputs?: string[];
   if_above?: string;
   crossing_usd?: number;
 };
@@ -81,6 +82,7 @@ export type AnnualReport = {
     derivations: string[];
   };
   inputs: {
+    entity_type?: string;
     current: Values;
     previous: Values | null;
   };
@@ -88,7 +90,33 @@ export type AnnualReport = {
     company: string;
     proposed_decision: string;
     final_decision: string;
-    assurance: { assurance_status: string; reason_codes: string[] };
+    annual_screen?: {
+      admitted: boolean;
+      peers: {
+        sector?: string;
+        as_of?: string;
+        reason?: string;
+        metrics: Record<
+          string,
+          {
+            n: number;
+            median: number;
+            rank: number | null;
+            bounds: [number, number];
+          }
+        >;
+      };
+    };
+    assurance: {
+      assurance_status: string;
+      reason_codes: string[];
+      evidence_fragility?: {
+        state: string;
+        ablations: unknown[];
+        decision_flip_count: number;
+        largest_single_evidence_impact: number | null;
+      };
+    };
     triggered_rules: {
       rule_id: string;
       severity: string;

@@ -645,3 +645,12 @@ html:lang(zh) .start h1 {
 .appendix .inline {
   margin-block: 16px;
 }
+.decision[data-result="PASS"] { background:#edf8f2; border-color:#c4dfd2; color:#10382f }
+.decision[data-result="PASS"] small { color:#365d50 }
+.peers { margin: 8px 0 22px; font-variant-numeric: tabular-nums }
+.peers h3 { margin: 0 }
+.peer { margin: 15px 0; font-size:.92rem }
+.peer .spotTop { gap: 12px }
+.track { height: 6px; margin: 9px 6px; background: #d9e9e1; position: relative; border-radius: 6px }
+.track::before { content: ""; position:absolute; left:50%; top:-3px; width:1px; height:12px; background:#78978f }
+.track i { position:absolute; top:-3px; margin-left:-6px; width:12px; height:12px; border-radius:50%; background:var(--forest); outline:2px solid white }

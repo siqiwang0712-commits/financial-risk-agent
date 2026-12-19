@@ -132,29 +132,34 @@ function OptionalAI({
   );
 }
 
+const samples = {
+  apple: ["苹果", "Apple", "AAPL"],
+  microsoft: ["微软", "Microsoft", "MSFT"],
+  jpmorgan: ["摩根大通", "JPMorgan", "JPM"],
+  "home-depot": ["家得宝", "Home Depot", "HD"],
+};
 function ExampleLinks({ selected }: { selected?: string }) {
   const { t } = useLanguage();
   return (
     <div className="inline sampleLinks">
-      <Link
-        aria-current={selected === "apple" ? "page" : undefined}
-        href="/examples?company=apple"
-      >
-        {t("苹果", "Apple")} · AAPL
-      </Link>
-      <Link
-        aria-current={selected === "home-depot" ? "page" : undefined}
-        href="/examples?company=home-depot"
-      >
-        {t("家得宝", "Home Depot")} · HD
-      </Link>
+      {Object.entries(samples).map(([id, [zh, en, ticker]]) => (
+        <Link
+          key={id}
+          aria-current={selected === id ? "page" : undefined}
+          href={"/examples?company=" + id}
+        >
+          {t(zh, en)} · {ticker}
+        </Link>
+      ))}
     </div>
   );
 }
 
 function Examples() {
   const params = useSearchParams(),
-    slug = params.get("company") === "home-depot" ? "home-depot" : "apple",
+    slug =
+      Object.keys(samples).find((id) => id === params.get("company")) ??
+      "apple",
     item = params.get("focus");
   const [saved, save] = useState<Saved>(),
     [error, fail] = useState(false),

@@ -10,6 +10,7 @@ from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
 
+from .banking import BANK_SICS
 from .domain import Evidence
 from .inline import inline_index, reconcile
 from .xbrl import (
@@ -419,7 +420,9 @@ def annual(
         "conflicting_facts": conflicts,
         "reconciled": reconciled,
         "previous": prior,
-        "entity_type": "financial_institution"
+        "entity_type": "bank"
+        if sic in BANK_SICS
+        else "financial_institution"
         if 6000 <= sic < 6800
         else "industrial"
         if 2000 <= sic < 4000

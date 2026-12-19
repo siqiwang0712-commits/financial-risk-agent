@@ -6,7 +6,7 @@ import {
   type AnnualReport as Report,
 } from "../lib/annual.mjs";
 import { useLanguage } from "./Language";
-import { AnnualChecks } from "./AnnualChecks";
+import { AnnualChecks, PeerRanks } from "./AnnualChecks";
 import { Finding, Comparison, label } from "./AnnualEvidence";
 const reasons: Record<string, [string, string]> = {
   INSUFFICIENT_VERIFIED_EVIDENCE: [
@@ -24,6 +24,10 @@ const reasons: Record<string, [string, string]> = {
   EVIDENCE_FRAGILITY_HIGH: [
     "少数关键证据的变化可能改变判断。",
     "Small changes to key evidence can change this result.",
+  ],
+  OUTSIDE_VALIDATED_DISTRIBUTION: [
+    "至少一项指标超出行业参考范围。核对口径与同业可比性。",
+    "A ratio lies outside the reference range. Check definitions and comparability.",
   ],
   DISTRIBUTION_VALIDITY_UNKNOWN: [
     "尚不能确认参考数据适用于这家公司。",
@@ -110,11 +114,16 @@ export function AnnualReport({
     { assessment: a, filing: f, brief: b, management: m } = r;
   const paid = f.model !== "disabled",
     failed = paid && f.narrative !== "excerpts reviewed";
-  const missing = Object.entries(a.metrics).filter(([, v]) => v.value == null);
+  const bank = r.inputs.entity_type === "bank";
+  const metrics = Object.entries(a.metrics).filter(
+    ([k]) => !bank || k.startsWith("bank_"),
+  );
+  const stability = a.assurance.evidence_fragility;
+  const missing = metrics.filter(([, v]) => v.value == null);
   const outcome: Record<string, string> = {
     REVIEW: t("需人工复核", "Human review needed"),
     ABSTAIN: t("证据不足，暂不判断", "Insufficient evidence"),
-    PASS: t("通过当前检查", "Passed current checks"),
+    PASS: t("年报规则筛查通过", "Annual screen passed"),
   };
   return (
     <article className="review">
@@ -135,9 +144,9 @@ export function AnnualReport({
       <AnnualChecks r={r} />
       <div className="reportGrid">
         <div>
-          <section className="decision">
+          <section className="decision" data-result={a.final_decision}>
             <strong>
-              {t("整体判断", "Overall decision")} ·{" "}
+              {t("筛查结论", "Screening result")} ·{" "}
               {outcome[a.final_decision] || a.final_decision}
             </strong>
             <small>
@@ -149,6 +158,50 @@ export function AnnualReport({
                   : t("已检查披露片段", "Excerpts reviewed")
                 : t("未调用模型", "No AI review")}
             </small>
+            {a.annual_screen && (
+              <p>
+                {a.final_decision === "PASS"
+                  ? t(
+                      `全部规则中有 ${a.triggered_rules.length} 条触发。仅适用于本期年报，未授权自动授信。`,
+                      `${a.triggered_rules.length} rule alerts retained. This filing only. No automatic credit approval.`,
+                    )
+                  : a.annual_screen.peers.reason === "DATE"
+                    ? t(
+                        "申报日期超出参考期，请核对同年行业数据。",
+                        "Filing outside the reference period. Check contemporaneous peers.",
+                      )
+                    : a.annual_screen.peers.reason === "SMALL_GROUP"
+                      ? t(
+                          "至少一项可比样本不足 80 家。需补充同业资料。",
+                          "Fewer than 80 peers for a ratio. Additional industry data needed.",
+                        )
+                      : !bank && b.checks?.some((q) => q.status === "open")
+                        ? t(
+                            "先补齐上方待补证项，再检查下方风险提示。",
+                            "Resolve open checks above and inspect the flags below.",
+                          )
+                        : a.assurance.reason_codes.includes(
+                              "OUTSIDE_VALIDATED_DISTRIBUTION",
+                            )
+                          ? t(...reasons.OUTSIDE_VALIDATED_DISTRIBUTION)
+                          : !bank && !a.annual_screen.admitted
+                            ? t(
+                                "核对评分规则、数据冲突及证据完整性。六项核验无法单独解除复核。",
+                                "Check additional rules, conflicting facts and source coverage.",
+                              )
+                            : null}
+              </p>
+            )}
+            {stability && stability.ablations.length > 0 && (
+              <p>
+                {t("逐条移除原始证据", "Single-source removals")} ·{" "}
+                {stability.ablations.length} {t("次", "trials")} ·{" "}
+                {stability.decision_flip_count}{" "}
+                {t("次改变初判", "proposal flips")}
+                {stability.largest_single_evidence_impact != null &&
+                  ` · ${t("最大分差", "Max change")} ${stability.largest_single_evidence_impact}`}
+              </p>
+            )}
             {failed && (
               <p role="alert">
                 {t(
@@ -230,6 +283,7 @@ export function AnnualReport({
               ))}
             </div>
           )}
+          <PeerRanks r={r} />
           <Downloads saved={saved} />
           <div className="filingLink">
             <a href={f.url} target="_blank" rel="noreferrer">
@@ -302,13 +356,14 @@ export function AnnualReport({
         <small>
           {r.certificate.policy_version} · {r.certificate.certificate_hash}
         </small>
-        {a.models.map((x) => (
-          <p key={x.name}>
-            {x.name} · {x.output ?? "—"} · {x.interpretation} ·{" "}
-            {x.applicability}
-          </p>
-        ))}
-        {Object.entries(a.metrics).map(([k, v]) => (
+        {!bank &&
+          a.models.map((x) => (
+            <p key={x.name}>
+              {x.name} · {x.output ?? "—"} · {x.interpretation} ·{" "}
+              {x.applicability}
+            </p>
+          ))}
+        {metrics.map(([k, v]) => (
           <p key={k}>
             <b>{k}</b> · {v.value ?? v.missing_reason}
             <br />

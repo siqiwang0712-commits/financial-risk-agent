@@ -219,13 +219,15 @@ def annual_pdf(record):
     decision = {
         "REVIEW": "需人工复核",
         "ABSTAIN": "证据不足，暂不判断",
-        "PASS": "通过当前规则检查",
+        "PASS": "年报规则筛查通过",
     }.get(a["final_decision"], a["final_decision"])
     put(
         decision
         + " · "
         + ("未使用模型解读披露" if f["model"] == "disabled" else f["narrative"])
     )
+    bank = f.get("entity_type") == "bank"
+    put("仅供年报筛查，未授权自动授信。 Annual screening only. No automatic credit approval.",9)
     for item in brief["priorities"]:
         rule = rules[item["id"]]
         put(item["id"] + "   " + item["zh"] + "。 " + item["next"][0], 11)
@@ -238,14 +240,14 @@ def annual_pdf(record):
         8,
     )
     story.append(CondPageBreak(200))
-    put("Six financial checks   /   六项财务核验", 15)
+    put("Bank diagnostics   /   银行业专项核验" if bank else "Six financial checks   /   六项财务核验", 15)
     checks = []
     for check in brief.get("checks", []):
         value = check["value"]
         prefix = {"upper": "<= ", "lower": ">= "}.get(check["basis"], "")
         shown = "—"
         if value is not None:
-            shown = format(value, ".8g")
+            shown = str(value) if prefix else format(value, ".8g")
             if float(shown) == check["threshold"] != value:
                 shown = str(value)
         checks.append(
@@ -303,8 +305,16 @@ def annual_pdf(record):
     for item in brief["priorities"] + brief["others"]:
         if item["related"]:
             put(item["id"] + " also groups " + ", ".join(item["related"]), 9)
-    put("Financial screens", 15)
-    for v in a["models"]:
+    reference = a.get("annual_screen", {}).get("peers", {})
+    if reference.get("metrics"):
+        put("Industry reference   /   行业参考", 15)
+        put(f"{reference['sector']} · SEC filings through {reference['as_of']}. Issuer excluded. Percentiles describe values, not risk.", 9)
+        table([["Measure", "Issuers", "Median", "Percentile"]] +
+            [[k, str(v["n"]), format(v["median"], ".5g"), "—" if v["rank"] is None else f"{100*v['rank']:.1f}"]
+            for k,v in reference["metrics"].items()], [185,90,110,117])
+    if not bank:
+        put("Financial screens", 15)
+    for v in ([] if bank else a["models"]):
         put(
             f"{v['name']}   {v['output'] if v['output'] is not None else '—'}   {v['interpretation']} · {v['applicability']}",
             9,
@@ -341,7 +351,7 @@ def annual_pdf(record):
                 format(v["value"], ".7g") if v["value"] is not None else "—",
                 v["formula"] if v["value"] is not None else v["missing_reason"],
             ]
-            for k, v in a["metrics"].items()
+            for k, v in a["metrics"].items() if not bank or k.startswith("bank_")
         ],
         [140, 92, 270],
     )

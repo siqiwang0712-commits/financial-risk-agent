@@ -156,3 +156,37 @@ def evaluate_checks(values):
 
 def annual_checks(inputs, period):
     return evaluate_checks(verified_amounts(inputs, period))
+
+
+def filing_checks(inputs, context):
+    """Only a disclosed subtotal can cap undisclosed current borrowings.
+
+    Under the screen's carrying-value definition, short borrowings are a
+    nonnegative component of current liabilities. Counting all current
+    liabilities on top of term debt deliberately overcounts maturities.
+    """
+    values = verified_amounts(inputs, context["period"])
+    rows = evaluate_checks(values)
+    debt = next(row for row in rows if row["metric"] == "debt_to_assets")
+    keys = ("term_debt", "current_liabilities", "total_assets")
+    if (
+        debt["status"] == "open"
+        and not context["conflicting_facts"]
+        and inputs["current"].get("short_term_debt") is None
+        and inputs["current"].get("total_debt") is None
+        and all(values.get(k) is not None and values[k] >= 0 for k in keys)
+        and values["total_assets"] > 0
+    ):
+        term, current, assets = (values[k] for k in keys)
+        upper = (term + current) / assets
+        if upper <= debt["threshold"]:
+            debt.pop("crossing_usd", None)
+            debt.pop("if_above", None)
+            debt.update(
+                basis="upper",
+                status="clear",
+                value=upper,
+                missing=["short_term_debt"],
+                bound_inputs=list(keys),
+            )
+    return rows

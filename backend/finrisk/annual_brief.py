@@ -8,6 +8,12 @@ from .metrics import calculate_metrics
 from .screening import annual_checks
 
 TITLES = {
+    "BANK_001": "贷款净额高于存款余额",
+    "BANK_002": "存款余额同比下降",
+    "BANK_003": "净利息收入同比下降",
+    "BANK_004": "平均资产回报率为负",
+    "BANK_005": "账面权益占资产比下降",
+    "BANK_006": "贷款损失准备占贷款比重下降",
     "LIQ_001": "流动资产不足以覆盖流动负债",
     "LIQ_002": "短期资金缓冲有限",
     "LIQ_003": "扣除存货后，短期偿付能力偏弱",
@@ -57,6 +63,10 @@ TITLES = {
     "MODEL_OHLSON_ELEVATED": "Ohlson 指标高于筛查线",
 }
 CHECKS = {
+    "BANK": (
+        "结合贷款质量、资金来源与监管报表核对变动。",
+        "Check credit quality, funding and regulatory disclosures.",
+    ),
     "LIQ": (
         "核对近期付款日和应收账款回款日。",
         "Compare upcoming payment dates with expected collections.",
@@ -134,7 +144,7 @@ def review_notes(record):
     if not a["triggered_rules"]:
         notes.append(
             (
-                "现有数据未触发评分规则。下方列出尚未覆盖的项目。",
+                "已核实的数据未触发评分规则，未覆盖的项目仍需单独判断。",
                 "No scoring rule fired on available inputs. See coverage below.",
             )
         )
@@ -159,6 +169,14 @@ def review_notes(record):
                 "Some comparative figures were revised in the current filing.",
             )
         )
+    if f.get("entity_type") == "bank":
+        notes.append(
+            (
+                "银行指标取自合并年报。需另查监管资本与流动性披露，普通企业基准不适用。",
+                "These are consolidated bank screens. Check regulatory capital and liquidity separately. Corporate peers are excluded.",
+            )
+        )
+        return notes
     if f.get("entity_type") == "financial_institution":
         notes.append(
             (
@@ -199,6 +217,11 @@ def review_notes(record):
         ),
     ]:
         if metrics[key]["value"] is None:
+            if key == "debt_to_assets" and any(
+                q.get("bound_inputs") for q in a.get("annual_screen", {}).get("checks", [])
+            ):
+                zh = "短期借款未单列。即使将全部流动负债加到长期债务上，也未超过资产的 50%。实际债务占比仍未知。"
+                en = "Short borrowings unavailable. Even term debt plus all current liabilities stays within 50% of assets. The exact ratio is unknown."
             notes.append((zh, en))
     return notes
 
@@ -270,7 +293,7 @@ def changes(record, prior):
     return result
 
 
-def overview(current, previous, metrics, old, extra=()):
+def overview(current, previous, metrics, old, extra=(), *, bank=False):
     rows = []
     base = (
         "revenue",
@@ -290,6 +313,17 @@ def overview(current, previous, metrics, old, extra=()):
         "receivable_days",
         "inventory_days",
     )
+    if bank:
+        extra = ()
+        base = (
+            "deposits",
+            "loans_net",
+            "loan_allowance",
+            "net_interest",
+            "total_assets",
+            "shareholder_equity",
+            "net_income",
+        )
     for key in dict.fromkeys((*extra, *base)):
         a, b = (
             (metrics[key]["value"], old[key].value)
@@ -391,13 +425,22 @@ def attach_brief(record):
                 [key.replace("_", " ").capitalize(), format(value, ".5g"), "—", "—"]
             )
     record["overview"] = special + overview(
-        current, previous, a["metrics"], prior, regular
+        current,
+        previous,
+        a["metrics"],
+        prior,
+        regular,
+        bank=inputs.get("entity_type") == "bank",
     )
     record["brief"] = {
-        "checks": annual_checks(inputs, record["filing"]["period"]),
+        "checks": a["annual_screen"]["checks"]
+        if "annual_screen" in a
+        else annual_checks(inputs, record["filing"]["period"]),
         "priorities": priorities,
         "others": others,
         "notes": notes,
-        "changes": changes(record, prior),
+        "changes": []
+        if inputs.get("entity_type") == "bank"
+        else changes(record, prior),
     }
     return record

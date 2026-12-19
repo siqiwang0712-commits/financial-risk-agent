@@ -97,8 +97,12 @@ function Check({ r, q }: { r: AnnualReport; q: Screen }) {
     clear: t("未触发", "Not triggered"),
     open: t("待补证", "Open"),
   };
-  const bound =
-    q.metric === "free_cash_flow"
+  const bound = q.bound_inputs
+    ? t(
+        "按短期借款包含在流动负债内的口径，将全部流动负债计入上限，即使重复计入到期部分也未越线。实际有息债务仍待核实。",
+        "Assuming current borrowings sit within current liabilities, even adding all current liabilities to term debt stays under the limit. Actual debt remains unknown.",
+      )
+    : q.metric === "free_cash_flow"
       ? t(
           "扣除资本支出后，自由现金流不会高于经营现金流。",
           "Free cash flow cannot exceed operating cash flow after deducting capital spending.",
@@ -113,7 +117,8 @@ function Check({ r, q }: { r: AnnualReport; q: Screen }) {
             "Term debt alone crosses this threshold if short borrowings are nonnegative.",
           );
   const proof =
-    q.basis === "exact"
+    q.bound_inputs ??
+    (q.basis === "exact"
       ? [q.metric]
       : !sign && !q.if_above
         ? []
@@ -121,7 +126,7 @@ function Check({ r, q }: { r: AnnualReport; q: Screen }) {
           ? ["operating_cash_flow"]
           : q.metric === "quick_ratio"
             ? ["current_ratio"]
-            : ["term_debt", "total_assets"];
+            : ["term_debt", "total_assets"]);
   return (
     <details className="check" data-status={q.status}>
       <summary>
@@ -167,6 +172,7 @@ export function AnnualChecks({ r }: { r: AnnualReport }) {
   const { t } = useLanguage();
   const rows = r.brief.checks;
   if (!rows?.length) return null;
+  const bank = r.inputs.entity_type === "bank";
   const answered = rows.filter((q) => q.status !== "open").length;
   const alerts = rows.filter((q) => q.status === "alert").length;
   const liquid = rows.some(
@@ -177,7 +183,10 @@ export function AnnualChecks({ r }: { r: AnnualReport }) {
       <section className="checks">
         <div className="spotTop">
           <h3>
-            {t("财务核验", "Financial checks")} · {answered}/{rows.length}
+            {bank
+              ? t("银行专项核验", "Bank diagnostics")
+              : t("财务核验", "Financial checks")}{" "}
+            · {answered}/{rows.length}
           </h3>
           <small>
             {alerts} {t("项触发", "triggered")} · {rows.length - answered}{" "}
@@ -189,11 +198,23 @@ export function AnnualChecks({ r }: { r: AnnualReport }) {
         ))}
         <small>
           {t(
-            "展开查看规则和原始金额。≥ 或 ≤ 表示可证明的界限。",
-            "Expand for rules and sources. ≥ or ≤ marks a bound.",
+            bank
+              ? "展开查看两期金额与公式。pp 表示百分点。"
+              : "分子统计已有答案的项目，包含触发项。展开查看金额与界限。",
+            bank
+              ? "Expand for inputs. pp denotes percentage points."
+              : "Answered checks include alerts. Expand for sources and bounds.",
           )}
         </small>
       </section>
+      {bank && (
+        <Funding
+          key={r.id}
+          ratio={
+            rows.find((q) => q.metric === "bank_net_loans_to_deposits")?.value
+          }
+        />
+      )}
       {liquid && (
         <LiquidityStress
           key={r.id}
@@ -203,5 +224,100 @@ export function AnnualChecks({ r }: { r: AnnualReport }) {
         />
       )}
     </div>
+  );
+}
+
+function Funding({ ratio }: { ratio?: number | null }) {
+  const { t } = useLanguage();
+  const [runoff, setRunoff] = useState(0);
+  if (ratio == null) return null;
+  const stressed = (100 * ratio) / (1 - runoff / 100);
+  return (
+    <section className="stress">
+      <div className="spotTop">
+        <b>{t("存款流失情景", "Deposit runoff")}</b>
+        <span>{t("银行压力测试", "Bank stress test")}</span>
+      </div>
+      <h3>
+        {ratio >= 1
+          ? t("贷款净额已达到存款余额", "Net loans already reach deposits")
+          : t(
+              `存款减少 ${((1 - ratio) * 100).toFixed(2)}% 时，余额将与贷款净额持平`,
+              `A ${((1 - ratio) * 100).toFixed(2)}% decline brings deposits level with net loans`,
+            )}
+      </h3>
+      <output aria-live="polite">
+        <strong>{stressed.toFixed(2)}%</strong>
+        <span>{t("贷款净额 / 存款", "Net loans / deposits")}</span>
+      </output>
+      <label>
+        {t("存款减少", "Deposit decline")} <b>{runoff}%</b>
+        <input
+          type="range"
+          min={0}
+          max={90}
+          value={runoff}
+          onChange={(e) => setRunoff(e.target.valueAsNumber)}
+        />
+      </label>
+      <div className="stressActions">
+        {[0, 10, 25, 50].map((n) => (
+          <button
+            key={n}
+            aria-pressed={n === runoff}
+            onClick={() => setRunoff(n)}
+          >
+            {n ? "−" + n + "%" : t("原始值", "Reported")}
+          </button>
+        ))}
+      </div>
+      <small>
+        {t(
+          "仅改变存款余额，贷款净额不变。此情景不能估算监管流动性覆盖率，也不改变报告。",
+          "Net loans stay fixed. This scenario cannot measure regulatory liquidity coverage and leaves the report unchanged.",
+        )}
+      </small>
+    </section>
+  );
+}
+
+export function PeerRanks({ r }: { r: AnnualReport }) {
+  const { t, zh } = useLanguage();
+  const ref = r.assessment.annual_screen?.peers;
+  if (!ref || !Object.keys(ref.metrics).length) return null;
+  return (
+    <section className="peers">
+      <h3>{t("行业位置", "Industry percentiles")}</h3>
+      <small>
+        {ref.sector?.replaceAll("_", " ")} · {t("截至", "Through")} {ref.as_of}
+      </small>
+      {Object.entries(ref.metrics).map(([key, x]) => {
+        const q = r.brief.checks?.find((q) => q.metric === key);
+        if (!q || x.rank == null) return null;
+        const outside =
+          q.value != null && (q.value < x.bounds[0] || q.value > x.bounds[1]);
+        return (
+          <div className="peer" key={key}>
+            <div className="spotTop">
+              <b>{label(key, zh)}</b>
+              <b>P{(x.rank * 100).toFixed(1)}</b>
+            </div>
+            <div className="track" aria-hidden>
+              <i style={{ left: x.rank * 100 + "%" }} />
+            </div>
+            <small>
+              {t("中位数", "Median")} {screenNumber(q, x.median)} · n = {x.n}{" "}
+              {outside && t("· 超出参考范围", "· Outside range")}
+            </small>
+          </div>
+        );
+      })}
+      <small>
+        {t(
+          "按 SIC 大类比较，排除本公司。百分位只表示指标位置，不能衡量违约风险。",
+          "Broad SIC division, excluding this issuer. Ranks describe values only and cannot measure default risk.",
+        )}
+      </small>
+    </section>
   );
 }

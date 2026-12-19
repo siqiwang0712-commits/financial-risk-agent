@@ -13,7 +13,9 @@
 3. 下载 PDF 阅读结论，下载 CSV 查看原始指标。分析 JSON 和证书在技术文件里。刷新或离开页面前请先下载。
 4. 需要核对披露片段时，可选择使用自己的 OpenAI 或 DeepSeek 密钥，单独确认可能收费的请求。
 
-**马上看样例**　[苹果的流动比率](frontend/public/examples/apple.pdf) · [家得宝的债务与速动比率](frontend/public/examples/home-depot.pdf)。两份 PDF 来自存档年报，未使用付费模型。
+**马上看样例**　[苹果的流动比率](frontend/public/examples/apple.pdf) · [家得宝的债务与速动比率](frontend/public/examples/home-depot.pdf)。[微软的证据敏感性](frontend/public/examples/microsoft.pdf) · [摩根大通的资金来源与准备金](frontend/public/examples/jpmorgan.pdf)。四份报告均由存档金额复算，未调用付费模型。
+
+**6/6 表示六项都有答案，包含触发的警示。** 有充分证据的未触发项也进入复算。系统保留原有警示，逐项移除证据，检查结论能否保持稳定。行业位置使用排除本公司的历史分布。年报筛查通过不授权自动授信。[适用范围、复算方法与独立校准限制](docs/ANNUAL_CHECKS.md#annual-decision)。
 
 ## 本地运行
 

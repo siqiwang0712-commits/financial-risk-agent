@@ -80,6 +80,8 @@ class EvidenceDependency:
     score: float | None
     claims: tuple[str, ...] = ()
     verified: bool = False
+    base: float | None = None
+    delta: float | None = None
 
 
 @dataclass(frozen=True)

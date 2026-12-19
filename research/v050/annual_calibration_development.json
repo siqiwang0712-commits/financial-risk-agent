@@ -1,0 +1,59 @@
+{
+  "endpoint": "financial_deterioration_12m",
+  "fit": {
+    "counts": {
+      "coverage_observed": 0.8513189448441247,
+      "enrolled": 1003,
+      "events": 90,
+      "observed": 417,
+      "scored": 355
+    },
+    "intercept": -0.9807317025489911,
+    "method": "platt-positive-ridge1-x50/25-clip1e-6-bins10-v1",
+    "prevalence": 0.2535211267605634,
+    "slope": 0.23572027474032878
+  },
+  "independent_validation": false,
+  "labels_sha256": "15acb5d1a89f60deb212c8dc17cfb423942a37e7b9c403d98a047ba7ae99bab2",
+  "later": {
+    "brier": 0.3314633947726175,
+    "brier_ci95": [
+      0.3018452738732084,
+      0.3602416800257665
+    ],
+    "calibration_intercept_offset": 1.2726743961375373,
+    "constant_brier": 0.3405678276839592,
+    "counts": {
+      "coverage_observed": 0.9612403100775194,
+      "enrolled": 997,
+      "events": 139,
+      "observed": 258,
+      "scored": 248
+    },
+    "ece": 0.2959539356422171,
+    "paired_brier_difference_ci95": [
+      -0.01342926905323792,
+      -0.004663546006632909
+    ],
+    "raw_auc": 0.5721734538974325,
+    "reliability": [
+      {
+        "bin": 2,
+        "mean": 0.2567423288694567,
+        "n": 216,
+        "observed": 0.5601851851851852
+      },
+      {
+        "bin": 3,
+        "mean": 0.31709627890398506,
+        "n": 32,
+        "observed": 0.5625
+      }
+    ],
+    "slope": 1.5656632179856909
+  },
+  "overlapping_windows": true,
+  "source_sha256": "62e2d3cc1c8fe6152ad6ea1aabd2a4a85863411368effb6aa8769d31ff599801",
+  "split": "2025-03-01",
+  "status": "E4_DEVELOPMENT_ONLY"
+}

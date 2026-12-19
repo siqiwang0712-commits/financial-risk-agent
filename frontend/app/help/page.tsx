@@ -26,6 +26,16 @@ export default function Help() {
       ),
     ],
     [
+      t("6/6 就能通过吗？","Does 6/6 guarantee a pass?"),
+      t("6/6 表示六个问题都有答案，可能包含警示。系统同时检查其余规则、证据冲突、单项证据被移除后的稳定性和行业可比性。通过仅指本期年报筛查，不能自动授信。银行采用贷款、存款、收益及准备金指标，仍需另查监管报告。",
+        "6/6 counts answered questions, including alerts. Other rules, conflicting facts, sensitivity to individual sources and peer coverage matter. A pass is limited to this filing. Bank diagnostics cover funding, earnings and allowances. Check regulatory disclosures separately."),
+    ],
+    [
+      t("行业位置代表什么？","How are peers compared?"),
+      t("参考组使用截至 2025 年 6 月底申报的 FY2024 非金融企业，按 SIC 大类分组并排除本公司。每个指标单独统计至少 80 家有效样本。百分位是指标位置，不代表风险高低或违约概率。",
+        "The development benchmark uses FY2024 nonfinancial SEC filings through June 2025, grouped by broad SIC division and excluding this issuer. Each ratio requires at least 80 observations. Percentiles describe values, not risk."),
+    ],
+    [
       t("如何理解复核结论？", "How should I read the decision?"),
       t(
         "需人工复核表示先核对相关假设与证据。暂不判断表示证据不足。未触发规则也不能排除风险。筛查线是项目规则，不能解释成违约概率。金额单位为百万美元，利润率变化用百分点表示。",

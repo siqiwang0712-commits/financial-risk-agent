@@ -4,6 +4,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ..annual_decision import VERSION as ANNUAL_VERSION
+from ..annual_decision import extend_trace, prepare_screen
 from ..assurance import (
     AssuranceInput,
     FinancialFeatureVector,
@@ -72,6 +74,7 @@ class FinancialRiskAgent:
         entity_type: str = "industrial",
         source_map: dict | None = None,
         assurance_reference=None,
+        *, annual_context=None,
     ) -> AgentState:
         state = AgentState(company, year)
         pages, source_map = pages or {}, source_map or {}
@@ -166,7 +169,26 @@ class FinancialRiskAgent:
             state.risk_score = assessment.overall_score
             state.confidence = assessment.confidence
             components = assessment.confidence_components
-            state.evidence_coverage = assessment.evidence_coverage
+            frozen_input = {
+                "company": company,
+                "year": year,
+                "current": current,
+                "previous": previous,
+                "pages": pages,
+                "document": document,
+                "entity_type": entity_type,
+                "source_map": {
+                    key: [evidence.__dict__ for evidence in values]
+                    for key, values in source_map.items()
+                },
+            }
+            clear_paths = []
+            if annual_context is not None:
+                frozen_input["annual"] = annual_context
+                assurance_reference, clear_paths = prepare_screen(
+                    state.assessment, frozen_input, self.pipeline
+                )
+            state.evidence_coverage = state.assessment["evidence_coverage"]
             dimension_scores = {
                 name: value.get("score")
                 for name, value in state.assessment.get("dimensions", {}).items()
@@ -208,9 +230,12 @@ class FinancialRiskAgent:
             )
             state.assessment["enterprise_fusion"] = state.fusion
             versions = self.component_versions()
+            if annual_context is not None:
+                versions["annual"] = ANNUAL_VERSION
             state.decision_trace = build_decision_trace(
                 state.assessment, state.fusion, versions
             )
+            extend_trace(state.decision_trace, clear_paths, state.assessment, self.pipeline.scoring)
             failures = {
                 "missing_evidence": bool(
                     state.decision_trace["material_path_count"]
@@ -236,19 +261,6 @@ class FinancialRiskAgent:
             state.assessment["decision_trace"] = state.decision_trace
             applicability = applicability_report(entity_type, facts)
             state.assessment["model_applicability"] = applicability
-            frozen_input = {
-                "company": company,
-                "year": year,
-                "current": current,
-                "previous": previous,
-                "pages": pages,
-                "document": document,
-                "entity_type": entity_type,
-                "source_map": {
-                    key: [evidence.__dict__ for evidence in values]
-                    for key, values in source_map.items()
-                },
-            }
             document_versions = (
                 {document: canonical_hash(pages)}
                 if pages
@@ -614,10 +626,14 @@ class FinancialRiskAgent:
                 frozen.get("document", "Annual Report"),
                 frozen.get("entity_type", "industrial"),
                 source_map,
+                annual_context=frozen.get("annual"),
             )
             return state.assessment or {}
 
-        return replay_snapshot(snapshot, runner, self.component_versions())
+        versions = self.component_versions()
+        if "annual" in snapshot.frozen_input:
+            versions["annual"] = ANNUAL_VERSION
+        return replay_snapshot(snapshot, runner, versions)
 
     def run_document(
         self, company: str, year: int, path: Path, document: str

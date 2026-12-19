@@ -13,7 +13,7 @@ How far could current assets fall before they stop covering current liabilities?
 3. Save the PDF for reading or CSV for calculations. Technical downloads include the analysis and certificate. Download before reloading or leaving.
 4. Optionally request a disclosure review using your own OpenAI or DeepSeek key. The provider may charge for that request.
 
-**Try a report now**　[Apple liquidity](frontend/public/examples/apple.pdf) · [Home Depot debt and quick ratio](frontend/public/examples/home-depot.pdf). Both are archived reports with no paid model review.
+**Try a report now**　[Apple liquidity](frontend/public/examples/apple.pdf) · [Home Depot debt and quick ratio](frontend/public/examples/home-depot.pdf). [Microsoft evidence sensitivity](frontend/public/examples/microsoft.pdf) · [JPMorgan funding and reserves](frontend/public/examples/jpmorgan.pdf). All four use archived amounts with no paid model review. [How 6/6 becomes a screening decision](docs/ANNUAL_CHECKS.md#annual-decision).
 
 ## Quick start
 

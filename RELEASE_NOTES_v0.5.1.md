@@ -1,10 +1,10 @@
 # FinRisk v0.5.1 candidate
 
-This branch has no release tag or published images. The Apple and Home Depot samples, their certificates and historical research outputs retain their original runtime identities.
+This branch has no release tag or published images. Four archived examples have been replayed and recertified. The historical E4 and E5 research artifacts are unchanged.
 
 ## Public annual review
 
-Search, inspect, verify and download are the main workflow. The candidate serves a basic report without a model key. The optional model request started from a basic report checks its filing fingerprint before sending excerpts. English and Chinese navigation, issuer suggestions, filing dates, grouped priorities, period comparisons and four recent in-memory reports are available. Old sample inputs, assessments and certificates are preserved. Their briefs, PDFs and CSVs now include six checks. The interactive liquidity scenario runs locally and leaves every download unchanged.
+Search, inspect, verify and download are the main workflow. The candidate serves a basic report without a model key. The optional model request started from a basic report checks its filing fingerprint before sending excerpts. English and Chinese navigation, issuer suggestions, filing dates, grouped priorities, period comparisons and four recent in-memory reports are available. The [annual decision path](docs/ANNUAL_CHECKS.md#annual-decision) admits verified non-triggers, checks broad industry comparability and recomputes sensitivity to individual evidence. Banks have a six-rule panel and a deposit runoff scenario. The independent E5 gate remains blocked. The interactive liquidity scenario runs locally and leaves every download unchanged.
 
 [Methods and replay](docs/ANNUAL_CHECKS.md) cover 12,000 numeric questions and 2,523 masking trials. One-sided bounds answer 542 additional questions on historical inputs. This is a development comparison. Company-level authorization rates have not been estimated.
 

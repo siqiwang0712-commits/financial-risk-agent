@@ -43,3 +43,55 @@ A separate test hides one known amount at a time. The oracle is the original sto
 | Capital expenditure | 1,491 | 546 | 945 | 0 | 0 |
 
 These are correlated development examples with artificial omissions. Debt bounds have constructed boundary and contradiction tests only. The replay does not measure default risk, model calibration, live error rates, or a reduction in company-level REVIEW or ABSTAIN decisions. A controlled two-filing test shows how independent prior-year verification moves one ABSTAIN to REVIEW. Assurance remains the only authority for the final action.
+
+## Annual decision
+
+The count includes alerts. A 6/6 can still warrant review. On the annual route only, [admission](../backend/finrisk/annual_decision.py) checks reported amounts, rule agreement, conflicts, evidence coverage, reference availability and the original proposal. Only a previously unscored case with no alerts or a fully supported PASS proposal with low or medium rule signals can gain paths. A model flag, a suppressed family, an unresolved check or an existing REVIEW or FLAG cannot be cleared by adding paths.
+
+Verified non-triggers support the configured base of 10 in covered dimensions. Other dimensions remain missing. The maximum score and adverse contributions survive. Removing one source removes every dependent path. For admitted annual cases the retained rule increments are summed once per dimension before fusion. This measures sensitivity of the proposal to a source deletion. It cannot detect shared filing errors. The Assurance engine still controls the final result. PASS applies only to this filing screen. Automated credit decisions remain disabled.
+
+| Archived filing | Answered | Triggered across all rules | Score | Final screen | Largest change on single-source removal |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Apple 2026 | 6 | 1 | 19 | PASS | 9 |
+| Microsoft 2026 | 6 | 3 | 37 | PASS | 18 |
+| Home Depot 2026 | 5 | 6 | 53 | REVIEW | Legacy trace |
+| JPMorgan 2025 | 6 | 2 | 19 | REVIEW | Bank reference unavailable |
+
+For Microsoft the separate short balance is absent in the archive. Assuming short borrowings are a nonnegative component of current liabilities, (term debt + current liabilities) / assets bounds book debt from above. It double counts any current maturities. The screen can clear at or below 50% without publishing an exact debt ratio. A dispute blocks this inference. The other five corporate checks require exact evidence for admission. The [paired tests](../tests/test_annual_authority.py) use the same inputs with and without annual admission. The Microsoft and JPMorgan inputs are drawn from [archived Inline XBRL facts](https://github.com/siqiwang0712-commits/financial-risk-agent/tree/58a5750e7f4b8a37cdeef36fa24a3661d8654ea2/frontend/public/examples). These are demonstrations selected during development.
+
+### Reference coverage
+
+Run `python -m scripts.build_industry_peers` from an editable installation. Only the SHA-256 pinned feature file is read. The package stores CIK and four ratios for 1,930 of 2,000 issuers in eight broad SIC divisions. Seventy unclassified issuers are omitted. Remove the focal CIK first, require a positive denominator and at least 80 values per ratio, then report the median and empirical percentile with half-weighted ties. A reference applies after 2025-06-30 through 2027-06-30 by filing date. There is no pooled fallback.
+
+| Division before issuer exclusion | Current | Quick | Operating margin | Operating cash / earnings |
+| --- | ---: | ---: | ---: | ---: |
+| Manufacturing | 995 | 678 | 693 | 365 |
+| Services | 446 | 102 | 389 | 204 |
+| Retail | 109 | 87 | 96 | 61 |
+| Transportation and utilities | 156 | 61 | 124 | 104 |
+| Mining | 105 | 37 | 68 | 45 |
+| Wholesale | 50 | 44 | 40 | 33 |
+| Construction | 20 | 11 | 18 | 22 |
+| Agriculture | 15 | 12 | 9 | 4 |
+
+Only manufacturing and services meet the floor across all four ratios. For n usable values, use the k-th smallest and k-th largest, k = max(1, floor((n+1) × 0.05 / 8)). Any excursion blocks a pass. The floor, vintage limit and rank envelope are development choices. Broad sectors and selective reporting limit comparability. This descriptive check has no calibrated error guarantee.
+
+### Banks
+
+[Bank diagnostics](../backend/finrisk/banking.py) cover SIC 6021, 6022, 6029, 6035, 6036 and 6712. A check requires verified USD inputs in the same 10-K, including a comparative column for changes. Alerts cover net loans above deposits, shrinking deposits or net interest income, negative return on average opening and closing assets, a falling book equity ratio and a falling loan allowance share. The last denominator is net loans plus the loan allowance. Changes in shares use percentage points. A decline can reflect mix changes. The interactive deposit scenario fixes net loans. This panel cannot infer CET1, LCR or regulatory compliance. Banks never borrow the corporate reference.
+
+### Calibration boundary
+
+With the research dependencies installed, run the following commands separately.
+
+```sh
+python -m scripts.annual_calibration --development
+python -m scripts.annual_calibration --independent
+python -m pytest tests/test_annual_authority.py
+```
+
+The [development result](../research/v050/annual_calibration_development.json) uses E4 numeric scores and verified 12-month financial deterioration labels. Unique issuers are split by filing date on 2025-03-01. Of 1,003 early and 997 later records, 417 and 258 had labels. Only 355 and 248 also had scores. Their event fractions were 90/355 and 139/248. Missing labels and scores stay excluded. Windows overlap and these issuers were exposed during development.
+
+Fit one nonnegative logistic slope on (score − 50)/25 with a unit ridge penalty and free intercept. Clip at 1e-6 and 1 − 1e-6. Require at least 100 scored and labeled rows and 30 of each class per partition. These are candidate engineering floors. Later Brier was 0.3315 against 0.3406 for the early prevalence. The paired difference interval was [−0.0134, −0.0047] using 2,000 issuer resamples conditional on the fitted parameters. Raw AUC was 0.5722 and ten-bin ECE was 0.2960. The marked prevalence shift and calibration error rule out a probability claim.
+
+Independent replay exits 2 while blocked. It requires the original 270-company hash, an approved design and E5 manifests through adjudication. Candidate artifact roles are annual_design at protocol, annual_partitions at cohort freeze, annual_scores at prediction freeze, annual_calibration_labels and annual_validation_labels at outcome unlock and annual_frozen_fit at adjudication. The runner checks historical exclusions, issuer uniqueness, mature disjoint windows, prediction coverage, label timing and equality with the pinned fit before evaluating validation labels. Access separation and parameter freeze before validation require independent study governance. This branch neither freezes E5 nor publishes any fitted probabilities.
