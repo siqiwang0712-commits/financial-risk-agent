@@ -6,6 +6,7 @@ import {
   type AnnualReport as Report,
 } from "../lib/annual.mjs";
 import { useLanguage } from "./Language";
+import { AnnualInsights } from "./AnnualInsights";
 import { AnnualChecks, PeerRanks } from "./AnnualChecks";
 import { Finding, Comparison, label } from "./AnnualEvidence";
 const reasons: Record<string, [string, string]> = {
@@ -141,10 +142,23 @@ export function AnnualReport({
         </div>
         {period}
       </div>
+      <nav className="jump" aria-label={t("报告导航", "Report sections")}>
+        <a className="verdict" data-result={a.final_decision} href="#decision">
+          {a.final_decision}　{outcome[a.final_decision] || ""} ↓
+        </a>
+        <a href="#checks">{t("六项核验", "Checks")}</a>
+        <a href="#evidence">{t("原始证据", "Evidence")}</a>
+        <a href="#exports">{t("下载报告", "Downloads")} ↓</a>
+      </nav>
+      <AnnualInsights r={r} />
       <AnnualChecks r={r} />
       <div className="reportGrid">
         <div>
-          <section className="decision" data-result={a.final_decision}>
+          <section
+            id="decision"
+            className="decision"
+            data-result={a.final_decision}
+          >
             <strong>
               {t("筛查结论", "Screening result")} ·{" "}
               {outcome[a.final_decision] || a.final_decision}
@@ -156,7 +170,7 @@ export function AnnualReport({
                 ? failed
                   ? t("披露解读未完成", "Disclosure review incomplete")
                   : t("已检查披露片段", "Excerpts reviewed")
-                : t("未调用模型", "No AI review")}
+                : t("未调用披露解读服务", "No AI review")}
             </small>
             {a.annual_screen && (
               <p>
@@ -284,7 +298,9 @@ export function AnnualReport({
             </div>
           )}
           <PeerRanks r={r} />
-          <Downloads saved={saved} />
+          <div id="exports">
+            <Downloads saved={saved} />
+          </div>
           <div className="filingLink">
             <a href={f.url} target="_blank" rel="noreferrer">
               {t("打开 SEC 年报原文", "Open SEC filing")} ↗
@@ -302,7 +318,9 @@ export function AnnualReport({
         </aside>
       </div>
       {recent}
-      <Comparison r={r} />
+      <div id="evidence">
+        <Comparison r={r} />
+      </div>
       <details className="appendix" open={paid && !failed}>
         <summary>
           {t("披露原文与解读", "Filing excerpts and disclosure review")}

@@ -15,6 +15,20 @@ How far could current assets fall before they stop covering current liabilities?
 
 **Try a report now**　[Apple liquidity](frontend/public/examples/apple.pdf) · [Home Depot debt and quick ratio](frontend/public/examples/home-depot.pdf). [Microsoft evidence sensitivity](frontend/public/examples/microsoft.pdf) · [JPMorgan funding and reserves](frontend/public/examples/jpmorgan.pdf). All four use archived amounts with no paid model review. [How 6/6 becomes a screening decision](docs/ANNUAL_CHECKS.md#annual-decision).
 
+## What changed in the annual report
+
+[Architecture](docs/ANNUAL_ARCHITECTURE.md) · [Public data and reproduction](research/annual_panel/README.md) · [Evidence and thresholds](docs/ANNUAL_CHECKS.md#reference-coverage)
+
+| Twelve-month deterioration ranking | Companies | Comparator AUROC | Boosted trees AUROC |
+| --- | ---: | ---: | ---: |
+| Previously exposed late E4-S sample | 248 | Rules 0.5722 | 0.8464 |
+| New holdout with both scores | 236 | Rules 0.6145 | 0.8595 |
+| All verified holdout outcomes | 267 | Logistic 0.8156 | 0.8674 |
+
+Only 267 of 823 held-out companies had verifiable outcomes. The 95% bootstrap interval for their AUROC is 0.8224–0.9116. Selection limits generalization. The model displays historical ranks only. Calibration has 92 verified cases and prospective E5 remains blocked.
+
+The report separates the screening decision from ranking and matched FR Y-9C capital data. Industry references now cover 4,850 issuers in eight SIC divisions. Five divisions support applicability checks. Three remain descriptive. Matched bank parents have four capital ratios for the 2024 or 2025 year-end where available.
+
 ## Quick start
 
 Use Python 3.11 or 3.12, Node.js 22 or 24 and npm. From a POSIX shell run

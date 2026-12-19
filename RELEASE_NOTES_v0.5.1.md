@@ -2,6 +2,12 @@
 
 This branch has no release tag or published images. Four archived examples have been replayed and recertified. The historical E4 and E5 research artifacts are unchanged.
 
+## Prediction, comparability and reporting
+
+- [Historical validation](research/annual_panel/README.md) includes the locked predictions, follow-up accessions, label status, bootstrap intervals and missing-outcome sensitivity. Model AUROC was 0.8674 on 267 verified outcomes out of 823 holdout issuers. On the previously exposed 248 scored rows, the comparison was 0.5722 to 0.8464. The score has no decision authority. Probability calibration is withheld.
+- Eight SIC reference distributions use 4,850 issuers. Five meet the four-ratio sample floor. A matched holding company can display four FFIEC ratios and the prior year. The snapshot is separate from the six bank rules.
+- [Annual architecture](docs/ANNUAL_ARCHITECTURE.md) maps the product boundary. The bilingual view adds a liquidity curve, cohort comparisons, local rank contributions, regulatory capital and direct report navigation. JSON, CSV and PDF exports share the frozen figures.
+
 ## Public annual review
 
 Search, inspect, verify and download are the main workflow. The candidate serves a basic report without a model key. The optional model request started from a basic report checks its filing fingerprint before sending excerpts. English and Chinese navigation, issuer suggestions, filing dates, grouped priorities, period comparisons and four recent in-memory reports are available. The [annual decision path](docs/ANNUAL_CHECKS.md#annual-decision) admits verified non-triggers, checks broad industry comparability and recomputes sensitivity to individual evidence. Banks have a six-rule panel and a deposit runoff scenario. The independent E5 gate remains blocked. The interactive liquidity scenario runs locally and leaves every download unchanged.

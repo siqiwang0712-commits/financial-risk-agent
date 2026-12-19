@@ -305,7 +305,20 @@ def annual_pdf(record):
     for item in brief["priorities"] + brief["others"]:
         if item["related"]:
             put(item["id"] + " also groups " + ", ".join(item["related"]), 9)
-    reference = a.get("annual_screen", {}).get("peers", {})
+    screen = a.get("annual_screen", {})
+    if prediction := screen.get("outlook"):
+        story.append(CondPageBreak(92))
+        put("12-month deterioration rank   /   未来十二个月财务恶化排序", 15)
+        put(f"P{prediction['percentile']:.1f}   ·   {prediction['reference_n']} historical observations   ·   {prediction['observed']}/{prediction['total']} features observed")
+        put("历史分位仅供排序，不代表违约概率，不影响筛查结论。 Higher ranks indicate greater relative concern. No probability or decision authority.", 9)
+    if reg := screen.get("regulatory"):
+        story.append(CondPageBreak(164))
+        put("FR Y-9C   /   银行控股公司监管资本", 15)
+        put(f"FFIEC · RSSD {reg['rssd']} · {reg['period']} · {next(iter(reg['metrics'].values()))['n']} other parents. Descriptive snapshot only.",9)
+        table([["Metric", "Code", "Reported", "Prior", "Peer median"]] +
+            [[label,code,f"{v['value']:.2f}%", "—" if v["prior"] is None else f"{v['prior']:.2f}%",f"{v['median']:.2f}%"]
+            for label,(code,v) in zip(("CET1","Tier 1","Total capital","Leverage"),reg["metrics"].items(),strict=True)], [108,110,100,84,100])
+    reference = screen.get("peers", {})
     if reference.get("metrics"):
         put("Industry reference   /   行业参考", 15)
         put(f"{reference['sector']} · SEC filings through {reference['as_of']}. Issuer excluded. Percentiles describe values, not risk.", 9)

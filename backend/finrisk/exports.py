@@ -110,6 +110,15 @@ def export_response(record, kind):
         writer = csv.writer(output)
         checks = {q["metric"]: q for q in record.get("brief", {}).get("checks", [])}
         peers = a.get("annual_screen", {}).get("peers", {}).get("metrics", {})
+        screen = a.get("annual_screen", {})
+        context = {}
+        if prediction := screen.get("outlook"):
+            context["historical_deterioration_percentile"] = prediction["percentile"]
+        if reg := screen.get("regulatory"):
+            context["parent_rssd"] = reg["rssd"]
+            context.update(
+                {code + "_pct": m["value"] for code, m in reg["metrics"].items()}
+            )
         stats = ("n", "median", "rank") if peers else ()
         fields = (
             (
@@ -140,6 +149,7 @@ def export_response(record, kind):
                 "decision",
                 *("check_" + field for field in fields),
                 *("peer_" + field for field in stats),
+                *context,
             ]
         )
         for k, v in a["metrics"].items():
@@ -165,6 +175,7 @@ def export_response(record, kind):
                         a["final_decision"],
                         *(checks.get(k, {}).get(field) for field in fields),
                         *(peers.get(k, {}).get(field) for field in stats),
+                        *context.values(),
                     ],
                 )
             )

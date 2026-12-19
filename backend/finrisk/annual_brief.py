@@ -170,6 +170,14 @@ def review_notes(record):
             )
         )
     if f.get("entity_type") == "bank":
+        if a.get("annual_screen", {}).get("regulatory"):
+            notes.append(
+                (
+                    "已匹配同一控股公司的 FR Y-9C 资本比率。流动性与适用监管要求仍需另查。",
+                    "Matched FR Y-9C capital ratios for this holding company. Review liquidity and applicable requirements separately.",
+                )
+            )
+            return notes
         notes.append(
             (
                 "银行指标取自合并年报。需另查监管资本与流动性披露，普通企业基准不适用。",
@@ -218,7 +226,8 @@ def review_notes(record):
     ]:
         if metrics[key]["value"] is None:
             if key == "debt_to_assets" and any(
-                q.get("bound_inputs") for q in a.get("annual_screen", {}).get("checks", [])
+                q.get("bound_inputs")
+                for q in a.get("annual_screen", {}).get("checks", [])
             ):
                 zh = "短期借款未单列。即使将全部流动负债加到长期债务上，也未超过资产的 50%。实际债务占比仍未知。"
                 en = "Short borrowings unavailable. Even term debt plus all current liabilities stays within 50% of assets. The exact ratio is unknown."

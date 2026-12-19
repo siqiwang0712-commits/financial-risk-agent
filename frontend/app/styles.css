@@ -1,13 +1,13 @@
 :root {
-  --forest: #102e27;
-  --brand: #1c624c;
-  --mint: #9de9c5;
-  --paper: #f8f9f5;
+  --forest: #0d2a38;
+  --brand: #006c63;
+  --mint: #65efd1;
+  --paper: #f2f6f8;
   --white: #fff;
-  --soft: #edf2ec;
-  --ink: #152e27;
-  --muted: #4b6158;
-  --line: #cad6ce;
+  --soft: #e8f5f3;
+  --ink: #152e3b;
+  --muted: #49616f;
+  --line: #d5e1e7;
   --warning: #755018;
   --error: #993c2d;
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
@@ -150,12 +150,13 @@ small,
 }
 .mastInner {
   justify-content: space-between;
-  min-height: 82px;
+  min-height: 70px;
   gap: 24px;
 }
 .wordmark {
   gap: 8px;
-  font-size: 1.94rem;
+  font-family: var(--sans),sans-serif;
+  font-size: 1.84rem;
   font-weight: 620;
   text-decoration: none;
   letter-spacing: -0.055em;

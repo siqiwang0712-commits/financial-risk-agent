@@ -9,6 +9,7 @@ import { release } from "../lib/project";
 import { useLanguage } from "./Language";
 import { Recent } from "./AnnualEvidence";
 import { AnnualReport, type Saved } from "./AnnualReport";
+import { Validation } from "./AnnualInsights";
 import "./online.css";
 
 const stages: Record<string, string> = {
@@ -481,42 +482,47 @@ function Live({ featured: a }: { featured: Featured }) {
           </AnnualReport>
         </>
       ) : (
-        <div className="start">
-          <div className="introSearch">
-            <div className="eyebrow">
-              {t("SEC 公开年报", "SEC annual filings")}
+        <>
+          <div className="start">
+            <div className="introSearch">
+              <div className="eyebrow">
+                {t("SEC 公开年报　/　10-K", "SEC FILINGS　/　10-K")}
+              </div>
+              <h1>
+                {t("从一份年报，", "One filing.")}
+                <br />
+                <em>{t("看清风险边界。", "Where’s the risk?")}</em>
+              </h1>
+              <p>
+                {t(
+                  "核对六项财务指标，追溯到年报原文。对比行业位置，模拟现金压力，查看未来一年的风险排序。",
+                  "Trace six financial checks to their source. Compare peers, stress liquidity and explore a 12-month risk ranking.",
+                )}
+              </p>
+              {search}
+              <p className="fine">
+                {t(
+                  "免注册、免密钥 · 最新 10-K · 美元 / US GAAP",
+                  "No account or API key · Latest 10-K · US GAAP · USD",
+                )}
+              </p>
+              <div className="try">
+                <b>{t("先看完整样例", "Explore a saved report")}</b>
+                <ExampleLinks />
+              </div>
             </div>
-            <h1>
-              {t("读懂风险，算清余量", "How much room does a company have?")}
-            </h1>
-            <p>
-              {t(
-                "输入一家公司，逐项核对年报中的六个财务问题，看看哪些变化会让风险浮现。",
-                "Check six financial questions against the filing. Test how far liquidity can fall before current liabilities exceed current assets.",
-              )}
-            </p>
-            {search}
-            <p className="fine">
-              {t(
-                "免注册、免密钥 · 最新 10-K · 美元 / US GAAP",
-                "No account or API key · Latest 10-K · US GAAP · USD",
-              )}
-            </p>
-            <div className="try">
-              <b>{t("先看完整样例", "Explore a saved report")}</b>
-              <ExampleLinks />
-            </div>
+            <LiquidityStress
+              assets={a.assets}
+              liabilities={a.liabilities}
+              title={`Apple Inc. · ${a.date}`}
+            >
+              <Link href="/examples?company=apple">
+                {t("查看苹果完整核验", "Explore the Apple report")} →
+              </Link>
+            </LiquidityStress>
           </div>
-          <LiquidityStress
-            assets={a.assets}
-            liabilities={a.liabilities}
-            title={`Apple Inc. · ${a.date}`}
-          >
-            <Link href="/examples?company=apple">
-              {t("查看苹果完整核验", "Explore the Apple report")} →
-            </Link>
-          </LiquidityStress>
-        </div>
+          <Validation />
+        </>
       )}
     </div>
   );

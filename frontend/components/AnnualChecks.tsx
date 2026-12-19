@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   liquidityStress,
   screenNumber,
@@ -8,6 +8,53 @@ import {
 } from "../lib/annual.mjs";
 import { Basis, label } from "./AnnualEvidence";
 import { useLanguage } from "./Language";
+
+function CoverageChart({ start, cut }: { start: number; cut: number }) {
+  const id = useId();
+  const y = (v: number) => 100 - (86 * v) / Math.max(1, start);
+  const x = 8 + 3.32 * cut;
+  const marker = y(start * (1 - cut / 100));
+  return (
+    <svg className="coveragePlot" viewBox="0 0 380 124" aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x2="0" y2="1">
+          <stop stopColor="#51e7ce" stopOpacity=".38" />
+          <stop offset="1" stopColor="#51e7ce" stopOpacity=".02" />
+        </linearGradient>
+      </defs>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g key={i}>
+          <path
+            d={`M${8 + i * 83} 6V100 M8 ${100 - 21.5 * i}H340`}
+            stroke="#d4f6ff"
+            strokeOpacity=".14"
+          />
+          <text
+            x={8 + i * 83}
+            y="119"
+            textAnchor={i === 0 ? "start" : "middle"}
+          >
+            {i * 25}%
+          </text>
+        </g>
+      ))}
+      <path d={`M8 ${y(start)}L340 100H8Z`} fill={`url(#${id})`} />
+      <path stroke="#f3bd78" strokeDasharray="5 4" d={`M8 ${y(1)}H340`} />
+      <text x="351" y={y(1) + 4} style={{ fill: "#f3bd78" }}>
+        1×
+      </text>
+      <path
+        fill="none"
+        stroke="#50e6cf"
+        strokeWidth="2.2"
+        d={`M8 ${y(start)}L340 100`}
+      />
+      <path stroke="white" strokeDasharray="2 3" d={`M${x} ${marker}V100`} />
+      <circle cx={x} cy={marker} r="8" fill="#fff" opacity=".18" />
+      <circle cx={x} cy={marker} r="4" fill="#fff" />
+    </svg>
+  );
+}
 
 export function LiquidityStress({
   assets,
@@ -60,6 +107,7 @@ export function LiquidityStress({
           {amount} {t("百万美元", "USD m")}
         </span>
       </output>
+      <CoverageChart start={assets! / liabilities!} cut={cut} />
       <label>
         {t("流动资产折减", "Current asset haircut")} <b>{cut.toFixed(1)}%</b>
         <input
@@ -179,7 +227,7 @@ export function AnnualChecks({ r }: { r: AnnualReport }) {
     (q) => q.metric === "current_ratio" && q.basis === "exact",
   );
   return (
-    <div className="checkGrid">
+    <div id="checks" className="checkGrid">
       <section className="checks">
         <div className="spotTop">
           <h3>
@@ -295,7 +343,9 @@ export function PeerRanks({ r }: { r: AnnualReport }) {
         const q = r.brief.checks?.find((q) => q.metric === key);
         if (!q || x.rank == null) return null;
         const outside =
-          q.value != null && (q.value < x.bounds[0] || q.value > x.bounds[1]);
+          x.bounds &&
+          q.value != null &&
+          (q.value < x.bounds[0] || q.value > x.bounds[1]);
         return (
           <div className="peer" key={key}>
             <div className="spotTop">
@@ -307,6 +357,8 @@ export function PeerRanks({ r }: { r: AnnualReport }) {
             </div>
             <small>
               {t("中位数", "Median")} {screenNumber(q, x.median)} · n = {x.n}{" "}
+              {!x.bounds &&
+                t("· 样本有限，仅作描述", "· Small sample, descriptive only")}
               {outside && t("· 超出参考范围", "· Outside range")}
             </small>
           </div>

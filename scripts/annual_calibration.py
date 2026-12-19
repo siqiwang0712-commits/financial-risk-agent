@@ -1,8 +1,10 @@
 """Offline calibration candidate. Neither path grants product authority."""
 
 import argparse
+import csv
 import gzip
 import hashlib
+import io
 import json
 from datetime import date
 from pathlib import Path
@@ -238,6 +240,34 @@ def development():
     }
 
 
+def historical_panel_ciks():
+    """Exclude every issuer used for development, including unlabeled candidates."""
+    from finrisk.industry import PEER_HASH, packed
+    from finrisk.regulatory import REG_HASH
+
+    panel = ROOT / "research/annual_panel"
+    training = checked(
+        panel / "training_ciks.txt",
+        "d2718cdc451f6383a9c2d853655e891bc40128b5fbc9e83dbeb05ba0b5e2bc33",
+    )
+    predicted = checked(
+        panel / "predictions.csv.gz",
+        "f101f50a9be489b2fa26f237c5fb47cc6d591660e2686cc3dd0fca08f87b5904",
+    )
+    ciks = set(map(int, training.splitlines()))
+    ciks.update(
+        int(r["cik"])
+        for r in csv.DictReader(io.StringIO(gzip.decompress(predicted).decode()))
+    )
+    ciks.update(r[0] for group in packed("peers", PEER_HASH).values() for r in group)
+    ciks.update(
+        int(c)
+        for table in packed("regulatory", REG_HASH).values()
+        for c in table["issuers"]
+    )
+    return ciks
+
+
 def independent():
     """Replay an approved manifest chain. Refuse any unfrozen input or fit."""
     from research.e5.harness import e5_harness as harness
@@ -269,7 +299,8 @@ def independent():
         checked(ROOT / "research/e4/_cache/previous_270.json", PREVIOUS_270_SHA256)
     )
     cohort = read("cohort-freeze", "annual_partitions")
-    train, test = split(cohort, [r["cik"] for r in e4 + previous], cutoff)
+    excluded = historical_panel_ciks() | {int(r["cik"]) for r in e4 + previous}
+    train, test = split(cohort, excluded, cutoff)
     predictions = read("prediction-freeze", "annual_scores")
     ids = {r["observation_id"] for r in cohort}
     if len(ids) != len(cohort) or set(predictions) != ids:

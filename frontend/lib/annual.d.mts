@@ -92,6 +92,29 @@ export type AnnualReport = {
     final_decision: string;
     annual_screen?: {
       admitted: boolean;
+      outlook?: {
+        percentile: number;
+        reference_n: number;
+        observed: number;
+        total: number;
+        features: Values;
+        contributions: Record<string, number>;
+      } | null;
+      regulatory?: {
+        rssd: number;
+        period: string;
+        source: string;
+        metrics: Record<
+          string,
+          {
+            value: number;
+            prior: number | null;
+            n: number;
+            median: number;
+            rank: number;
+          }
+        >;
+      } | null;
       peers: {
         sector?: string;
         as_of?: string;
@@ -102,7 +125,7 @@ export type AnnualReport = {
             n: number;
             median: number;
             rank: number | null;
-            bounds: [number, number];
+            bounds: [number, number] | null;
           }
         >;
       };

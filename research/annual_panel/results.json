@@ -1,0 +1,179 @@
+{
+  "calibration": {
+    "withheld": "Insufficient observations or events"
+  },
+  "complete_components": {
+    "auc_difference_vs_linear": {
+      "ci": [
+        -0.008695652173912997,
+        0.2157649944465012
+      ],
+      "delta": 0.09546165884194047
+    },
+    "events": 18,
+    "linear": {
+      "auc": 0.702660406885759,
+      "average_precision": 0.4008711525783455,
+      "ci": [
+        0.5594301221166893,
+        0.8286782296650717
+      ],
+      "top_events": 7,
+      "top_n": 18,
+      "top_rate": 0.3888888888888889
+    },
+    "margin": {
+      "auc": 0.7981220657276995,
+      "average_precision": 0.48205547554168204,
+      "ci": [
+        0.6861175666438825,
+        0.8942049689440994
+      ],
+      "top_events": 8,
+      "top_n": 18,
+      "top_rate": 0.4444444444444444
+    },
+    "n": 89
+  },
+  "exposed_e4_late": {
+    "auc_difference_vs_rules": {
+      "ci": [
+        0.1944060530376943,
+        0.35761141423957243
+      ],
+      "delta": 0.2742393241370207
+    },
+    "events": 139,
+    "margin": {
+      "auc": 0.8464127780344531,
+      "average_precision": 0.8595331265543263,
+      "ci": [
+        0.7902897839341405,
+        0.8937123471742681
+      ],
+      "top_events": 46,
+      "top_n": 50,
+      "top_rate": 0.92
+    },
+    "n": 248,
+    "rules": {
+      "auc": 0.5721734538974325,
+      "average_precision": 0.6008278841020323,
+      "ci": [
+        0.49786648258165284,
+        0.6474888752679857
+      ],
+      "top_events": 29,
+      "top_n": 50,
+      "top_rate": 0.58
+    }
+  },
+  "labels": {
+    "cal": {
+      "INSUFFICIENT_DATA": 169,
+      "REQUIRES_HUMAN_REVIEW": 72,
+      "VERIFIED": 92
+    },
+    "test": {
+      "INSUFFICIENT_DATA": 336,
+      "REQUIRES_HUMAN_REVIEW": 220,
+      "VERIFIED": 267
+    }
+  },
+  "paired": {
+    "auc_difference_vs_linear": {
+      "ci": [
+        0.003804037691576384,
+        0.07727439738004868
+      ],
+      "delta": 0.04073529411764709
+    },
+    "auc_difference_vs_rules": {
+      "ci": [
+        0.16739181173178952,
+        0.31987724976774756
+      ],
+      "delta": 0.24496323529411768
+    },
+    "events": 100,
+    "linear": {
+      "auc": 0.81875,
+      "average_precision": 0.7876748954632057,
+      "ci": [
+        0.7627415054368577,
+        0.8709703307685824
+      ],
+      "top_events": 41,
+      "top_n": 48,
+      "top_rate": 0.8541666666666666
+    },
+    "margin": {
+      "auc": 0.8594852941176471,
+      "average_precision": 0.8414603240826939,
+      "ci": [
+        0.8102311971122551,
+        0.9032691241196477
+      ],
+      "top_events": 44,
+      "top_n": 48,
+      "top_rate": 0.9166666666666666
+    },
+    "n": 236,
+    "rules": {
+      "auc": 0.6145220588235294,
+      "average_precision": 0.5141759677395971,
+      "ci": [
+        0.5447280195024393,
+        0.6843998244686282
+      ],
+      "top_events": 26,
+      "top_n": 48,
+      "top_rate": 0.5416666666666666
+    }
+  },
+  "post_hoc_binary_completion_auc_bounds": [
+    0.2752524585835918,
+    0.9640453747000173
+  ],
+  "prediction_sha256": "f101f50a9be489b2fa26f237c5fb47cc6d591660e2686cc3dd0fca08f87b5904",
+  "scope": "RETROSPECTIVE_ONLY",
+  "test": {
+    "auc_difference_vs_linear": {
+      "ci": [
+        0.016811674292453695,
+        0.08937837009826345
+      ],
+      "delta": 0.05179329872581406
+    },
+    "events": 104,
+    "linear": {
+      "auc": 0.8155969797074092,
+      "average_precision": 0.7682075355834531,
+      "ci": [
+        0.7589486903137209,
+        0.8660088723218051
+      ],
+      "top_events": 46,
+      "top_n": 54,
+      "top_rate": 0.8518518518518519
+    },
+    "margin": {
+      "auc": 0.8673902784332232,
+      "average_precision": 0.832492272191081,
+      "ci": [
+        0.8223985662881096,
+        0.9115885671235227
+      ],
+      "top_events": 48,
+      "top_n": 54,
+      "top_rate": 0.8888888888888888
+    },
+    "n": 267
+  },
+  "training": {
+    "eligible": 3659,
+    "events": 552,
+    "issuers": 786,
+    "verified": 1220
+  }
+}

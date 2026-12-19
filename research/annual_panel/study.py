@@ -28,15 +28,19 @@ PREDICTIONS = ROOT / "predictions.csv.gz"
 
 def read_panel(folder, until="2026q3"):
     pins = json.loads((ROOT / "sources.json").read_bytes())
+    derived = json.loads((ROOT / "derived.json").read_bytes())
     groups = defaultdict(list)
     for name, sha in pins.items():
         if name.startswith("BH") or name[:6] > until:
             continue
-        with gzip.open((folder / name).with_suffix(".json.gz")) as f:
-            for line in f:
-                row = json.loads(line)
-                row["source_hash"] = sha
-                groups[row["ticker"]].append(row)
+        path = (folder / name).with_suffix(".json.gz")
+        raw = gzip.decompress(path.read_bytes())
+        if hashlib.sha256(raw).hexdigest() != derived[path.name]:
+            raise ValueError("Panel identity mismatch: " + name)
+        for line in raw.splitlines():
+            row = json.loads(line)
+            row["source_hash"] = sha
+            groups[row["ticker"]].append(row)
     for rows in groups.values():
         rows.sort(key=lambda r: (r["source_available_time"], r["accession"]))
     return groups
@@ -142,6 +146,10 @@ def export(model, keys, medians, x):
 def fit(folder):
     panel = read_panel(folder, "2022q4")
     training = list(cohort(panel, "train"))
+    issuers = sorted({r["ticker"] for r in training})
+    (folder / "training_ciks.txt").write_text(
+        "\n".join(issuers) + "\n", encoding="ascii"
+    )
     y = [label(panel, r)[TARGET] for r in training]
     rows = [r for r, v in zip(training, y, strict=True) if v is not None]
     y = np.array([v for v in y if v is not None])

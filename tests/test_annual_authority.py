@@ -107,7 +107,9 @@ def test_reference_source_identity_issuer_exclusion_and_tail():
     r = sample()
     ctx = filing_context(r["filing"])
     group = json.loads(ARTIFACT.read_bytes())["Manufacturing"]
-    _, report = peers(dict(ctx, cik=group[0][0]), r["brief"]["checks"], "industrial")
+    _, report = peers(
+        dict(ctx, cik=group[0][0]), r["brief"]["checks"], "industrial", legacy=True
+    )
     assert report["issuers"] == len(group) - 1
     change(r["inputs"], "current_assets", 1e16)
     a = run(r)

@@ -95,6 +95,8 @@ def outlook(inputs, context):
     if (
         inputs["entity_type"] not in ("industrial", "non_manufacturer")
         or not context["sic"]
+        or 6000 <= int(context["sic"]) < 7000
+        or not context["html_sha256"]
         or context["conflicting_facts"]
     ):
         return None

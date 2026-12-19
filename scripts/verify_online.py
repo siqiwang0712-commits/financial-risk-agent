@@ -9,8 +9,10 @@ from finrisk.banking import bank_checks, bank_metrics
 from finrisk.domain import Evidence
 from finrisk.enterprise.decision import canonical_hash, material_decision_payload
 from finrisk.enterprise.decision_bundle import DecisionBundle, verify_decision_bundle
-from finrisk.industry import peers
+from finrisk.industry import ARTIFACT_HASH, peers
+from finrisk.outlook import outlook
 from finrisk.pipeline import FinRiskPipeline
+from finrisk.regulatory import regulatory
 from finrisk.screening import annual_checks, filing_checks
 from finrisk.workspace import Excerpts
 
@@ -57,12 +59,23 @@ def verify(record, certificate):
             )
             if screen:
                 _, reference = peers(
-                    filing_context(filing), checks, inputs["entity_type"]
+                    filing_context(filing),
+                    checks,
+                    inputs["entity_type"],
+                    legacy=screen["peers"].get("artifact") == ARTIFACT_HASH,
                 )
         if screen and (
             inputs.get("annual") != filing_context(filing)
             or screen["checks"] != checks
             or screen["peers"] != reference
+            or (
+                "outlook" in screen
+                and screen["outlook"] != outlook(inputs, inputs["annual"])
+            )
+            or (
+                "regulatory" in screen
+                and screen["regulatory"] != regulatory(inputs, inputs["annual"])
+            )
         ):
             raise ValueError("Annual checks or peers do not match the frozen evidence.")
         if (

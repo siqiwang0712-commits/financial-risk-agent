@@ -55,30 +55,39 @@ Verified non-triggers support the configured base of 10 in covered dimensions. O
 | Apple 2026 | 6 | 1 | 19 | PASS | 9 |
 | Microsoft 2026 | 6 | 3 | 37 | PASS | 18 |
 | Home Depot 2026 | 5 | 6 | 53 | REVIEW | Legacy trace |
-| JPMorgan 2025 | 6 | 2 | 19 | REVIEW | Bank reference unavailable |
+| JPMorgan 2025 | 6 | 2 | 19 | REVIEW | Capital matched, six-rule reference unavailable |
 
 For Microsoft the separate short balance is absent in the archive. Assuming short borrowings are a nonnegative component of current liabilities, (term debt + current liabilities) / assets bounds book debt from above. It double counts any current maturities. The screen can clear at or below 50% without publishing an exact debt ratio. A dispute blocks this inference. The other five corporate checks require exact evidence for admission. The [paired tests](../tests/test_annual_authority.py) use the same inputs with and without annual admission. The Microsoft and JPMorgan inputs are drawn from [archived Inline XBRL facts](https://github.com/siqiwang0712-commits/financial-risk-agent/tree/58a5750e7f4b8a37cdeef36fa24a3661d8654ea2/frontend/public/examples). These are demonstrations selected during development.
 
 ### Reference coverage
 
-Run `python -m scripts.build_industry_peers` from an editable installation. Only the SHA-256 pinned feature file is read. The package stores CIK and four ratios for 1,930 of 2,000 issuers in eight broad SIC divisions. Seventy unclassified issuers are omitted. Remove the focal CIK first, require a positive denominator and at least 80 values per ratio, then report the median and empirical percentile with half-weighted ties. A reference applies after 2025-06-30 through 2027-06-30 by filing date. There is no pooled fallback.
+The [public panel](../research/annual_panel/README.md) replaces the two usable divisions of the FY2024 development reference. Choose the latest original 10-K per CIK filed July 2022 through June 2025 and keep at least one usable ratio. The 4,850 issuers span eight broad SIC divisions. Each ratio requires a positive denominator. Remove the focal issuer, compute a median and empirical midrank with half weight for ties, and display a distribution only for n ≥ 10. All four ratios need at least 80 values each before an applicability check can support a screen. Apply only to filings after 2025-06-30 through 2027-06-30. No fallback to pooled industries. The legacy builder and FY2024 values remain available for previous downloads.
 
-| Division before issuer exclusion | Current | Quick | Operating margin | Operating cash / earnings |
-| --- | ---: | ---: | ---: | ---: |
-| Manufacturing | 995 | 678 | 693 | 365 |
-| Services | 446 | 102 | 389 | 204 |
-| Retail | 109 | 87 | 96 | 61 |
-| Transportation and utilities | 156 | 61 | 124 | 104 |
-| Mining | 105 | 37 | 68 | 45 |
-| Wholesale | 50 | 44 | 40 | 33 |
-| Construction | 20 | 11 | 18 | 22 |
-| Agriculture | 15 | 12 | 9 | 4 |
+| Division before issuer exclusion | Issuers | Current | Quick | Operating margin | Operating cash / earnings |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Manufacturing | 2,466 | 2,448 | 1,619 | 1,701 | 780 |
+| Services | 1,203 | 1,169 | 275 | 972 | 433 |
+| Retail | 279 | 275 | 219 | 232 | 143 |
+| Transportation and utilities | 383 | 379 | 140 | 291 | 227 |
+| Mining | 282 | 279 | 94 | 159 | 130 |
+| Wholesale | 134 | 132 | 108 | 108 | 79 |
+| Construction | 63 | 42 | 20 | 38 | 45 |
+| Agriculture | 40 | 40 | 30 | 29 | 11 |
 
-Only manufacturing and services meet the floor across all four ratios. For n usable values, use the k-th smallest and k-th largest, k = max(1, floor((n+1) × 0.05 / 8)). Any excursion blocks a pass. The floor, vintage limit and rank envelope are development choices. Broad sectors and selective reporting limit comparability. This descriptive check has no calibrated error guarantee.
+Five divisions meet the floor across all four ratios. Wholesale, construction and agriculture remain descriptive only. For n usable values, use the k-th smallest and k-th largest, k = max(1, floor((n+1) × 0.05 / 8)). Any excursion blocks a pass. The floor, vintage limit and rank envelope are development choices. Broad sectors and selective reporting limit comparability. This descriptive check has no calibrated error guarantee.
 
 ### Banks
 
-[Bank diagnostics](../backend/finrisk/banking.py) cover SIC 6021, 6022, 6029, 6035, 6036 and 6712. A check requires verified USD inputs in the same 10-K, including a comparative column for changes. Alerts cover net loans above deposits, shrinking deposits or net interest income, negative return on average opening and closing assets, a falling book equity ratio and a falling loan allowance share. The last denominator is net loans plus the loan allowance. Changes in shares use percentage points. A decline can reflect mix changes. The interactive deposit scenario fixes net loans. This panel cannot infer CET1, LCR or regulatory compliance. Banks never borrow the corporate reference. Fully verified negative findings can support a proposal even without sufficient peers. Assurance then requires review for missing comparability.
+[Bank diagnostics](../backend/finrisk/banking.py) cover SIC 6021, 6022, 6029, 6035, 6036 and 6712. A check requires verified USD inputs in the same 10-K, including a comparative column for changes. Alerts cover net loans above deposits, shrinking deposits or net interest income, negative return on average opening and closing assets, a falling book equity ratio and a falling loan allowance share. The last denominator is net loans plus the loan allowance. Changes in shares use percentage points. A decline can reflect mix changes. The interactive deposit scenario fixes net loans. The annual calculations cannot infer regulatory measures. Banks never borrow the corporate reference. Fully verified negative findings can support a proposal even without sufficient peers. Assurance then requires review for missing comparability.
+
+[Regulatory context](../backend/finrisk/regulatory.py) uses the [FFIEC holding company files](https://www.ffiec.gov/npw/FinancialReport/FinancialDataDownload) and the [FR Y-9C reporting form](https://www.federalreserve.gov/apps/reportingforms/Report/Index/FR_Y-9C). Keep complete ratios, unique nonzero parent tax identifiers and a unique same-period SEC match. Compare BHCK2170 in thousands of dollars to consolidated SEC assets within USD 500,000. At serving time check the CIK, accession, fiscal year-end and verified assets again. The prior comparison uses the same RSSD. Each cross-section excludes that parent.
+
+| Year-end | Usable parents | SEC matches |
+| --- | ---: | ---: |
+| 2024 | 343 | 151 |
+| 2025 | 339 | 138 |
+
+BHCAP793, BHCA7206, BHCA7205 and BHCA7204 supply CET1, Tier 1, total capital and Tier 1 leverage ratios respectively. Values are reported in percent. For JPMorgan in 2025 the reported CET1 is 14.5567%, down 1.1201 percentage points. The median among the other 338 is 12.4363%. This is a snapshot of matched parents and their reporting peers. Subsidiary call reports, liquidity coverage, institution-specific buffers and compliance judgments are outside this comparison.
 
 ### Calibration boundary
 
@@ -89,6 +98,8 @@ python -m scripts.annual_calibration --development
 python -m scripts.annual_calibration --independent
 python -m pytest tests/test_annual_authority.py
 ```
+
+The [2026 historical ranking study](../research/annual_panel/README.md) separately holds out issuers and filing windows and reproduces the old score on the same 248 rows. It leaves independent calibration blocked.
 
 The [development result](../research/v050/annual_calibration_development.json) uses E4 numeric scores and verified 12-month financial deterioration labels. Unique issuers are split by filing date on 2025-03-01. Of 1,003 early and 997 later records, 417 and 258 had labels. Only 355 and 248 also had scores. Their event fractions were 90/355 and 139/248. Missing labels and scores stay excluded. Windows overlap and these issuers were exposed during development.
 

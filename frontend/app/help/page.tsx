@@ -32,8 +32,13 @@ export default function Help() {
     ],
     [
       t("行业位置代表什么？","How are peers compared?"),
-      t("参考组使用截至 2025 年 6 月底申报的 FY2024 非金融企业，按 SIC 大类分组并排除本公司。每个指标单独统计至少 80 家有效样本。百分位是指标位置，不代表风险高低或违约概率。",
-        "The development benchmark uses FY2024 nonfinancial SEC filings through June 2025, grouped by broad SIC division and excluding this issuer. Each ratio requires at least 80 observations. Percentiles describe values, not risk."),
+      t("参考组使用2022 年 7 月至 2025 年 6 月期间各企业最近一份非金融年报，按 SIC 大类分组并排除本公司。每项至少 10 家才展示。四项均达到 80 家才用于适用性判断。百分位是指标位置，不代表风险高低或违约概率。",
+        "The development benchmark uses the latest eligible nonfinancial SEC filing per company from July 2022 through June 2025, grouped by broad SIC division and excluding this issuer. Display requires 10 observations. Applicability requires at least 80 per ratio. Percentiles describe values, not risk."),
+    ],
+    [
+      t("风险排序和银行监管数据如何使用？","How are ranks and regulatory figures used?"),
+      t("财务恶化排序基于非金融企业历史数据，P90 表示高于约九成训练记录，不能读成 90% 违约概率。银行单独匹配 2024、2025 年末的 FR Y-9C 控股公司数据。两者均不改变年报判断。",
+        "P90 ranks above about 90% of historical training records. It cannot estimate default probability. Banks use matched 2024 and 2025 year-end FR Y-9C holding company data instead. Neither changes the screen."),
     ],
     [
       t("如何理解复核结论？", "How should I read the decision?"),

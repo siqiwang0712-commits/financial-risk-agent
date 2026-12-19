@@ -4,13 +4,20 @@ Unchanged adverse signals retain their original contributions. A negative
 finding carries the configured dimension base, never an invented zero.
 """
 
+import hashlib
+
 from .banking import SPECS, bank_checks
 from .enterprise.fusion import hierarchical_escalation
-from .industry import ARTIFACT_HASH, FEATURES, peers
+from .industry import FEATURES, PEER_HASH, peers
+from .outlook import MODEL_SHA, outlook
+from .regulatory import REG_HASH, regulatory
 from .screening import filing_checks
 from .severity import severity_label
 
-VERSION = "annual-six/v1:" + ARTIFACT_HASH
+VERSION = (
+    "annual-six/v2:"
+    + hashlib.sha256((PEER_HASH + REG_HASH + MODEL_SHA).encode()).hexdigest()
+)
 
 
 def filing_context(filing):
@@ -36,7 +43,13 @@ def prepare_screen(payload, inputs, pipeline):
         rows = filing_checks(inputs, ctx)
         reference, report = peers(ctx, rows, inputs["entity_type"])
         domains = {r["id"]: r["category"] for r in pipeline.rules.rules}
-    payload["annual_screen"] = {"checks": rows, "peers": report, "admitted": False}
+    payload["annual_screen"] = {
+        "checks": rows,
+        "peers": report,
+        "admitted": False,
+        "outlook": outlook(inputs, ctx),
+        "regulatory": regulatory(inputs, ctx),
+    }
     signals = payload["triggered_rules"]
     triggered = {s["rule_id"] for s in signals}
     dims = payload["dimensions"]
