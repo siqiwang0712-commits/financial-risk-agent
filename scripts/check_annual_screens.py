@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import math
 from collections import Counter
 from pathlib import Path
 
@@ -32,6 +33,17 @@ def replay():
         }
         checks = evaluate_checks(values)
         counts.update(row["basis"] for row in checks)
+        for q in checks:
+            if q["basis"] == "exact":
+                stored = record["metrics"].get(q["metric"])
+                counts["exact_errors"] += int(
+                    stored is None
+                    or not math.isclose(q["value"], stored, rel_tol=1e-12)
+                )
+            elif q["basis"] in ("upper", "lower"):
+                counts[q["metric"] + "_bound"] += 1
+            elif "if_above" in q:
+                counts["conditional"] += 1
         counts["all_exact"] += all(row["basis"] == "exact" for row in checks)
         counts["at_least_one_answer"] += any(row["status"] != "open" for row in checks)
         for field, key in MASKS.items():
@@ -68,11 +80,16 @@ def replay():
     }
 
 
-if __name__ == "__main__":
+def main() -> int:
     result = replay()
     print(json.dumps(result, indent=2, sort_keys=True))
-    if any(
+    if result["availability"]["exact_errors"] or any(
         s.get("errors") or s.get("conditional_errors") or not s.get("answered")
         for s in result["masked"].values()
     ):
-        raise SystemExit("Bound replay failed")
+        raise SystemExit("Annual replay failed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -211,7 +211,10 @@ def test_wrong_evidence_only_withholds_affected_questions(change):
 def test_masked_development_replay():
     result = replay()
     assert result["records"] == 2000
-    assert result["availability"]["upper"] == 542
+    availability = result["availability"]
+    assert availability["exact"] == 7280 and availability["exact_errors"] == 0
+    assert availability["upper"] == 542
+    assert sum(s["conditional"] for s in result["masked"].values()) == 1852
     assert sum(s["answered"] for s in result["masked"].values()) == 671
     assert all(
         s["errors"] == s["conditional_errors"] == 0 for s in result["masked"].values()

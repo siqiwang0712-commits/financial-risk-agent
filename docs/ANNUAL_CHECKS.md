@@ -33,7 +33,7 @@ python -m pytest tests/test_annual_checks.py
 python -m scripts.verify_online frontend/public/examples/apple.json frontend/public/examples/apple.certificate.json
 ```
 
-The [frozen FY2024 E4 features](../research/e4_statistical_audit/replication/features.json.gz) have SHA-256 `62e2d3cc1c8fe6152ad6ea1aabd2a4a85863411368effb6aa8769d31ff599801`. On 2,000 records and six questions each, complete arithmetic answered 7,280 of 12,000 (60.67%). Bounds added 542 alerts for 7,822 answers (65.18%). Unresolved questions fell from 4,720 to 4,178. This compares two ways of computing on the same historical inputs. The replay retains E4's historical debt definition and does not validate present-day SEC extraction.
+The [frozen FY2024 E4 features](../research/e4_statistical_audit/replication/features.json.gz) have SHA-256 `62e2d3cc1c8fe6152ad6ea1aabd2a4a85863411368effb6aa8769d31ff599801`. On 2,000 records and six questions each, complete arithmetic answered 7,280 of 12,000 (60.67%). All 7,280 matched archived metrics at relative tolerance 1e-12. Bounds added 226 quick ratio and 316 free cash flow alerts for 7,822 answers (65.18%). Unresolved questions fell from 4,720 to 4,178. Of those still open, 786 provided a conditional threshold. This compares two ways of computing on the same historical inputs. The replay retains E4's historical debt definition and does not validate present-day SEC extraction.
 
 A separate test hides one known amount at a time. The oracle is the original stored metric. A bound must contain that metric and give the right trigger. For open cases the test restores the hidden amount and compares it with the predicted crossing.
 
