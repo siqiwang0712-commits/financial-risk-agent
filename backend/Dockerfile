@@ -61,10 +61,12 @@ ENV PYTHONPATH=/app/backend \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
-# Close the Debian 13 runtime findings from Actions artifact 16043467962.
+# Apply Debian 13 runtime fixes, including DSA-6714-1 for both shadow packages.
 # Keep the base pinned and fail closed on stale repository mirrors.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libpcre2-8-0 apt libapt-pkg7.0 libc-bin libc6 libssl3t64 openssl openssl-provider-legacy libzstd1 zlib1g \
+    && apt-get install -y --no-install-recommends --only-upgrade libpcre2-8-0 apt libapt-pkg7.0 libc-bin libc6 libssl3t64 openssl openssl-provider-legacy libzstd1 zlib1g login.defs passwd \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' login.defs)" ge '1:4.17.5-0+deb13u1' \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' passwd)" ge '1:4.17.5-0+deb13u1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libpcre2-8-0)" ge '10.46-1~deb13u3' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' apt)" ge '3.0.4' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge '2.41-12+deb13u5' \
