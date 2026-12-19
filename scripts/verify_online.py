@@ -7,6 +7,7 @@ from pathlib import Path
 from finrisk.enterprise.decision import canonical_hash, material_decision_payload
 from finrisk.enterprise.decision_bundle import DecisionBundle, verify_decision_bundle
 from finrisk.pipeline import FinRiskPipeline
+from finrisk.screening import annual_checks
 from finrisk.workspace import Excerpts
 
 
@@ -27,6 +28,15 @@ def verify(record, certificate):
     for value, field in ((inputs, "input_hash"), (record["assessment"], "output_hash")):
         if canonical_hash(material_decision_payload(value)) != certificate[field]:
             raise ValueError(f"Mismatch in {field}.")
+    # Older downloads predate the per-question projection.
+    if "checks" in record.get("brief", {}):
+        filing = record["filing"]
+        if (
+            filing["url"] != inputs["document"]
+            or int(filing["period"][:4]) != inputs["year"]
+            or record["brief"]["checks"] != annual_checks(inputs, filing["period"])
+        ):
+            raise ValueError("Annual checks do not match the frozen evidence.")
     for claim in record["disclosures"]:
         evidence = claim["evidence"]
         if (

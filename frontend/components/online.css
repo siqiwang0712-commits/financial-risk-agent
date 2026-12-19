@@ -159,62 +159,100 @@ html:lang(zh) .start h1 {
   background: var(--forest);
   color: white;
 }
-.spotlight {
-  background: var(--forest);
-  color: white;
-  padding: clamp(22px, 3vw, 38px);
-  border-radius: 20px;
-}
-.spotTop {
-  justify-content: space-between;
-}
-.spotTop b {
-  font:
-    550 1.45rem var(--serif),
-    serif;
-}
-.spotTop span {
-  font: 13px var(--mono);
-  color: var(--mint);
-}
-.spotlight h2 {
-  color: white;
-  font-size: clamp(1.55rem, 2.6vw, 2rem);
-  margin: 30px 0 25px;
-  line-height: 1.28;
-}
-.spotlight small,
-.spotlight p {
-  color: #c8e0d5;
-}
-.spotlight a {
-  font-weight: 600;
-  color: var(--mint);
-}
-.bars {
-  padding: 6px 0 12px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid #41665a;
-}
-.bars > div {
+.checkGrid {
   display: grid;
-  grid-template-columns: 40px 1fr 54px;
-  gap: 12px;
-  align-items: center;
-  margin: 12px 0;
-  font: 14px var(--mono);
+  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 1fr);
+  gap: 22px;
+  margin-bottom: 22px;
+  align-items: start;
 }
-.bars b {
+.checks, .stress {
+  padding: clamp(18px, 2vw, 28px);
+  border-radius: 18px;
+}
+.checks {
+  background: white;
+  border: 1px solid var(--line);
+}
+.checks:only-child { grid-column: 1 / -1 }
+.spotTop { justify-content: space-between; }
+.checks h3 { font-size: 1.45rem; margin: 0 }
+.checks .spotTop { margin-bottom: 12px }
+.checks > small { margin-top: 10px }
+.check .crossing { color: var(--warning); background: #fff6e4; padding: 10px; border-radius: 8px }
+.check { margin-top: 0; border-top: 1px solid var(--line) }
+.checks .check > summary {
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) minmax(0, 1.2fr) 7.5em 16px;
   text-align: right;
+  gap: 7px;
+  padding-block: 7px;
 }
-.bars i {
-  display: block;
-  height: 16px;
+.checks .check > summary span:first-child { text-align: left; color: var(--ink) }
+.checks .check > summary b { color: var(--forest); font-weight: 550 }
+.check[data-status=alert] > summary span:nth-child(3) { color: var(--error) }
+.check[data-status=open] > summary span:nth-child(3) { color: var(--warning) }
+.check[open] { padding-bottom: 12px }
+.check p { font-size: .94rem; margin-block: 6px }
+.stress {
+  color: white;
+  background: linear-gradient(145deg,#10382f,#0d2823);
+}
+.stress .spotTop { font-size: .92rem; color: var(--mint) }
+.stress h3 {
+  color: white;
+  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+  line-height: 1.38;
+  margin: 18px 0;
+}
+.stress output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  border-block: 1px solid #44675e;
+  color: var(--mint);
+  font-size: .93rem;
+  padding-block: 8px;
+  margin-bottom: 15px;
+}
+.stress output strong { font-size: 2rem; font-weight: 500; color: white }
+.stress label { color: white; font-size: .95rem; display: block }
+.stress label b { float: right; color: var(--mint) }
+.stress input[type=range] {
+  cursor: pointer;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  height: 34px;
+  min-height: 0;
+  accent-color: var(--mint);
+  background: transparent;
+}
+.stressActions { display: flex; gap: 6px; flex-wrap: wrap }
+.stressActions button {
+  font-size: .87rem;
+  padding: 6px 10px;
+  min-height: 36px;
+  color: white;
+  background: transparent;
+  border: 1px solid #64897d;
+}
+.stressActions button:is([aria-pressed=true], :hover) {
+  color: var(--forest);
   background: var(--mint);
-  border-radius: 0 4px 4px 0;
 }
-.bars div:first-child i {
-  background: #7da497;
+.stress small { color: #c9ded5; margin-top: 12px; font-size: .83rem }
+.stress a { display: inline-block; margin-top: 16px; color: var(--mint) }
+@media (max-width: 900px) {
+  .checkGrid { grid-template-columns: minmax(0, 1fr); gap: 12px }
+}
+@media (max-width: 600px) {
+  .checks .check > summary {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) 10px;
+    gap: 5px;
+    font-size: .84rem;
+  }
 }
 .progress:not(:empty) {
   gap: 16px;

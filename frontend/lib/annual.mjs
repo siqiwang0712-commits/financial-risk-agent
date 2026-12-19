@@ -241,3 +241,42 @@ export function rowKey(k) {
     ? k
     : basisKey(k);
 }
+
+// A one-variable sensitivity calculation. Never mutates a filing or its decision.
+export function liquidityStress(assets, liabilities, haircut) {
+  if (
+    ![assets, liabilities, haircut].every(Number.isFinite) ||
+    assets < 0 ||
+    liabilities <= 0 ||
+    haircut < 0 ||
+    haircut > 100
+  )
+    return null;
+  const remaining = assets * ((100 - haircut) / 100);
+  const ratio = remaining / liabilities;
+  if (!Number.isFinite(ratio)) return null;
+  return {
+    ratio,
+    balance: remaining - liabilities,
+    boundary:
+      assets > 0 && assets >= liabilities
+        ? 100 * ((assets - liabilities) / assets)
+        : null,
+  };
+}
+
+export function screenNumber(check, value) {
+  if (value == null) return "—";
+  const percent = ["operating_margin", "debt_to_assets"].includes(check.metric);
+  const money = check.metric === "free_cash_flow";
+  const scale = percent ? 100 : money ? 1e-6 : 1;
+  const n = value * scale;
+  const limit = check.threshold * scale;
+  const rounded = Number(n.toFixed(2));
+  // A display must never put an amount on the wrong side of a strict threshold.
+  const shown =
+    Math.sign(n - limit) === Math.sign(rounded - limit)
+      ? rounded.toLocaleString("en-US", { maximumFractionDigits: 2 })
+      : String(n);
+  return shown + (percent ? "%" : money ? " M" : "×");
+}

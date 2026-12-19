@@ -187,3 +187,37 @@ test("ratio substitutions use stored operands and never evaluate a formula", asy
   assert.equal(rowKey("inventory_days_change"), "inventory_days_change");
   assert.equal(rowKey("net_income_growth"), "net_income");
 });
+
+test("liquidity haircut is reversible and cannot cross an undefined denominator", async () => {
+  const { liquidityStress } = await import("../lib/annual.mjs");
+  assert.deepEqual(liquidityStress(200, 100, 50), {
+    ratio: 1,
+    balance: 0,
+    boundary: 50,
+  });
+  assert.equal(liquidityStress(100, 150, 10).boundary, null);
+  for (const args of [
+    [100, 0, 5],
+    [null, 20, 0],
+    [10, -1, 0],
+    [30, 20, 101],
+  ]) {
+    assert.equal(liquidityStress(...args), null);
+  }
+  const { current_assets: a, current_liabilities: l } = apple.inputs.current;
+  assert.equal(liquidityStress(a, l, 0).balance, 3942e6);
+  assert.ok(liquidityStress(a, l, 5).balance < 0);
+});
+
+test("near-threshold numbers never round across the decision boundary", async () => {
+  const { screenNumber } = await import("../lib/annual.mjs");
+  const q = apple.brief.checks.find((x) => x.metric === "current_ratio");
+  assert.equal(q.status, "alert");
+  assert.equal(screenNumber(q, 1.249999), "1.249999×");
+  assert.equal(screenNumber(q, null), "—");
+  const open = depot.brief.checks.find((x) => x.metric === "free_cash_flow");
+  assert.equal(open.status, "open");
+  assert.equal(open.value, null);
+  assert.equal(open.if_above, "capital_expenditure");
+  assert.equal(open.crossing_usd, 16_325_000_000);
+});

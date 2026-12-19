@@ -206,6 +206,7 @@ def analyze(
             "cik": f["cik"],
             "accession": f["accession"],
             "html": f["html_sha256"],
+            "prior_html": (f["previous"] or {}).get("html_sha256"),
             "current": current,
             "previous": prior,
             "facts": f["facts"],

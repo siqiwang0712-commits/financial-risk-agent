@@ -70,7 +70,7 @@ const names: Record<string, string> = {
   altman_z_score: "Altman Z 得分",
   ohlson_probability: "Ohlson 模型输出",
 };
-function label(key: string, zh: boolean) {
+export function label(key: string, zh: boolean) {
   const en = key.replaceAll("_", " ");
   return zh ? (names[key] ?? en) : en.charAt(0).toUpperCase() + en.slice(1);
 }
@@ -90,7 +90,7 @@ const models: Record<string, string> = {
   altman_z_score: "Altman Z-Score",
   ohlson_probability: "Ohlson O-Score",
 };
-function Basis({
+export function Basis({
   r,
   k: raw,
   compare,

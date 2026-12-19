@@ -108,6 +108,21 @@ def export_response(record, kind):
     elif kind == "csv":
         output = io.StringIO(newline="")
         writer = csv.writer(output)
+        checks = {q["metric"]: q for q in record.get("brief", {}).get("checks", [])}
+        fields = (
+            (
+                "rule",
+                "operator",
+                "threshold",
+                "basis",
+                "value",
+                "status",
+                "if_above",
+                "crossing_usd",
+            )
+            if checks
+            else ()
+        )
         writer.writerow(
             [
                 "record",
@@ -121,6 +136,7 @@ def export_response(record, kind):
                 "input_units",
                 "policy",
                 "decision",
+                *("check_" + field for field in fields),
             ]
         )
         for k, v in a["metrics"].items():
@@ -142,6 +158,7 @@ def export_response(record, kind):
                         units,
                         b["policy_version"],
                         a["final_decision"],
+                        *(checks.get(k, {}).get(field) for field in fields),
                     ],
                 )
             )

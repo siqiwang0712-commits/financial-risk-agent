@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { readAnnual, type AnnualReport as Report } from "../lib/annual.mjs";
+import { LiquidityStress } from "./AnnualChecks";
 import { CompanySearch } from "./CompanySearch";
 import { release } from "../lib/project";
 import { useLanguage } from "./Language";
@@ -210,14 +211,7 @@ function Examples() {
 }
 
 type State = "checking" | "ready" | "version" | "offline" | "config";
-type Featured = {
-  date: string;
-  priorDate: string;
-  ratio: string;
-  growth: string;
-  current: number;
-  prior: number;
-};
+type Featured = { date: string; assets: number; liabilities: number };
 function Live({ featured: a }: { featured: Featured }) {
   const { zh, t } = useLanguage();
   const [service, setService] = useState<State>("checking"),
@@ -488,12 +482,12 @@ function Live({ featured: a }: { featured: Featured }) {
               {t("SEC 公开年报", "SEC annual filings")}
             </div>
             <h1>
-              {t("读懂一家公司的年报", "Understand a company’s annual report")}
+              {t("读懂风险，算清余量", "How much room does a company have?")}
             </h1>
             <p>
               {t(
-                "对比两年财务数据，找出值得复核的问题，直接核对年报原文。",
-                "Compare two years, spot risks and trace each figure back to the filing.",
+                "输入一家公司，逐项核对年报中的六个财务问题，看看哪些变化会让风险浮现。",
+                "Check six financial questions against the filing. Test how far liquidity can fall before current liabilities exceed current assets.",
               )}
             </p>
             {search}
@@ -508,60 +502,15 @@ function Live({ featured: a }: { featured: Featured }) {
               <ExampleLinks />
             </div>
           </div>
-          <aside className="spotlight">
-            <div className="spotTop">
-              <b>Apple Inc.</b>
-              <span>AAPL · 10-K</span>
-            </div>
-            <h2>
-              {t(
-                "经营现金流涨了 " + a.growth + "%，短期资金还紧吗？",
-                "Cash flow rose " +
-                  a.growth +
-                  "%. Is there room to pay the bills?",
-              )}
-            </h2>
-            <small>
-              {t("经营现金流，十亿美元", "Operating cash flow, USD billions")}
-            </small>
-            <div className="bars">
-              {[
-                [a.priorDate.slice(0, 4), a.prior.toFixed(2)],
-                [a.date.slice(0, 4), a.current.toFixed(2)],
-              ].map(([year, num]) => (
-                <div key={year}>
-                  <span>{year}</span>
-                  <span>
-                    <i
-                      style={{
-                        width:
-                          (Number(num) / Math.max(a.prior, a.current)) * 100 +
-                          "%",
-                      }}
-                    />
-                  </span>
-                  <b>{num}</b>
-                </div>
-              ))}
-            </div>
-            <p>
-              {t(
-                "截至 " +
-                  a.date +
-                  "，每 1 美元流动负债对应约 " +
-                  a.ratio +
-                  " 美元流动资产。",
-                "On " +
-                  a.date +
-                  ", Apple held $" +
-                  a.ratio +
-                  " in current assets for every $1 of current liabilities.",
-              )}
-            </p>
-            <Link href="/examples?company=apple&focus=LIQ_002">
-              {t("核对苹果的流动比率", "Inspect Apple’s liquidity")} →
+          <LiquidityStress
+            assets={a.assets}
+            liabilities={a.liabilities}
+            title={`Apple Inc. · ${a.date}`}
+          >
+            <Link href="/examples?company=apple">
+              {t("查看苹果完整核验", "Explore the Apple report")} →
             </Link>
-          </aside>
+          </LiquidityStress>
         </div>
       )}
     </div>

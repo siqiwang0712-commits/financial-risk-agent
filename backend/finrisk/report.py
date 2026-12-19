@@ -237,6 +237,43 @@ def annual_pdf(record):
         f"{summary['coverage']} of {summary['total']} core indicators available. See the appendix for missing inputs.",
         8,
     )
+    story.append(CondPageBreak(200))
+    put("Six financial checks   /   六项财务核验", 15)
+    checks = []
+    for check in brief.get("checks", []):
+        value = check["value"]
+        prefix = {"upper": "<= ", "lower": ">= "}.get(check["basis"], "")
+        shown = "—"
+        if value is not None:
+            shown = format(value, ".8g")
+            if float(shown) == check["threshold"] != value:
+                shown = str(value)
+        checks.append(
+            [
+                check["rule"],
+                check["metric"].replace("_", " ").capitalize(),
+                prefix + shown,
+                f"{check['operator']} {check['threshold']:g}",
+                {"alert": "Triggered", "clear": "Not triggered", "open": "Unresolved"}[
+                    check["status"]
+                ],
+            ]
+        )
+    table(
+        [["Rule", "Measure", "Value or bound", "Trigger", "Result"]] + checks,
+        [60, 139, 117, 75, 111],
+    )
+    put(
+        "Ratios use raw units. Free cash flow is in USD. Bounds establish only the direction of a screen. These checks do not authorize a company decision.",
+        8,
+    )
+    for q in brief.get("checks", []):
+        if "if_above" in q:
+            field = q["if_above"].replace("_", " ")
+            put(
+                f"{q['rule']} remains open. It triggers if {field} (magnitude) exceeds USD {q['crossing_usd']:,}.",
+                9,
+            )
     story.append(CondPageBreak(110))
     put("Financial overview", 15)
     table(

@@ -5,6 +5,7 @@ This projection never changes the frozen inputs, rules, score or certificate.
 
 from .facts import MODEL_METRIC_NAMES
 from .metrics import calculate_metrics
+from .screening import annual_checks
 
 TITLES = {
     "LIQ_001": "流动资产不足以覆盖流动负债",
@@ -133,8 +134,8 @@ def review_notes(record):
     if not a["triggered_rules"]:
         notes.append(
             (
-                "现有数据未触发规则，缺失项目仍需核对。",
-                "No rule triggered on available data. Check missing inputs.",
+                "现有数据未触发评分规则。下方列出尚未覆盖的项目。",
+                "No scoring rule fired on available inputs. See coverage below.",
             )
         )
     if not f.get("previous"):
@@ -393,6 +394,7 @@ def attach_brief(record):
         current, previous, a["metrics"], prior, regular
     )
     record["brief"] = {
+        "checks": annual_checks(inputs, record["filing"]["period"]),
         "priorities": priorities,
         "others": others,
         "notes": notes,

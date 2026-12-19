@@ -378,7 +378,7 @@ def debt_mismatch(items: dict[str, FinancialValue]) -> bool:
     )
 
 
-def debt_derivations(reported: dict) -> dict[str, tuple[str, ...]]:
+def debt_derivations(reported: dict, blocked=frozenset()) -> dict[str, tuple[str, ...]]:
     """Return dependencies in calculation order, after any filing-specific exclusions.
 
     LongTermDebt already includes current maturities. Commercial paper is
@@ -386,16 +386,18 @@ def debt_derivations(reported: dict) -> dict[str, tuple[str, ...]]:
     """
     steps = {}
     short = next((key for key in ("borrowings", "commercial_paper") if key in reported), None)
+    if "borrowings" in blocked:
+        short = None  # Paper alone cannot replace a disputed broader total.
     if short:
         steps["short_term_debt"] = (short,)
     split = {"current_maturities", "long_term_debt"} <= reported.keys()
+    if "term_debt" in blocked:
+        return steps
     if "term_debt" not in reported and split:
         steps["term_debt"] = ("current_maturities", "long_term_debt")
-    if "term_debt" in reported or split:
-        if short:
-            steps["total_debt"] = ("term_debt", "short_term_debt")
-        elif split:
-            steps["total_debt"] = ("term_debt",)
+    # A split proves term debt, never that separate short borrowings are zero.
+    if short and ("term_debt" in reported or split):
+        steps["total_debt"] = ("term_debt", "short_term_debt")
     return steps
 
 
@@ -406,7 +408,10 @@ def parse_companyfacts(payload: dict[str, Any], fiscal_years: list[int] | None =
         by_year[value.fiscal_year][value.line_item] = value
     for items in by_year.values():
         mismatch = debt_mismatch(items)
-        for name, keys in debt_derivations(items).items():
+        disputed = {k for k, v in items.items() if v.restated}
+        for name, keys in debt_derivations(items, disputed).items():
+            if disputed.intersection(keys):
+                continue
             if name == "total_debt" and mismatch:
                 continue
             parents = [items[key] for key in keys if key in items]

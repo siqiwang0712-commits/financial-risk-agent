@@ -210,6 +210,10 @@ def test_companyfacts_debt_component_is_not_aggregate_and_derives_only_complete_
     unit["LongTermDebtCurrent"] = {"units": {"USD": [{**base, "val": 10}]}}
     unit["LongTermDebtNoncurrent"] = {"units": {"USD": [{**base, "val": 40}]}}
     values = parse_companyfacts(payload, [2024])
+    assert next(v for v in values if v.line_item == "term_debt").value == 50
+    assert not any(v.line_item == "total_debt" for v in values)
+    unit["ShortTermBorrowings"] = {"units": {"USD": [{**base, "val": 0}]}}
+    values = parse_companyfacts(payload, [2024])
     total = next(value for value in values if value.line_item == "total_debt")
     assert total.value == 50
     assert total.source_type == "sec_xbrl_derived"

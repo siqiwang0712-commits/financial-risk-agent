@@ -19,6 +19,13 @@ export default function Help() {
       ),
     ],
     [
+      t("为什么有单项结果，整体却仍要复核？", "Why can individual checks resolve while a decision is withheld?"),
+      t(
+        "每项只使用同一报告期、经过年报核对的美元金额。若所有合理取值都触发规则，就显示上界或下界。例如经营现金流为负时，即使资本支出未知，自由现金流也一定为负。单项未触发不代表公司安全。压力测试只改变流动资产，下载报告保留原始值。",
+        "Each check uses matched USD amounts from the same period. A bound is shown only when every admissible value triggers a screen. Negative operating cash flow implies negative free cash flow even if capital spending is unknown. An individual result cannot clear a company. The stress test changes current assets only and never changes downloads.",
+      ),
+    ],
+    [
       t("如何理解复核结论？", "How should I read the decision?"),
       t(
         "需人工复核表示先核对相关假设与证据。暂不判断表示证据不足。未触发规则也不能排除风险。筛查线是项目规则，不能解释成违约概率。金额单位为百万美元，利润率变化用百分点表示。",

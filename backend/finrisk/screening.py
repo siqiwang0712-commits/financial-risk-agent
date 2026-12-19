@@ -1,0 +1,158 @@
+"""Answer individual annual questions from verified amounts, without authorizing a company.
+
+An upper (lower) bound proves a strict low (high) alert only when the
+entire feasible range triggers it. Unknown operands are never imputed.
+"""
+
+import math
+from functools import cache
+
+from .metrics import calculate_metrics
+from .resources import runtime_data_file
+from .rules import OPS, RuleEngine
+
+# All tests are existing policy conditions. No second set of thresholds.
+CHECKS = ("LIQ_002", "LIQ_003", "SOL_002", "PRO_002", "CFL_002", "CFL_007")
+DENOMINATORS = {
+    "current_ratio": "current_liabilities",
+    "quick_ratio": "current_liabilities",
+    "debt_to_assets": "total_assets",
+    "operating_margin": "revenue",
+    "cfo_to_net_income": "net_income",
+}
+
+
+@cache
+def conditions():
+    rules = RuleEngine.from_file(runtime_data_file("rules", "rules.json")).rules
+    return {
+        rule["id"]: rule["conditions"][0]
+        for rule in rules
+        if rule["id"] in CHECKS and len(rule["conditions"]) == 1
+    }
+
+
+def verified_amounts(inputs, period):
+    """Reconstruct only same-document, same-period USD amounts in frozen inputs."""
+    result = {}
+    for key, value in inputs["current"].items():
+        refs = [
+            e
+            for e in inputs.get("source_map", {}).get(key, [])
+            if e["period"] == period
+        ]
+        if not refs or not all(
+            e["document"] == inputs["document"]
+            and e["source"] == "SEC Inline XBRL"
+            and e["verified"]
+            and e["verification_status"] == "verified"
+            and e["unit"] == "USD"
+            and e["value"] is not None
+            for e in refs
+        ):
+            continue
+        if (
+            value is not None
+            and math.isfinite(value)
+            and sum(e["value"] for e in refs) == value
+        ):
+            result[key] = value
+    # A disputed term balance cannot prove even a lower bound.
+    raw = inputs["current"]
+    if (
+        "term_debt" in result
+        and raw.get("current_maturities") is not None
+        and raw.get("long_term_debt") is not None
+        and not math.isclose(
+            result["term_debt"],
+            raw["current_maturities"] + raw["long_term_debt"],
+            rel_tol=1e-9,
+            abs_tol=0.01,
+        )
+    ):
+        del result["term_debt"]
+    # Do not certify a term-only aggregate from an older runtime.
+    if "total_debt" in result and (
+        "term_debt" not in result
+        or "short_term_debt" not in result
+        or result["term_debt"] + result["short_term_debt"] != result["total_debt"]
+    ):
+        del result["total_debt"]
+    # Do not let the generic (non-SEC) metric fallback rebuild a missing aggregate.
+    result.pop("long_term_debt", None)
+    return result
+
+
+def _partial(key, values, metrics, threshold):
+    """Return a one-sided bound and the missing amount that would cross the line."""
+    if (
+        key == "free_cash_flow"
+        and (cash := values.get("operating_cash_flow")) is not None
+    ):
+        return "upper", cash, "capital_expenditure", cash - threshold
+    if key == "quick_ratio" and (ratio := metrics["current_ratio"].value) is not None:
+        return (
+            "upper",
+            ratio,
+            "inventory",
+            values["current_assets"] - threshold * values["current_liabilities"],
+        )
+    if (
+        key == "debt_to_assets"
+        and (term := values.get("term_debt")) is not None
+        and values.get("short_term_debt") is None
+    ):
+        assets = values["total_assets"]
+        return "lower", term / assets, "short_term_debt", threshold * assets - term
+    return None, None, None, None
+
+
+def evaluate_checks(values):
+    """Pure numeric kernel. The caller chooses which evidence is admissible."""
+    # The six screens are single-period. No growth estimates enter this view.
+    metrics = calculate_metrics(values, 0)
+    rows = []
+    for rid in CHECKS:
+        rule = conditions()[rid]
+        key, op, threshold = rule["metric"], rule["operator"], rule["value"]
+        metric = metrics[key]
+        missing = [k for k, amount in metric.inputs.items() if amount is None]
+        denominator = DENOMINATORS.get(key)
+        value = metric.value
+        basis, status = "exact", "open"
+        sensitivity = {}
+        if denominator and (values.get(denominator) or 0) <= 0:
+            value = None
+            if denominator not in missing:
+                missing.append(denominator)
+        elif value is None and missing:
+            basis, bound, field, crossing = _partial(key, values, metrics, threshold)
+            if (basis, op) in {("upper", "<"), ("lower", ">")}:
+                if OPS[op](bound, threshold):
+                    value = bound
+                elif math.isfinite(crossing) and crossing >= 0:
+                    sensitivity = {"if_above": field, "crossing_usd": crossing}
+                if field == "short_term_debt":
+                    missing = [field]
+        if value is not None and math.isfinite(value):
+            status = "alert" if OPS[op](value, threshold) else "clear"
+        else:
+            basis, value = "unresolved", None
+        rows.append(
+            {
+                "rule": rid,
+                "metric": key,
+                "operator": op,
+                "threshold": threshold,
+                "basis": basis,
+                "value": value,
+                "status": status,
+                "missing": missing,
+                **sensitivity,
+            }
+        )
+    return rows
+
+
+def annual_checks(inputs, period):
+    return evaluate_checks(verified_amounts(inputs, period))

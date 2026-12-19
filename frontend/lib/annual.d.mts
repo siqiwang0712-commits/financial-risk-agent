@@ -26,8 +26,27 @@ export type Directory = {
   companies: [string, string, string][];
   aliases: Record<string, string>;
 };
+export type Screen = {
+  rule: string;
+  metric: string;
+  operator: "<" | ">";
+  threshold: number;
+  status: "alert" | "clear" | "open";
+  basis: "exact" | "lower" | "upper" | "unresolved";
+  value: number | null;
+  missing: string[];
+  if_above?: string;
+  crossing_usd?: number;
+};
+export function screenNumber(check: Screen, value: number | null): string;
+export function liquidityStress(
+  assets: number | null,
+  liabilities: number | null,
+  haircut: number,
+): { ratio: number; balance: number; boundary: number | null } | null;
 export type AnnualReport = {
   brief: {
+    checks?: Screen[];
     priorities: Question[];
     others: Question[];
     notes: [string, string][];
@@ -51,6 +70,12 @@ export type AnnualReport = {
     reported_tokens: number | null;
     facts: FilingFact[];
     conflicting_facts: string[];
+    reconciled?: {
+      item: string;
+      period: string;
+      amount: number;
+      observations: [number, string, string][];
+    }[];
     amendments: { url: string; filed: string }[];
     changed_comparatives: string[];
     derivations: string[];

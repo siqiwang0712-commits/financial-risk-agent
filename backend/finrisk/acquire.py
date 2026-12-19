@@ -4,12 +4,14 @@ import hashlib
 import json
 import re
 from collections import defaultdict
+from dataclasses import replace
 from datetime import date
+from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
 
 from .domain import Evidence
-from .inline import inline_index
+from .inline import inline_index, reconcile
 from .xbrl import (
     SEC_ARCHIVES,
     SecClient,
@@ -142,6 +144,37 @@ def resolve(client, query):
     return matches.pop()
 
 
+def _period_facts(gaap, cik, report, period):
+    """Bind an accession before normalizing fiscal years and collecting duplicates."""
+    bound = {}
+    for k, concept in gaap.items():
+        unit = "shares" if k == "CommonStockSharesOutstanding" else "USD"
+        rows = [
+            dict(v, fy=int(period[:4]))
+            for v in concept["units"].get(unit, [])
+            if v.get("accn") == report["accession"]
+            and v.get("end") == period
+            and v.get("filed") == report["filed"]
+            and v.get("form") == report["form"]
+            and not v.get("segment")
+            and not v.get("dimensions")
+        ]
+        if rows:
+            bound[k] = {"units": {unit: rows}}
+    values = reported_companyfacts(
+        {"cik": cik, "facts": {"us-gaap": bound}}, [int(period[:4])]
+    )
+    for v in values:
+        entries = bound[v.concept]["units"][v.original_unit]
+        amounts = {
+            Decimal(str(row["val"]))
+            for row in entries
+            if row.get("start") == v.period_start
+            and type(row.get("val")) in (int, float)
+        }
+        yield v, amounts
+
+
 def annual(
     client: SecClient, query, year=None, accession=None, *, progress=lambda _: None
 ):
@@ -256,63 +289,62 @@ def annual(
     ):
         prior = None
 
-    # Normalize the year to period end only after binding all issuer/filing fields.
-    # Prefer comparative columns from the selected report as one coherent vintage.
-    def extract(report, period):
-        bound = {}
-        for k, concept in gaap.items():
-            unit = "shares" if k == "CommonStockSharesOutstanding" else "USD"
-            rows = [
-                dict(v, fy=int(period[:4]))
-                for v in concept["units"].get(unit, [])
-                if v.get("accn") == report["accession"]
-                and v.get("end") == period
-                and v.get("filed") == report["filed"]
-                and v.get("form") == report["form"]
-                and not v.get("segment")
-                and not v.get("dimensions")
-            ]
-            if rows:
-                bound[k] = {"units": {unit: rows}}
-        return reported_companyfacts(
-            {"cik": cik, "facts": {"us-gaap": bound}}, [int(period[:4])]
-        )
-
-    values = extract(filing, filing["period"])
+    # A single vintage for prior-year numbers. Never mix comparative and standalone columns.
+    values = list(_period_facts(gaap, cik, filing, filing["period"]))
     comparative = False
-    changed = []
+    original = {}
+    prior_index = {}
     if prior:
-        old = extract(prior, prior["period"])
-        latest = extract(filing, prior["period"])
-        comparative = all(
-            any(v.line_item == k for v in latest)
-            for k in ("total_assets", "net_income")
-        )
+        old = list(_period_facts(gaap, cik, prior, prior["period"]))
+        latest = list(_period_facts(gaap, cik, filing, prior["period"]))
+        comparative = {"total_assets", "net_income"} <= {v.line_item for v, _ in latest}
         if comparative:
-            original = {v.line_item: v.value for v in old}
-            changed = [
-                v.line_item
-                for v in latest
-                if v.line_item in original and v.value != original[v.line_item]
-            ]
-        values += latest if comparative else old
+            original = {v.line_item: v.value for v, _ in old if not v.restated}
+            values += latest
+        elif old:
+            values += old
+            try:
+                raw_prior = client.get_bytes(prior["url"])
+                prior["html_sha256"] = hashlib.sha256(raw_prior).hexdigest()
+                prior_index = inline_index(raw_prior, cik)
+            except (OSError, RuntimeError, ValueError):
+                pass  # Standalone amounts remain located, never verified.
     reported = defaultdict(dict)
     figures = defaultdict(dict)
     refs = defaultdict(list)
-    conflicts = []
+    conflicts, reconciled, changed = [], [], []
+    blocked = defaultdict(set)
     facts = []
-    for v in values:
+    for v, observations in values:
         source = filing if v.accession == filing["accession"] else prior
         concept = f"{v.taxonomy}:{v.concept}"
-        matches = (
-            index.get((concept, v.original_unit, v.period_start, v.period_end), {})
-            if source is filing
-            else {}
+        document = index if source is filing else prior_index
+        matches = document.get(
+            (concept, v.original_unit, v.period_start, v.period_end), ()
         )
-        if v.restated or (matches and (len(matches) != 1 or v.value not in matches)):
+        result = reconcile(matches, observations)
+        if result is None or (v.restated and len(observations) == 1):
             conflicts.append(f"{v.fiscal_year} {v.line_item}")
+            blocked[v.fiscal_year].add(v.line_item)
             continue
-        context = matches.get(v.value)
+        amount, context = result
+        if v.restated or len({m[0] for m in matches}) > 1:
+            reconciled.append(
+                {
+                    "item": v.line_item,
+                    "period": v.period_end,
+                    "amount": float(amount),
+                    "observations": [[float(n), ref, d] for n, ref, d in matches],
+                }
+            )
+            v = replace(
+                v,
+                value=float(amount),
+                restated=False,
+                source_text=f"{concept}={amount:f} {v.original_unit}",
+            )
+        if v.fiscal_year == fy - 1 and original.get(v.line_item, v.value) != v.value:
+            changed.append(v.line_item)
         reported[v.fiscal_year][v.line_item] = v
         figures[v.fiscal_year][v.line_item] = v.value
         facts.append(
@@ -363,7 +395,7 @@ def annual(
         mismatch = debt_mismatch(reported[y])
         if mismatch:
             conflicts.append(f"{y} total_debt")
-        for key, parents in debt_derivations(amounts).items():
+        for key, parents in debt_derivations(amounts, blocked[y]).items():
             if key == "total_debt" and mismatch:
                 continue
             if len(parents) == 2:
@@ -385,6 +417,7 @@ def annual(
         ],
         "ticker": next(iter(sub.get("tickers") or []), None),
         "conflicting_facts": conflicts,
+        "reconciled": reconciled,
         "previous": prior,
         "entity_type": "financial_institution"
         if 6000 <= sic < 6800
