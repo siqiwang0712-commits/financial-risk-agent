@@ -2,6 +2,8 @@
 
 Enter a company name, ticker or SEC CIK at [Analyze](https://financial-risk-agent.vercel.app/analyze). The default request uses no model and requires no key. The directory is filtered in the browser. The selected date identifies the period end of a recent 10-K. The service checks available facts in USD under US GAAP and can select a financial amendment. A period in the list does not guarantee compatible figures.
 
+Open a [financial check](ANNUAL_CHECKS.md) to inspect the rule and the source amounts. A bound answers only that condition. A missing-input threshold leaves the condition open. The liquidity slider holds current liabilities fixed and changes no downloaded data. When comparative columns are inadequate, the service can fetch one additional prior filing to verify its own amounts. The request fingerprint includes that document when fetched.
+
 Use the language switch to change the main review interface. Source quotations, SEC tags and technical records retain their original language. Recent reports are held in page memory only, up to four including the current report. Compare dates and sector context before comparing companies. Download files before leaving. Clearing history removes the older reports from the page.
 
 For an optional AI check, open the disclosure control on a live report and confirm the provider and cost. The browser sends the CIK, period end year and a fingerprint of the filing and financial inputs. A changed filing stops this follow-up before a model call. The result has its own record and the basic report stays accessible in the same page history until displaced or cleared.

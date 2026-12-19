@@ -4,7 +4,7 @@
 
 [Candidate changes and verification scope](RELEASE_NOTES_v0.5.1.md) · The hosted site and saved examples may use an earlier version.
 
-Search a company, review its annual results, check the evidence and download the report.
+How far could current assets fall before they stop covering current liabilities? Test the [Apple example](frontend/public/examples/apple.pdf) at a 5% haircut. Explore [six financial checks, their evidence and the replay](docs/ANNUAL_CHECKS.md).
 
 [Analyze](https://financial-risk-agent.vercel.app/analyze) · [Examples](https://financial-risk-agent.vercel.app/examples) · [Help](https://financial-risk-agent.vercel.app/help) · [简体中文](README.zh-CN.md)
 

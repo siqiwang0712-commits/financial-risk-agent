@@ -2,6 +2,7 @@
 
 ## [0.5.1] - Unreleased
 
+- Add [six filing checks](docs/ANNUAL_CHECKS.md), missing-input thresholds, an interactive liquidity scenario and a reproducible masking study. Verify prior-year fallback documents independently and preserve unresolved short debt.
 - Start from a keyless SEC search, with bilingual reports and optional, filing-bound disclosure review.
 - Share priorities across downloads and the page. Keep recent results in page memory for recovery and comparison.
 - Run the public UI and gateway together with `python -m scripts.annual`.

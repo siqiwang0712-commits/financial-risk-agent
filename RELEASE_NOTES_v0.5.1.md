@@ -4,7 +4,9 @@ This branch has no release tag or published images. The Apple and Home Depot sam
 
 ## Public annual review
 
-Search, inspect, verify and download are the main workflow. The candidate serves a basic report without a model key. The optional model request started from a basic report checks its filing fingerprint before sending excerpts. English and Chinese navigation, issuer suggestions, filing dates, grouped priorities, period comparisons and four recent in-memory reports are available. Old sample inputs, assessments and certificates are preserved. Only their presentation and PDFs were refreshed.
+Search, inspect, verify and download are the main workflow. The candidate serves a basic report without a model key. The optional model request started from a basic report checks its filing fingerprint before sending excerpts. English and Chinese navigation, issuer suggestions, filing dates, grouped priorities, period comparisons and four recent in-memory reports are available. Old sample inputs, assessments and certificates are preserved. Their briefs, PDFs and CSVs now include six checks. The interactive liquidity scenario runs locally and leaves every download unchanged.
+
+[Methods and replay](docs/ANNUAL_CHECKS.md) cover 12,000 numeric questions and 2,523 masking trials. One-sided bounds answer 542 additional questions on historical inputs. This is a development comparison. Company-level authorization rates have not been estimated.
 
 Missing inputs, losses with non-positive equity and sign changes have dedicated explanations. The annual and normalization paths withhold totals for conflicting, comparable debt components. The quote check distinguishes May dates from conditional language and checks directional words. PDF parsing can recover separate cells under aligned two-year headers. Complex layouts still need manual review.
 
@@ -23,7 +25,7 @@ In the [Apple 10-K](https://www.sec.gov/Archives/edgar/data/320193/0000320193260
 | Apple, 2026-09-26 | 78,114 | 1,997 | 80,111 | 19.80% |
 | Home Depot, 2026-02-01 | 49,397 | 4,464 | 53,861 | 51.25% |
 
-Annual acquisition and Company Facts normalization use the same derivation. LongTermDebt maps to term_debt. Current maturities are already part of that figure. When standalone short borrowings are reported they take precedence over commercial paper. A combined restricted cash balance is retained as cash_including_restricted and cannot substitute for cash. Consumers of normalized facts should check for unavailable totals before computing ratios. The frozen bulk research dataset retains its historical definitions.
+Annual acquisition and Company Facts normalization use the same derivation. LongTermDebt maps to term_debt. Current maturities are already part of that figure. When standalone short borrowings are reported they take precedence over commercial paper. A missing short balance leaves total debt unresolved. The annual path compares duplicate facts at their disclosed precision and independently verifies a standalone prior filing when needed. A combined restricted cash balance is retained as cash_including_restricted and cannot substitute for cash. Consumers of normalized facts should check for unavailable totals before computing ratios. The frozen bulk research dataset retains its historical definitions.
 
 Searchable PDF rows with unmatched columns require review. Turnover and returns use ending balances as a proxy wherever a prior balance is missing. The evidence graph and metric references now identify the period of each input.
 

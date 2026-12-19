@@ -4,7 +4,7 @@
 
 [候选版本变更与验证范围](RELEASE_NOTES_v0.5.1.md) · 线上站点及已保存样例可能仍使用之前的版本。
 
-输入公司，查看年报，核对依据，下载报告。
+如果流动资产折减 5%，苹果还能覆盖流动负债吗？首页可直接模拟。输入公司后，可展开[六项核验](docs/ANNUAL_CHECKS.md)查阅原始金额和触发条件。缺少数据时，系统会在条件允许时给出足以判断的上下界，或算出改变结果所需的临界金额。
 
 [查公司](https://financial-risk-agent.vercel.app/analyze) · [看样例](https://financial-risk-agent.vercel.app/examples) · [帮助](https://financial-risk-agent.vercel.app/help) · [English](README.md)
 
