@@ -11,6 +11,7 @@ from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
 
+from . import cash_evidence
 from .banking import BANK_SICS
 from .domain import Evidence
 from .inline import inline_index, reconcile
@@ -181,7 +182,9 @@ def _period_facts(gaap, cik, report, period):
         yield v, amounts
 
 
-def recover_checks(client, cik, filing, values, index, bank, learning=None):
+def recover_checks(
+    client, cik, filing, values, index, bank, learning=None, *, cash_source=None
+):
     """Try at most two missing current-period facts. Never overwrite observations."""
     from .banking import SPECS
     from .review_plan import schedule
@@ -208,7 +211,7 @@ def recover_checks(client, cik, filing, values, index, bank, learning=None):
         tags.add((name, not start))
 
     if learning:
-        learning.start(filing, bank)
+        learning.start({**filing, "cik": cik}, bank)
     attempted = []
     for _ in range(2):
         known = {v.line_item: v.value for v, _ in values}
@@ -256,6 +259,38 @@ def recover_checks(client, cik, filing, values, index, bank, learning=None):
         tasks = schedule(checks, budget=1, scores=scores)
         if not tasks:
             break
+        if learning:
+            baseline = schedule(checks, budget=1)
+            first = baseline[0]["field"]
+            # A two-fetch statement may compete only with a single alternative
+            # of equal coverage, never with two independently recoverable fields.
+            if (
+                cash_source
+                and not attempted
+                and len(options) == 1
+                and len(baseline[0]["checks"]) == 1
+                and first != cash_evidence.FIELD
+                and cash_evidence.eligible(cash_source, filing, values, index)
+            ):
+                candidates = [first, cash_evidence.FIELD]
+                scores, policy = learning.rank(candidates, statement=True)
+                use_statement = scores and scores[cash_evidence.FIELD] > scores[first]
+                chosen = cash_evidence.FIELD if use_statement else first
+                if not learning.reserve(candidates, first, chosen, policy):
+                    policy = {}
+                elif use_statement:
+                    return cash_evidence.recover(
+                        client,
+                        cik,
+                        filing,
+                        values,
+                        index,
+                        cash_source,
+                        learning,
+                        policy=policy,
+                    )
+            elif not learning.reserve(options, first, tasks[0]["field"], policy):
+                tasks, policy = baseline, {}
         field = tasks[0]["field"]
         tag = options[field]
         url = f"{SEC_BASE}/api/xbrl/companyconcept/CIK{cik}/us-gaap/{tag}.json"
@@ -434,7 +469,12 @@ def annual(
         index,
         int(sub.get("sic") or 0) in BANK_SICS,
         learning,
+        cash_source=None if 6000 <= int(sub.get("sic") or 0) < 6800 else gaap,
     )
+    if not acquisition and index and not 6000 <= int(sub.get("sic") or 0) < 6800:
+        acquisition = cash_evidence.recover(
+            client, cik, filing, values, index, gaap, learning
+        )
     comparative = False
     original = {}
     prior_index = {}

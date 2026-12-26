@@ -66,6 +66,8 @@ def polite_open(req, timeout):
 
 
 class PublicSEC(SecClient):
+    prospective = True
+
     def get_json(self, url, cache_key=None):
         if url == "https://www.sec.gov/files/company_tickers.json":
             return ticker_index(int(time.time() // 3600))

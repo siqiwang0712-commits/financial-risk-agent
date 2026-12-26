@@ -1,0 +1,61 @@
+{
+  "protocol": "recovery-prospective/v1",
+  "safety": "PENDING",
+  "window": 300,
+  "arms": {
+    "fixed": {
+      "enrolled": 8,
+      "unfinished": 0,
+      "issuers": 8,
+      "attempts": 8,
+      "verified": 4,
+      "decision_impacts": 0,
+      "cost_ms": 6153,
+      "changed_order": 0,
+      "decisions": {
+        "REVIEW": 8
+      },
+      "window_clearances": 0,
+      "reviewed": 0,
+      "unsafe": 0,
+      "upper_95": null
+    },
+    "adaptive": {
+      "enrolled": 2,
+      "unfinished": 0,
+      "issuers": 2,
+      "attempts": 2,
+      "verified": 1,
+      "decision_impacts": 0,
+      "cost_ms": 1727,
+      "changed_order": 0,
+      "decisions": {
+        "ABSTAIN": 1,
+        "REVIEW": 1
+      },
+      "window_clearances": 0,
+      "reviewed": 0,
+      "unsafe": 0,
+      "upper_95": null
+    },
+    "learn": {
+      "enrolled": 24,
+      "unfinished": 0,
+      "issuers": 24,
+      "attempts": 24,
+      "verified": 15,
+      "decision_impacts": 1,
+      "cost_ms": 21938,
+      "changed_order": 0,
+      "decisions": {
+        "REVIEW": 20,
+        "PASS": 1,
+        "ABSTAIN": 3
+      },
+      "window_clearances": 1,
+      "reviewed": 0,
+      "unsafe": 0,
+      "upper_95": null
+    }
+  }
+}

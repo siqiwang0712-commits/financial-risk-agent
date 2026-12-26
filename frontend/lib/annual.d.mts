@@ -101,6 +101,8 @@ export type AnnualReport = {
         field: string;
         status: string;
         concept: string;
+        method?: string;
+        label?: string;
         policy?: {
           version: string;
           estimates: Record<string, {n: number; verified: number; improved: number; cost_ms: number}>;

@@ -9,6 +9,8 @@ from contextlib import closing
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 
+from . import recovery_validation as validation
+
 VERSION = "verified-recovery/v1"
 LIMIT = 4096
 
@@ -125,8 +127,16 @@ class Session:
             estimates = {}
         self.estimates = estimates
 
-    def rank(self, fields):
-        options = {k: self.estimates.get(k, Estimate()) for k in sorted(fields)}
+    def rank(self, fields, *, statement=False):
+        from .cash_evidence import FIELD
+        from .cash_evidence import VERSION as CASH
+
+        options = {
+            k: self.estimates.get(CASH if statement and k == FIELD else k, Estimate())
+            for k in sorted(fields)
+        }
+        if statement and any(e.n < 4 for e in options.values()):
+            return {}, {}
         # Keep the cold-start order until the tied actions have enough support.
         if len(options) < 2 or not any(e.n >= 4 for e in options.values()):
             return {}, {}
@@ -139,7 +149,10 @@ class Session:
             },
         )
 
-    def finish(self, filing, assessment):
+    def reserve(self, options, default, chosen, policy):
+        return True
+
+    def finish(self, filing, assessment, certificate=None):
         if not self.costs or not self.key:
             return
         trials = assessment.get("final_sensitivity", {}).get("trials", [])
@@ -151,7 +164,7 @@ class Session:
                 continue
             ok = action["status"] == "VERIFIED"
             # Count an improvement only if removing verification of this source
-            # alone restores REVIEW. Missing/failed trials earn no decision credit.
+            # alone restores REVIEW or ABSTAIN. Missing/failed trials earn no decision credit.
             matched = [
                 t
                 for t in trials
@@ -162,11 +175,113 @@ class Session:
                 and clean
                 and assessment["final_decision"] in ("PASS", "FLAG")
                 and len(matched) == 1
-                and matched[0].get("final_decision") == "REVIEW"
+                and matched[0].get("final_decision") in ("REVIEW", "ABSTAIN")
                 and matched[0]["final_decision_impact"] is True
             )
-            batch.append((field, Observation(int(ok), int(gain), self.costs[field])))
+            batch.append(
+                (
+                    field,
+                    action.get("method", "concept"),
+                    Observation(int(ok), int(gain), self.costs[field]),
+                )
+            )
+        self.save(batch, assessment["final_decision"], certificate)
+
+    def save(self, batch, decision, certificate):
         try:
-            self.store.exchange(self.key, self.scope, batch)
+            self.store.exchange(
+                self.key,
+                self.scope,
+                [
+                    (key if method == "concept" else method, obs)
+                    for key, method, obs in batch
+                ],
+            )
         except (sqlite3.Error, TypeError, ValueError, OSError, OverflowError):
             pass  # A read-only or busy history must not take down the annual report.
+
+
+class Prospective(Session):
+    """Assign the issuer and freeze the ranking before the first supplemental fetch."""
+
+    def __init__(self, journal, *, read_only=False):
+        super().__init__(History())
+        self.journal = journal
+        self.read_only = read_only
+        self.suspended = True
+        self.enrolled = False
+
+    def start(self, filing, bank):
+        self.key = validation.digest(filing["accession"])
+        self.issuer = validation.digest(filing["cik"])
+        self.scope = "bank" if bank else "general"
+        self.arm = validation.assignment(self.issuer)
+        self.enrolled = False
+        self.costs.clear()
+        self.estimates = {}
+        self.suspended = True
+        if self.journal is None:
+            return
+        try:
+            suspended, rows = self.journal.prior(self.issuer, self.scope)
+            estimates = {}
+            for row in rows:
+                key = row["field"] if row["method"] == "concept" else row["method"]
+                obs = Observation(row["success"], row["gain"], row["ms"])
+                estimates[key] = estimates.get(key, Estimate()).add(obs)
+            if self.arm != "fixed" and not suspended:
+                self.estimates = estimates
+            self.suspended = suspended
+        except (validation.Unavailable, TypeError, ValueError, KeyError):
+            pass
+
+    def reserve(self, options, default, chosen, policy):
+        if self.suspended:
+            return False
+        if self.costs or self.read_only:
+            return True
+        plan = {
+            "candidates": sorted(options),
+            "fixed": default,
+            "selected": chosen,
+            "changed_order": default != chosen,
+            "policy": policy,
+            "protocol": validation.PROTOCOL,
+        }
+        try:
+            self.enrolled = self.journal.enroll(self.key, self.issuer, self.scope, plan)
+            return True
+        except validation.Unavailable:
+            self.estimates = {}
+            self.suspended = True
+            return False
+
+    def finish(self, filing, assessment, certificate=None):
+        if not self.enrolled or not certificate or self.read_only:
+            return
+        super().finish(filing, assessment, certificate)
+
+    def save(self, batch, decision, certificate):
+        observations = [
+            {"field": field, "method": method, **asdict(obs)}
+            for field, method, obs in batch
+        ]
+        try:
+            self.journal.finish(self.key, certificate, decision, observations)
+        except validation.Unavailable:
+            pass  # Leave the existing reservation visibly unfinished.
+
+
+def online_session(client, *, read_only):
+    from .xbrl import SecClient
+
+    if not isinstance(client, SecClient):
+        return None
+    if type(client) is SecClient or getattr(client, "prospective", False):
+        try:
+            journal = validation.configured()
+        except validation.Unavailable:
+            return Prospective(None, read_only=read_only)
+        if journal:
+            return Prospective(journal, read_only=read_only)
+    return Session()

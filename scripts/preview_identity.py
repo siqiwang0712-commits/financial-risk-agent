@@ -43,6 +43,8 @@ def current():
             "backend/finrisk/annual_sensitivity.py",
             "backend/finrisk/review_plan.py",
             "backend/finrisk/recovery_policy.py",
+            "backend/finrisk/recovery_validation.py",
+            "backend/finrisk/cash_evidence.py",
             "backend/finrisk/pdf_layout.py",
             "backend/finrisk/agent/frozen.py",
             "backend/finrisk/agent/state.py",

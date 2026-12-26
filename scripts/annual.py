@@ -22,6 +22,10 @@ def main():
             "Samples available. For live SEC access set FINRISK_SEC_USER_AGENT with a monitored contact."
         )
     os.environ["FINRISK_LOCAL_ANNUAL"] = "1"
+    if not os.getenv("FINRISK_RECOVERY_DSN") and not os.getenv("FINRISK_RECOVERY_DB"):
+        folder = web.parent / ".runtime"
+        folder.mkdir(mode=0o700, exist_ok=True)
+        os.environ["FINRISK_RECOVERY_DB"] = str(folder / "annual-recovery.sqlite")
     # Bind before starting the web process. Never forward a key to an occupied port.
     with socket.socket() as upstream:
         upstream.bind(("127.0.0.1", 8011))

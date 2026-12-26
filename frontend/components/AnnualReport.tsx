@@ -117,7 +117,8 @@ function ReviewActions({ report }: { report: Report }) {
     {[...plan.conflicts, ...plan.high_priority].length > 0 &&
       <small>{[...plan.conflicts, ...plan.high_priority].join(" · ")}</small>}
     {plan.acquisition.map(a => <small key={a.field}>
-      SEC · {a.concept} · {a.status === "VERIFIED" ? t("已与原文核对", "Corroborated")
+      SEC · {a.concept} · {a.method === "sec-cash-statement/v1" &&
+        <>{t("现金流量表", "Cash-flow statement")}{a.label && ` · ${a.label}`} · </>}{a.status === "VERIFIED" ? t("已与原文核对", "Corroborated")
         : a.status === "MISMATCH" ? t("来源冲突", "Mismatch") : t("未能补齐", "Unavailable")}
     </small>)}
     {plan.acquisition.some(a => a.policy) && <details>
@@ -125,8 +126,8 @@ function ReviewActions({ report }: { report: Report }) {
       <p>{t("先看能解决的检查项，再参考同类请求的核验率、决策影响和耗时。样本不足 4 次的字段采用初始估计。", "Coverage comes first. Ties use historical verification, decision impact and latency. Fields with fewer than four attempts use the prior.")}</p>
       {Object.entries(plan.acquisition.find(a => a.policy)?.policy?.estimates ?? {}).map(([key, e]) =>
         <small key={key}>{label(key, zh)} · {e.n
-          ? t(`核验 ${e.verified}/${e.n} · 消除复核 ${e.improved} 次 · 平均 ${Math.round(e.cost_ms / e.n)} 毫秒（单次上限 5 秒）`,
-              `${e.verified}/${e.n} verified · ${e.improved} reviews avoided · mean ${Math.round(e.cost_ms / e.n)} ms (capped at 5 s each)`)
+          ? t(`核验 ${e.verified}/${e.n} · 改变待定决策 ${e.improved} 次 · 平均 ${Math.round(e.cost_ms / e.n)} 毫秒（单次上限 5 秒）`,
+              `${e.verified}/${e.n} verified · ${e.improved} decisions resolved · mean ${Math.round(e.cost_ms / e.n)} ms (capped at 5 s each)`)
           : t("初始估计", "Prior")}</small>)}
     </details>}
     {plan.tasks.length > 0 && <ol>{plan.tasks.map(a =>

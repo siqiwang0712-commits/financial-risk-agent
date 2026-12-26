@@ -1,0 +1,270 @@
+"""Durable prospective recovery ledger. Only the operator CLI accepts adjudication."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import time
+from contextlib import contextmanager
+from functools import lru_cache
+
+PROTOCOL = "recovery-prospective/v1"
+WINDOW = 300
+SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS recovery_enroll_v1 (
+      filing TEXT PRIMARY KEY, issuer TEXT NOT NULL, arm TEXT NOT NULL,
+      scope TEXT NOT NULL, started BIGINT NOT NULL, plan TEXT NOT NULL)""",
+    """CREATE INDEX IF NOT EXISTS recovery_enroll_issuer_v1
+       ON recovery_enroll_v1 (issuer,started)""",
+    """CREATE TABLE IF NOT EXISTS recovery_result_v1 (
+      filing TEXT PRIMARY KEY REFERENCES recovery_enroll_v1(filing),
+      certificate TEXT NOT NULL UNIQUE, finished BIGINT NOT NULL,
+      decision TEXT NOT NULL, observations TEXT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS recovery_review_v1 (
+      certificate TEXT PRIMARY KEY REFERENCES recovery_result_v1(certificate),
+      verdict TEXT NOT NULL, reference_hash TEXT NOT NULL UNIQUE, reviewed BIGINT NOT NULL)""",
+)
+
+
+def digest(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def assignment(issuer):
+    # One arm per issuer across fiscal years and workers, independent of observed responses.
+    bucket = int(digest(PROTOCOL + issuer), 16) % 5
+    return ("fixed", "adaptive")[bucket] if bucket < 2 else "learn"
+
+
+class Unavailable(Exception):
+    """Storage errors must never reach the disclosure or authorization pipeline."""
+
+
+class Journal:
+    def __init__(self, location, *, postgres=False):
+        self.location = location
+        self.postgres = postgres
+        self.ready = False
+
+    @contextmanager
+    def db(self):
+        conn = None
+        try:
+            if self.postgres:
+                import psycopg
+
+                conn = psycopg.connect(self.location, connect_timeout=2)
+                conn.execute("SET LOCAL lock_timeout = '250ms'")
+                conn.execute("SET LOCAL statement_timeout = '1500ms'")
+            else:
+                conn = sqlite3.connect(self.location, timeout=0.3)
+                conn.execute("PRAGMA foreign_keys=ON")
+
+            def execute(sql, args=()):
+                return conn.execute(
+                    sql.replace("?", "%s") if self.postgres else sql, args
+                )
+
+            if not self.ready:
+                for sql in SCHEMA:
+                    execute(sql)
+                conn.commit()
+                self.ready = True
+                if self.postgres:
+                    execute("SET LOCAL lock_timeout = '250ms'")
+                    execute("SET LOCAL statement_timeout = '1500ms'")
+            yield execute
+            conn.commit()
+        except Exception as error:
+            # Drivers may embed credentials or host details in their exceptions.
+            raise Unavailable("Recovery journal unavailable") from error
+        finally:
+            if conn is not None:
+                conn.close()
+
+    def prior(self, issuer, scope):
+        with self.db() as query:
+            stop = query(
+                "SELECT 1 FROM recovery_review_v1 WHERE verdict='UNSAFE' LIMIT 1"
+            ).fetchone()
+            if stop:
+                return True, []
+            rows = query(
+                """SELECT r.observations FROM recovery_result_v1 r
+               JOIN recovery_enroll_v1 e ON e.filing=r.filing
+               WHERE e.arm='learn' AND e.issuer<>? AND e.scope=?
+               ORDER BY r.finished DESC, r.filing LIMIT 4096""",
+                (issuer, scope),
+            ).fetchall()
+            return False, [item for row in rows for item in json.loads(row[0])]
+
+    def enroll(self, filing, issuer, scope, plan):
+        with self.db() as query:
+            result = query(
+                """INSERT INTO recovery_enroll_v1
+                (filing,issuer,arm,scope,started,plan) VALUES(?,?,?,?,?,?)
+                ON CONFLICT(filing) DO NOTHING""",
+                (
+                    filing,
+                    issuer,
+                    assignment(issuer),
+                    scope,
+                    time.time_ns(),
+                    json.dumps(plan, sort_keys=True),
+                ),
+            )
+            return result.rowcount == 1
+
+    def finish(self, filing, certificate, decision, attempts):
+        if not re.fullmatch(r"[a-f0-9]{64}", certificate) or decision not in (
+            "REVIEW",
+            "ABSTAIN",
+            "PASS",
+            "FLAG",
+        ):
+            raise ValueError("Invalid recovery result")
+        with self.db() as query:
+            query(
+                """INSERT INTO recovery_result_v1
+                (filing,certificate,finished,decision,observations) VALUES(?,?,?,?,?)
+                ON CONFLICT(filing) DO NOTHING""",
+                (
+                    filing,
+                    certificate,
+                    time.time_ns(),
+                    decision,
+                    json.dumps(attempts, sort_keys=True),
+                ),
+            )
+
+    def adjudicate(self, certificate, verdict, reference):
+        if verdict not in ("SUPPORTED", "UNSAFE") or not reference.strip():
+            raise ValueError(
+                "Expected an independent decision and a unique review reference"
+            )
+        with self.db() as query:
+            # First definitive judgment only. Pending and inconclusive cases stay open.
+            inserted = query(
+                """INSERT INTO recovery_review_v1
+                  (certificate,verdict,reference_hash,reviewed)
+                  SELECT certificate,?,?,? FROM recovery_result_v1
+                  WHERE certificate=? AND decision='PASS' ON CONFLICT DO NOTHING""",
+                (verdict, digest(reference.strip()), time.time_ns(), certificate),
+            )
+            changed = inserted.rowcount
+        if changed != 1:
+            raise ValueError(
+                "Missing clearance, duplicate certificate or reused review"
+            )
+
+    def pending(self):
+        with self.db() as query:
+            return [
+                r[0]
+                for r in query("""SELECT r.certificate FROM recovery_result_v1 r
+                LEFT JOIN recovery_review_v1 a ON a.certificate=r.certificate
+                WHERE r.decision='PASS' AND a.verdict IS NULL
+                ORDER BY r.finished,r.certificate""")
+            ]
+
+    def report(self):
+        with self.db() as query:
+            rows = query("""SELECT e.arm,e.issuer,e.plan,r.decision,r.observations,a.verdict
+                 FROM recovery_enroll_v1 e LEFT JOIN recovery_result_v1 r ON r.filing=e.filing
+                 LEFT JOIN recovery_review_v1 a ON a.certificate=r.certificate
+                 ORDER BY e.started,e.filing""").fetchall()
+        arms = {}
+        seen = set()
+        suspended = any(row[-1] == "UNSAFE" for row in rows)
+        for arm in ("fixed", "adaptive", "learn"):
+            group = [r for r in rows if r[0] == arm]
+            stats = {
+                "enrolled": len(group),
+                "unfinished": sum(r[3] is None for r in group),
+                "issuers": 0,
+                "attempts": 0,
+                "verified": 0,
+                "decision_impacts": 0,
+                "cost_ms": 0,
+                "changed_order": 0,
+                "decisions": {},
+            }
+            judgments = []
+            for _, issuer, plan, decision, observations, verdict in group:
+                if issuer in seen:
+                    continue
+                seen.add(issuer)
+                stats["issuers"] += 1
+                stats["changed_order"] += bool(json.loads(plan)["changed_order"])
+                if decision is None:
+                    continue
+                counts = stats["decisions"]
+                counts[decision] = counts.get(decision, 0) + 1
+                if decision == "PASS" and len(judgments) < WINDOW:
+                    judgments.append(verdict)
+                for item in json.loads(observations):
+                    stats["attempts"] += 1
+                    stats["verified"] += item["success"]
+                    stats["decision_impacts"] += item["gain"]
+                    stats["cost_ms"] += min(5000, item["ms"])
+            sufficient = (
+                arm != "learn"
+                and len(judgments) == WINDOW
+                and not stats["unfinished"]
+                and all(v == "SUPPORTED" for v in judgments)
+            )
+            stats.update(
+                window_clearances=len(judgments),
+                reviewed=sum(bool(v) for v in judgments),
+                unsafe=judgments.count("UNSAFE"),
+                upper_95=(1 - 0.05 ** (1 / WINDOW)) if sufficient else None,
+            )
+            arms[arm] = stats
+        state = "SUSPENDED" if suspended else "PENDING"
+        if not suspended and all(
+            (arms[k]["upper_95"] or 1) < 0.01 for k in ("fixed", "adaptive")
+        ):
+            state = "WINDOW_MET"
+        return {"protocol": PROTOCOL, "safety": state, "window": WINDOW, "arms": arms}
+
+
+@lru_cache(maxsize=4)
+def _store(location, postgres):
+    return Journal(location, postgres=postgres)
+
+
+def configured():
+    dsn = os.getenv("FINRISK_RECOVERY_DSN")
+    path = os.getenv("FINRISK_RECOVERY_DB")
+    if dsn and path:
+        raise Unavailable("Configure exactly one recovery store")
+    return _store(dsn or path, bool(dsn)) if dsn or path else None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--pending", action="store_true")
+    group.add_argument(
+        "--adjudicate", nargs=3, metavar=("CERTIFICATE_SHA256", "VERDICT", "REFERENCE")
+    )
+    args = parser.parse_args()
+    try:
+        journal = configured()
+        if not journal:
+            raise SystemExit("Set FINRISK_RECOVERY_DB or FINRISK_RECOVERY_DSN")
+        if args.adjudicate:
+            journal.adjudicate(*args.adjudicate)
+        print(
+            json.dumps(
+                journal.pending() if args.pending else journal.report(), indent=2
+            )
+        )
+    except (ValueError, Unavailable) as exc:
+        raise SystemExit(str(exc)) from None
+
+
+if __name__ == "__main__":
+    main()

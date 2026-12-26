@@ -85,9 +85,9 @@ With the development dependencies installed, run `python tests/test_joint_review
 
 The [online scheduler](../backend/finrisk/recovery_policy.py) keeps the two-request ceiling. Its order first maximizes complete checks and then covered dependencies. Historical utility breaks ties, with stable field order for equal estimates. An unobserved or lightly sampled field uses the prior until four observations. A bank and a corporate filing have separate histories. The [historical filing experiment](../research/annual_panel/FOLLOWUP.md) uses the same scoring formula in a separate task. Its rates never become Company Concept priors.
 
-Basic SEC analyses record an attempt after the certificate verifies. Success requires a corroborated Company Concept value. Gain requires a final PASS or FLAG, a clean filing, and a completed same-period sensitivity trial where withdrawing verification of that field alone brings back REVIEW. Both directions of conclusive decision earn the same credit. Elapsed request time includes reconciliation and upstream waiting. The 5-second cap limits the effect of slow outliers on the score. The history excludes the current filing, retains the first attempt for each scope, filing digest and field, and bounds storage to 4,096 records. Replays and disclosure-provider runs never add observations. A failed or busy store falls back to the deterministic default. Priorities and aggregate counts used in the report are frozen with acquisition evidence. Replays do not read the store.
+Basic SEC analyses record an attempt after the certificate verifies. Success requires a corroborated Company Concept value. Gain requires a final PASS or FLAG, a clean filing, and a completed same-period sensitivity trial where withdrawing verification of that field alone brings back REVIEW or ABSTAIN. Both directions of conclusive decision earn the same credit. Elapsed request time includes reconciliation and upstream waiting. The 5-second cap limits the effect of slow outliers on the score. The history excludes the current filing, retains the first attempt for each scope, filing digest and field, and bounds storage to 4,096 records. Replays and disclosure-provider runs never add observations. A failed or busy store falls back to the deterministic default. Priorities and aggregate counts used in the report are frozen with acquisition evidence. Replays do not read the store.
 
-The default history lives in the worker process. For a persistent local service, create a private directory and configure a service-owned SQLite file before launching the gateway.
+Without dedicated storage, a standalone worker keeps its history in the process. For a persistent local service, create a private directory and configure a service-owned SQLite file before launching the gateway.
 
 ```sh
 mkdir -p .runtime
@@ -96,3 +96,29 @@ python -m scripts.annual
 ```
 
 Keep the file out of source control and use separate files across trust boundaries. Storage includes hashed accession identifiers, screen family, field names, success and gain bits, and request latency. It contains no user queries, report text, credentials or contact details. Ephemeral deployments lose process-local observations on restart. This observational policy does not estimate counterfactual results of unrequested fields. It cannot change the thresholds or skip evidence checks.
+
+## Prospective recovery operations
+
+The annual launcher now defaults to a local SQLite journal in `.runtime/annual-recovery.sqlite`. For a long-lived shared or serverless service configure **one** of `FINRISK_RECOVERY_DB` (a private persistent SQLite file) or `FINRISK_RECOVERY_DSN` (a dedicated PostgreSQL database with the postgres extra). The PostgreSQL role needs initial table and index creation rights. Use a different store for each deployment, pilot and trust boundary. The public gateway never borrows the enterprise DATABASE_URL. Unconfigured standalone workers retain process-local learning. An unavailable configured journal suspends adaptive scheduling and the additional cash statement path. Standard evidence collection and authorization still run.
+
+The [prospective journal](../backend/finrisk/recovery_validation.py) supersedes the bounded cache for configured online SEC requests. Its dedicated tables preserve enrollment, outcomes and independent reviews across restarts. The old cache lacks split and outcome information and is excluded. The most recent 4,096 completed training filings in the same family supply estimates. The full journal remains available for validation. Protect it with service-only access, encrypted storage and the operator's retention controls. Issuer and accession digests are pseudonyms for public identifiers. The journal contains candidate names, order, timestamps, costs, decision and certificate digests, with no contact address, client IP, API key, company query or statement text.
+
+The first eligible request reserves its filing before supplemental network I/O. Retries cannot overwrite the first enrollment or outcome. An interrupted reservation remains visible as unfinished. All years of a given issuer stay in a stable split, 60% learning, 20% fixed order and 20% adaptive validation in expectation. Only learning observations affect ranking. The evaluation arms cannot train on themselves or each other. The current issuer is excluded from its own estimate. The ranking distinguishes concept lookups from cash statements and tracks PASS and FLAG impacts symmetrically when withdrawal returns REVIEW or ABSTAIN. An acquisition failure still costs time. A two-fetch statement competes only with a single alternative covering one check and with at least four observations on each method. No more than two supplemental fetches are scheduled. Policy estimates travel with the frozen report. Disclosure reruns and offline replays never train the journal.
+
+For a local installation the operator can inspect a cohort and retrieve the certificate hashes awaiting review. Use the same storage configuration as the service.
+
+```sh
+export FINRISK_RECOVERY_DB="$PWD/.runtime/annual-recovery.sqlite"
+python -m finrisk.recovery_validation
+python -m finrisk.recovery_validation --pending
+```
+
+Match the hash against a saved certificate and independently check the filing, its evidence and the decision. Enter only a definitive verdict, using a distinct review record reference. Leave inconclusive cases pending. The reference is hashed. The CLI does not authenticate the reviewer or determine whether a judgment was truly independent. Restrict write access accordingly.
+
+```sh
+python -m finrisk.recovery_validation --adjudicate "$CERTIFICATE_HASH" "$VERDICT" "$REVIEW_REFERENCE"
+```
+
+Supported verdicts are `SUPPORTED` and `UNSAFE`. The first judgment is immutable through the CLI. An unsafe verdict suspends learned ordering and the supplemental statement route for subsequent sessions. The operator report counts the first eligible filing per issuer for comparison, exposes unfinished reservations and keeps both withholding decisions separate. The first 300 distinct issuer clearances in each evaluation arm require independent adjudication. Under independent Bernoulli sampling and zero errors, the one-sided 95% upper bound per arm is approximately 0.994%. No bound is reported early. `WINDOW_MET` is a diagnostic milestone. It cannot change authorization rules, certify superiority or establish E5 readiness. Check changed orders and selection bias before making any comparison.
+
+See the [pilot, validation limits and unresolved issuers](../research/annual_panel/PROSPECTIVE.md).

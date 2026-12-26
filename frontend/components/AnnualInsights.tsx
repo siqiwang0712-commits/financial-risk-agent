@@ -64,6 +64,8 @@ function ReviewQueue() {
               <p>{t("附加假设下，命中差值范围", "Conditional difference")} [{review.conditional_bounds.join(", ")}] · {t("原标签未变，无法确定模型优劣。", "Original labels unchanged. Neither model is established as superior.")}</p>
               <p>{t("本轮有", "This round found")} {followup.advanced} {t("家补齐部分条件，", "issuers with added evidence, ")}{followup.targeted.EVENT + followup.targeted.NON_EVENT} {t("家可有条件判读，", "new conditional classifications, ")}{followup.targeted.UNKNOWN} {t("家仍未定。", "unresolved.")}</p>
               <p>{t("原有假设核验中，", "Prior assumption checks found ")}{followup.checks.INCREMENT_NEGATIVE} {t("家第二季度单季经营现金流也为负，", "negative second-quarter operating flows, ")}{followup.checks.CUMULATIVE_ONLY} {t("家仅累计值支持原推断，", "case supported by cumulative figures only, ")}{followup.checks.BALANCE_RECONCILED} {t("家核对了负债上限。", "reconciled liability ceiling.")}</p>
+              <p>{t("后续核对这 31 家的报表明细后，5 家可在额外假设下判为未恶化，26 家仍未定。", "After checking statement lines for those 31, five conditional non-events emerged and 26 remain unresolved.")}</p>
+              <a href={source + "research/annual_panel/PROSPECTIVE.md"}>{t("查看逐家证据和前瞻验证进度", "Issuer evidence and validation status")} ↗</a>
               <a href={source + "research/annual_panel/FOLLOWUP.md"}>{t("查看补证策略与逐家核验", "Request strategy and issuer evidence")} ↗</a>
               <a href={source + "research/annual_panel/REVIEW.md"}>{t("逐家复核记录与假设", "Issuer-level records and assumptions")} ↗</a>
             </div>}

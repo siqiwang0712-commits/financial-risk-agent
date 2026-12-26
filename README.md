@@ -2,6 +2,8 @@
 
 # FinRisk v0.5.1
 
+[Prospective recovery and 31-issuer follow-up](research/annual_panel/PROSPECTIVE.md) · [Operator guide](docs/ANNUAL_ARCHITECTURE.md#prospective-recovery-operations)
+
 [Learning request priorities and checking 53 issuers](research/annual_panel/FOLLOWUP.md) · [Online learning and storage](docs/ANNUAL_ARCHITECTURE.md#learning-from-verified-recovery)
 
 [Disagreement audit of 130 issuers](research/annual_panel/REVIEW.md) · [Paired evidence loss, targeted acquisition and batch review](docs/ANNUAL_ARCHITECTURE.md#joint-evidence-loss-and-follow-up)
