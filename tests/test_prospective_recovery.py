@@ -4,6 +4,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 from finrisk import cash_evidence as cash
@@ -38,11 +39,33 @@ def add(journal, arm, n, *, obs=OBS, company=None):
     return ref
 
 
-@pytest.mark.parametrize("driver", ["sqlite", "postgres"])
-def test_ledger_is_durable_isolated_and_cannot_self_adjudicate(tmp_path, driver):
-    if driver == "postgres" and not os.getenv("DATABASE_URL"):
+@pytest.fixture(params=["sqlite", "postgres"])
+def journal_location(request, tmp_path):
+    if request.param == "sqlite":
+        yield tmp_path / "local.db", "sqlite"
+        return
+    if not os.getenv("DATABASE_URL"):
         pytest.skip("PostgreSQL integration requires DATABASE_URL")
-    loc = os.getenv("DATABASE_URL") if driver == "postgres" else tmp_path / "local.db"
+
+    import psycopg
+    from psycopg import sql
+    from psycopg.conninfo import make_conninfo
+
+    # Every connection, including the simulated restart, must use the same
+    # isolated schema. Never write synthetic judgments to an existing journal.
+    dsn = os.environ["DATABASE_URL"]
+    name = "test_recovery_" + uuid4().hex
+    schema = sql.Identifier(name)
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        conn.execute(sql.SQL("CREATE SCHEMA {}").format(schema))
+        try:
+            yield make_conninfo(dsn, options=f"-c search_path={name}"), "postgres"
+        finally:
+            conn.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(schema))
+
+
+def test_ledger_is_durable_isolated_and_cannot_self_adjudicate(journal_location):
+    loc, driver = journal_location
     journal = rv.Journal(loc, postgres=driver == "postgres")
     a = add(journal, "learn", 1)
     b = add(journal, "adaptive", 2, obs={**OBS, "ms": 300})
@@ -234,6 +257,7 @@ def facts():
         "scale",
         "duplicate",
         "unavailable",
+        "encoding",
         "path",
         "invalid",
     ],
@@ -247,6 +271,8 @@ def test_statement_recovery_requires_all_three_sources(mode):
         if mode == "unavailable":
             raise TimeoutError
         if url.endswith("xml"):
+            if mode == "encoding":
+                return b'<?xml version="1.0" encoding="unknown-format"?>' + SUMMARY
             return (
                 SUMMARY.replace(b"R5.htm", b"../R5.htm") if mode == "path" else SUMMARY
             )

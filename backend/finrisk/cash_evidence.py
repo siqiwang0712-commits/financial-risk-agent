@@ -270,6 +270,7 @@ def recover(client, cik, report, values, index, gaap, learning, *, policy=None):
         TypeError,
         ValueError,
         ET.ParseError,
+        LookupError,  # Unknown XML encoding in an optional SEC supplement.
         InvalidOperation,
     ):
         pass

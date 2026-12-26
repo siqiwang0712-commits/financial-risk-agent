@@ -56,7 +56,7 @@
   "backend/finrisk/assurance/shadow.py": "f95276f3b5ba46d44dec8fb009de57b66a5e632f0a78f91080c4d1914d028028",
   "backend/finrisk/assurance/shift.py": "22e649004605e7e53c464a8f811321681ab8855e017b64b1b919dd87de9eddeb",
   "backend/finrisk/banking.py": "ba0e0cf8517fae01f968be27815eedaddf3612bcc159226455bd4b60c5f04d7e",
-  "backend/finrisk/cash_evidence.py": "5027b096935cd7d3d3758a3887970ac3c37c936414e1d09b169408f4cb7129b5",
+  "backend/finrisk/cash_evidence.py": "811796db4ee8b33a21e0445065edb35b62f350f2b92aa6dc3668a72581835d78",
   "backend/finrisk/client.py": "0e1d324db454fb40d882f56507a6eb18883a261c5a93fd482f2b9817bfd0457e",
   "backend/finrisk/enterprise/postgres.py": "501154d6c20f90d2eecb39e8c18a7d60e019b78e48d15b238d01daf840fde0e6",
   "backend/finrisk/enterprise/repository.py": "ed725fc1205a8a877d278793466aa45c9c64d550513d08585094d499a68edade",
