@@ -125,7 +125,7 @@
   "frontend/next.config.ts": "1767a1d455d2fbac566e6e3db0457e8f05a4a1bd4e09134e23ef33d448e96156",
   "frontend/package-lock.json": "46e6ad488205fcd580fab89d857610b4f8a629c810fbed17def8d4387d132bb9",
   "frontend/package.json": "39e073d5629ef28f8072a6f4c5085f72bf00654cb90d6261304ef0bf45fd3380",
-  "frontend/requirements.txt": "cf1f85fe929cb3ddf43d8e74746c238bad715fd2dadf631480df1f183363c4e9",
+  "frontend/requirements.txt": "899738d986673e56b82b65320eb0a78b1a1673500e632dcf1b74021e0745ee09",
   "pyproject.toml": "8ece02309462bb80c34f80e9d6cc5164581a764121ae5775ea695438d6cbe21f",
   "requirements.lock": "25e34edb4a3ff636e2ad353e10ab80f5cd7060d1a1220d6c08ce73e399874966",
   "scripts/annual.py": "23730d71e6c273b5fdb7061dc7d423f8bec8cd70b169c001ca40e69854532059",
