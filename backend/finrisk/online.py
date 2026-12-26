@@ -12,7 +12,9 @@ from .enterprise.decision import canonical_hash
 from .enterprise.decision_bundle import DecisionBundle, verify_decision_bundle
 from .llm import StructuredLLMProvider
 from .metrics import calculate_metrics
+from .recovery_policy import Session
 from .workspace import Excerpts
+from .xbrl import SecClient
 
 __all__ = ["DisclosureProvider", "analyze", "excerpts", "overview"]
 
@@ -199,8 +201,9 @@ def analyze(
     client, company, year=None, provider=None, progress=lambda _: None, *, snapshot=None
 ):
     progress("Retrieving financial statements")
+    learning = Session() if isinstance(client, SecClient) else None
     name, y, current, prior, refs, f, pages = annual(
-        client, company, year, progress=progress
+        client, company, year, progress=progress, learning=learning
     )
     f["snapshot"] = canonical_hash(
         {
@@ -237,6 +240,8 @@ def analyze(
     ):
         raise SelectionError("The decision record could not be verified.")
     a = state.assessment
+    if learning and provider is None:
+        learning.finish(f, a)
     f.update(
         narrative=review.status,
         model=review.model_id,

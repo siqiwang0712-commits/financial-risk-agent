@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { AnnualReport } from "../lib/annual.mjs";
+import followup from "../lib/followup.json";
 import review from "../lib/review.json";
 import selection from "../lib/selection.json";
 import results from "../lib/validation.json";
@@ -61,6 +62,9 @@ function ReviewQueue() {
               <p>{review.routes.LATE} {t("家逾期申报", "late filings")} · {review.routes.NO_NEXT_FY_IN_ARCHIVE} {t("家未找到下一财年年报", "without a next-year annual filing in the archive")} · {review.routes.CHECK_TIMING} {t("家同日申报", "same-day filing")}</p>
               <p>{review.routes.CHECK_ASSUMPTIONS} {t("家在附加假设下可判读", "conditional classifications")} · {review.routes.NEED_FACTS} {t("家仍需补证", "need further evidence")}</p>
               <p>{t("附加假设下，命中差值范围", "Conditional difference")} [{review.conditional_bounds.join(", ")}] · {t("原标签未变，无法确定模型优劣。", "Original labels unchanged. Neither model is established as superior.")}</p>
+              <p>{t("本轮有", "This round found")} {followup.advanced} {t("家补齐部分条件，", "issuers with added evidence, ")}{followup.targeted.EVENT + followup.targeted.NON_EVENT} {t("家可有条件判读，", "new conditional classifications, ")}{followup.targeted.UNKNOWN} {t("家仍未定。", "unresolved.")}</p>
+              <p>{t("原有假设核验中，", "Prior assumption checks found ")}{followup.checks.INCREMENT_NEGATIVE} {t("家第二季度单季经营现金流也为负，", "negative second-quarter operating flows, ")}{followup.checks.CUMULATIVE_ONLY} {t("家仅累计值支持原推断，", "case supported by cumulative figures only, ")}{followup.checks.BALANCE_RECONCILED} {t("家核对了负债上限。", "reconciled liability ceiling.")}</p>
+              <a href={source + "research/annual_panel/FOLLOWUP.md"}>{t("查看补证策略与逐家核验", "Request strategy and issuer evidence")} ↗</a>
               <a href={source + "research/annual_panel/REVIEW.md"}>{t("逐家复核记录与假设", "Issuer-level records and assumptions")} ↗</a>
             </div>}
             <a href={source + "research/annual_panel/SELECTION.md"}>{t("复算方法", "Reproduce the study")} ↗</a>

@@ -6,7 +6,7 @@ VERSION = "review-plan/v1"
 BUDGET = 3
 
 
-def schedule(checks, budget=BUDGET):
+def schedule(checks, budget=BUDGET, *, scores=None):
     """Maximize checks covered, then partial progress, then minimize fields requested."""
     if type(budget) is not int or not 0 <= budget <= BUDGET:
         raise ValueError("Invalid review budget")
@@ -25,6 +25,7 @@ def schedule(checks, budget=BUDGET):
             -sum(keys <= selected for keys in needs.values()),
             -sum(len(keys & selected) for keys in needs.values()),
             len(group),
+            -sum((scores or {}).get(k, 0) for k in group),
             group,
         )
 

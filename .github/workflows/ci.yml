@@ -68,6 +68,11 @@ jobs:
         # including fail-closed tests for an incompatible replay runtime.
         if: matrix.python-version == '3.12'
         run: python -m scripts.verify_v050 --ci
+      - name: Replay evidence scheduling and paired annual decisions
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m research.annual_panel.followup
+          python -m research.annual_panel.ceiling
       - name: Replay research-only assurance experiments and filing certificates
         run: python -m research.v050.check
       - name: Verify exposed model frontiers and shadow filing replay

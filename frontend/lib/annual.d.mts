@@ -97,7 +97,15 @@ export type AnnualReport = {
       high_priority: string[];
       reference?: string;
       tasks: { field: string; checks: string[] }[];
-      acquisition: {field: string; status: string; concept: string}[];
+      acquisition: {
+        field: string;
+        status: string;
+        concept: string;
+        policy?: {
+          version: string;
+          estimates: Record<string, {n: number; verified: number; improved: number; cost_ms: number}>;
+        };
+      }[];
     };
     final_sensitivity?: {
       pairs?: {

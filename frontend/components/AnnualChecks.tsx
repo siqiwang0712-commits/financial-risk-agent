@@ -145,7 +145,12 @@ function Check({ r, q }: { r: AnnualReport; q: Screen }) {
     clear: t("未触发", "Not triggered"),
     open: t("待补证", "Open"),
   };
-  const bound = q.bound_inputs
+  const bound = q.bound_inputs?.includes("total_liabilities")
+    ? t(
+        "总资产等于总负债加权益。即使将全部负债计作有息债务也未越线，精确占比仍未知。",
+        "Assets equal liabilities plus equity. Even all liabilities stay below the limit. The exact debt ratio remains unknown.",
+      )
+    : q.bound_inputs
     ? t(
         "按短期借款包含在流动负债内的口径，将全部流动负债计入上限，即使重复计入到期部分也未越线。实际有息债务仍待核实。",
         "Assuming current borrowings sit within current liabilities, even adding all current liabilities to term debt stays under the limit. Actual debt remains unknown.",

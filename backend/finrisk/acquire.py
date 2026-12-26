@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import time
 from collections import defaultdict
 from dataclasses import replace
 from datetime import date, timedelta
@@ -13,6 +14,7 @@ from pathlib import Path
 from .banking import BANK_SICS
 from .domain import Evidence
 from .inline import inline_index, reconcile
+from .screening import BALANCE_PROOF
 from .xbrl import (
     CONCEPTS,
     INSTANT_ITEMS,
@@ -179,7 +181,7 @@ def _period_facts(gaap, cik, report, period):
         yield v, amounts
 
 
-def recover_checks(client, cik, filing, values, index, bank):
+def recover_checks(client, cik, filing, values, index, bank, learning=None):
     """Try at most two missing current-period facts. Never overwrite observations."""
     from .banking import SPECS
     from .review_plan import schedule
@@ -205,6 +207,8 @@ def recover_checks(client, cik, filing, values, index, bank):
             continue
         tags.add((name, not start))
 
+    if learning:
+        learning.start(filing, bank)
     attempted = []
     for _ in range(2):
         known = {v.line_item: v.value for v, _ in values}
@@ -248,14 +252,18 @@ def recover_checks(client, cik, filing, values, index, bank):
                         pending.append(key)
                         break
             q["missing"] = pending
-        tasks = schedule(checks, budget=1)
+        scores, policy = learning.rank(options) if learning else ({}, {})
+        tasks = schedule(checks, budget=1, scores=scores)
         if not tasks:
             break
         field = tasks[0]["field"]
         tag = options[field]
         url = f"{SEC_BASE}/api/xbrl/companyconcept/CIK{cik}/us-gaap/{tag}.json"
         action = {**tasks[0], "concept": tag, "url": url, "status": "UNAVAILABLE"}
+        if policy:
+            action["policy"] = policy
         attempted.append(action)
+        start_time = time.monotonic()
         try:
             data = client.get_json(url)
             if (
@@ -288,11 +296,22 @@ def recover_checks(client, cik, filing, values, index, bank):
         ):
             # Respect upstream backoff. The screen retains unresolved inputs.
             break
+        finally:
+            if learning:
+                learning.costs[field] = min(
+                    60000, round(1000 * (time.monotonic() - start_time))
+                )
     return attempted
 
 
 def annual(
-    client: SecClient, query, year=None, accession=None, *, progress=lambda _: None
+    client: SecClient,
+    query,
+    year=None,
+    accession=None,
+    *,
+    progress=lambda _: None,
+    learning=None,
 ):
     cik = resolve(client, query)
     sub = client.submissions(cik)
@@ -408,7 +427,13 @@ def annual(
     # A single vintage for prior-year numbers. Never mix comparative and standalone columns.
     values = list(_period_facts(gaap, cik, filing, filing["period"]))
     acquisition = recover_checks(
-        client, cik, filing, values, index, int(sub.get("sic") or 0) in BANK_SICS
+        client,
+        cik,
+        filing,
+        values,
+        index,
+        int(sub.get("sic") or 0) in BANK_SICS,
+        learning,
     )
     comparative = False
     original = {}
@@ -556,6 +581,7 @@ def annual(
     sic = int(sub.get("sic") or 0)
     meta = {
         "source": "SEC",
+        "balance_proof": BALANCE_PROOF,
         "cik": cik,
         **filing,
         "available_periods": [

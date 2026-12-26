@@ -1,0 +1,103 @@
+{
+  "additional_conditions": 8,
+  "advanced": 6,
+  "attempts": 334,
+  "bytes": 1460384159,
+  "checks": {
+    "BALANCE_RECONCILED": 1,
+    "CUMULATIVE_ONLY": 1,
+    "INCREMENT_NEGATIVE": 17
+  },
+  "comparison": {
+    "ANNUAL": {
+      "improved": 4,
+      "ms": 65391,
+      "n": 53,
+      "paired_improved": 1,
+      "paired_ms": 50688,
+      "paired_n": 42,
+      "paired_verified": 9,
+      "until_stop_actions": 94,
+      "until_stop_ms": 104604,
+      "verified": 13
+    },
+    "CASH": {
+      "improved": 20,
+      "ms": 54503,
+      "n": 53,
+      "paired_improved": 17,
+      "paired_ms": 39800,
+      "paired_n": 42,
+      "paired_verified": 38,
+      "until_stop_actions": 78,
+      "until_stop_ms": 86497,
+      "verified": 42
+    },
+    "learned": {
+      "improved": 20,
+      "ms": 54503,
+      "n": 53,
+      "paired_improved": 17,
+      "paired_ms": 39800,
+      "paired_n": 42,
+      "paired_verified": 38,
+      "until_stop_actions": 78,
+      "until_stop_ms": 86497,
+      "verified": 42
+    }
+  },
+  "development": 167,
+  "estimates": {
+    "none_adverse/ANNUAL": {
+      "cost_ms": 73800,
+      "improved": 5,
+      "n": 48,
+      "score": 420.0,
+      "verified": 11
+    },
+    "none_adverse/CASH": {
+      "cost_ms": 52431,
+      "improved": 2,
+      "n": 48,
+      "score": 579.111538,
+      "verified": 27
+    },
+    "one_adverse/ANNUAL": {
+      "cost_ms": 33963,
+      "improved": 2,
+      "n": 24,
+      "score": 564.55,
+      "verified": 9
+    },
+    "one_adverse/CASH": {
+      "cost_ms": 23789,
+      "improved": 11,
+      "n": 24,
+      "score": 2065.792857,
+      "verified": 13
+    }
+  },
+  "filings": 667,
+  "follow_up": {
+    "CHECK_RELATED_PARTY_DEBT": 1,
+    "CHECK_TOTAL_REVENUE": 2,
+    "CONFIRM_DEBT_SCOPE": 1,
+    "CONFIRM_SCOPE": 3,
+    "MATCH_BORROWINGS": 11,
+    "MATCH_CAPEX": 3,
+    "MATCH_SALES": 6,
+    "RECONCILE_PAYABLES": 1,
+    "UNDEFINED_GROWTH": 6
+  },
+  "holdout": 53,
+  "remaining": {
+    "debt_to_assets_increase": 27,
+    "revenue_decline": 14,
+    "two_period_negative_fcf": 3
+  },
+  "targeted": {
+    "EVENT": 1,
+    "NON_EVENT": 2,
+    "UNKNOWN": 31
+  }
+}

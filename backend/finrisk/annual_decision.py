@@ -88,6 +88,8 @@ def filing_context(filing):
         "conflicting_facts",
         "html_sha256",
     )
+    if filing.get("balance_proof"):
+        keys += ("balance_proof",)
     if filing.get("acquisition"):
         keys += ("acquisition",)
     return {key: filing[key] for key in keys}
@@ -186,7 +188,9 @@ def prepare_screen(payload, inputs, pipeline):
                 "reason_code": "CLEAR_" + q["rule"],
                 "risk_domain": domain,
                 "rule_or_model": "annual_condition",
-                "rule_version": VERSION,
+                "rule_version": ctx["balance_proof"]
+                if "total_liabilities" in q.get("bound_inputs", [])
+                else VERSION,
                 "required_inputs": keys,
                 "input_provenance": provenance,
                 "source_evidence": [e for refs in provenance.values() for e in refs],

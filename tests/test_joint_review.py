@@ -228,6 +228,36 @@ def test_two_requests_can_address_three_checks():
     assert result.decision != "PASS"
 
 
+def test_measured_learning_orders_live_ties_and_replay_ignores_later_history(tmp_path, monkeypatch):
+    from finrisk.online import analyze
+    from finrisk.recovery_policy import History, Observation
+
+    from scripts.verify_online import verify
+
+    path = tmp_path / "observations.sqlite"
+    monkeypatch.setenv("FINRISK_RECOVERY_DB", str(path))
+    db = History(path)
+    for n in range(4):
+        db.exchange(str(n), "general", [
+            ("net_income", Observation(1, 1, 120)),
+            ("inventory", Observation(0, 0, 300)),
+        ])
+    client = Missing({"InventoryNet", "NetIncomeLoss"}, "correct")
+    report = analyze(client, client.f["cik"])
+    assert client.calls == ["NetIncomeLoss", "InventoryNet"]
+    plan = report["assessment"]["review_plan"]
+    assert plan["acquisition"][0]["policy"]["estimates"]["net_income"]["n"] == 4
+    history = db.exchange("other", "general")
+    assert len(history) == 10
+    assert sum(success and gain for _, success, gain, _ in history) == 6
+    for n in range(4, 16):
+        db.exchange(str(n), "general", [
+            ("inventory", Observation(1, 1, 1)), ("net_income", Observation(0, 0, 300)),
+        ])
+    assert verify(report, report["certificate"])
+    assert len(db.exchange("other", "general")) == 34
+
+
 if __name__ == "__main__":
     # Optional paired experiment outside the unit suite. Every call uses local data.
     import csv

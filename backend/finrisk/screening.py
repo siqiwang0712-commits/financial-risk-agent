@@ -12,6 +12,7 @@ from .resources import runtime_data_file
 from .rules import OPS, RuleEngine
 
 # All tests are existing policy conditions. No second set of thresholds.
+BALANCE_PROOF = "liability-ceiling/v1"
 CHECKS = ("LIQ_002", "LIQ_003", "SOL_002", "PRO_002", "CFL_002", "CFL_007")
 DENOMINATORS = {
     "current_ratio": "current_liabilities",
@@ -189,4 +190,64 @@ def filing_checks(inputs, context):
                 missing=["short_term_debt"],
                 bound_inputs=list(keys),
             )
+    if (
+        debt["status"] == "open"
+        and context.get("balance_proof") == BALANCE_PROOF
+        and context.get("html_sha256")
+        and not context["conflicting_facts"]
+        and inputs.get("entity_type") in ("industrial", "non_manufacturer")
+        and debt["operator"] == ">"
+    ):
+        _liability_ceiling(inputs["current"], values, debt)
     return rows
+
+
+def _liability_ceiling(raw, values, debt):
+    """Prove a non-trigger for carrying debt only, never infer an exact amount."""
+    keys = (
+        "total_assets",
+        "total_liabilities",
+        "current_liabilities",
+        "shareholder_equity",
+    )
+    if not all(k in values for k in keys) or raw.get("total_debt") is not None:
+        return
+    assets, liabilities, current, equity = (values[k] for k in keys)
+    if not (
+        assets > 0
+        and 0 <= current <= liabilities
+        and assets == liabilities + equity
+        and liabilities / assets < debt["threshold"] - 1e-10
+    ):
+        return
+    # Never recover from a disputed or downgraded debt observation via the cap.
+    # A standalone long-term component is intentionally excluded by verified_amounts.
+    if raw.get("long_term_debt") is not None:
+        return
+    for key in (
+        "term_debt",
+        "current_maturities",
+        "short_term_debt",
+        "borrowings",
+        "commercial_paper",
+    ):
+        limit = liabilities if key == "term_debt" else current
+        if raw.get(key) is not None and not (
+            key in values and 0 <= values[key] <= limit
+        ):
+            return
+    if (
+        values.get("current_maturities", 0) > values.get("term_debt", liabilities)
+        or values.get("current_maturities", 0) + values.get("short_term_debt", 0)
+        > current
+        or values.get("term_debt", 0) + values.get("short_term_debt", 0) > liabilities
+    ):
+        return
+    debt.pop("crossing_usd", None)
+    debt.pop("if_above", None)
+    debt.update(
+        basis="upper",
+        status="clear",
+        value=liabilities / assets,
+        bound_inputs=list(keys),
+    )

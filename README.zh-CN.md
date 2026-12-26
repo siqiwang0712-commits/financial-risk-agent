@@ -2,6 +2,8 @@
 
 # FinRisk v0.5.1
 
+[补证策略学习、53 家企业复核与 43 份年报对照](research/annual_panel/FOLLOWUP.md) · [在线学习与存储](docs/ANNUAL_ARCHITECTURE.md#learning-from-verified-recovery)
+
 [130 家分歧企业逐家复核](research/annual_panel/REVIEW.md) · [双证据实验、自动补证与批量复核调度](docs/ANNUAL_ARCHITECTURE.md#joint-evidence-loss-and-follow-up)
 
 [完整队列研究](research/annual_panel/SELECTION.md) · [复算与故障处理](docs/ANNUAL_ARCHITECTURE.md#verification-loss-and-offline-replay)

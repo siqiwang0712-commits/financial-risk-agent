@@ -80,3 +80,19 @@ Text and annual reports now use the existing PyMuPDF engine with built-in fonts.
 ## Controlled missing-input exercise
 
 With the development dependencies installed, run `python tests/test_joint_review.py` from the repository root to reproduce [the masked-field results](../research/annual_panel/masked.csv). For three reconstructed filings, remove each available input in a fixed nine-field list from Company Facts, keep the inline observation, and compare an unavailable Company Concept response with an exact match. The 26 paired trials comprise 15 REVIEW to PASS, 3 ABSTAIN to PASS, and 8 REVIEW to REVIEW. All eight Home Depot cases retain review. The synthetic supplement is deliberately available and consistent in the second arm. No live recovery rate or accuracy estimate follows from these counts.
+
+## Learning from verified recovery
+
+The [online scheduler](../backend/finrisk/recovery_policy.py) keeps the two-request ceiling. Its order first maximizes complete checks and then covered dependencies. Historical utility breaks ties, with stable field order for equal estimates. An unobserved or lightly sampled field uses the prior until four observations. A bank and a corporate filing have separate histories. The [historical filing experiment](../research/annual_panel/FOLLOWUP.md) uses the same scoring formula in a separate task. Its rates never become Company Concept priors.
+
+Basic SEC analyses record an attempt after the certificate verifies. Success requires a corroborated Company Concept value. Gain requires a final PASS or FLAG, a clean filing, and a completed same-period sensitivity trial where withdrawing verification of that field alone brings back REVIEW. Both directions of conclusive decision earn the same credit. Elapsed request time includes reconciliation and upstream waiting. The 5-second cap limits the effect of slow outliers on the score. The history excludes the current filing, retains the first attempt for each scope, filing digest and field, and bounds storage to 4,096 records. Replays and disclosure-provider runs never add observations. A failed or busy store falls back to the deterministic default. Priorities and aggregate counts used in the report are frozen with acquisition evidence. Replays do not read the store.
+
+The default history lives in the worker process. For a persistent local service, create a private directory and configure a service-owned SQLite file before launching the gateway.
+
+```sh
+mkdir -p .runtime
+export FINRISK_RECOVERY_DB="$PWD/.runtime/annual-recovery.sqlite"
+python -m scripts.annual
+```
+
+Keep the file out of source control and use separate files across trust boundaries. Storage includes hashed accession identifiers, screen family, field names, success and gain bits, and request latency. It contains no user queries, report text, credentials or contact details. Ephemeral deployments lose process-local observations on restart. This observational policy does not estimate counterfactual results of unrequested fields. It cannot change the thresholds or skip evidence checks.

@@ -43,6 +43,7 @@ from ..facts import build_facts
 from ..llm import NarrativeProvider, provider_from_env
 from ..pipeline import FinRiskPipeline
 from ..scoring import aggregate
+from ..screening import BALANCE_PROOF
 from ..severity import severity_label
 from ..tools import build_tool_registry
 from . import frozen
@@ -255,6 +256,8 @@ class FinancialRiskAgent:
             versions = self.component_versions()
             if annual_context is not None:
                 versions.update(annual=ANNUAL_VERSION, **CONTEXT_VERSIONS)
+                if annual_context.get("balance_proof") == BALANCE_PROOF:
+                    versions["balance_proof"] = BALANCE_PROOF
                 if not legacy_screen:
                     versions.update(pairs=annual_sensitivity.PAIR_VERSION, scheduling=review_plan.VERSION)
             state.decision_trace = build_decision_trace(
@@ -695,6 +698,8 @@ class FinancialRiskAgent:
                 return unavailable("SNAPSHOT_MISMATCH")
             legacy_screen = "pairs" not in snapshot.component_versions
             if "annual" in x:
+                if x["annual"].get("balance_proof") == BALANCE_PROOF:
+                    versions["balance_proof"] = BALANCE_PROOF
                 if not legacy_screen:
                     versions.update(pairs=annual_sensitivity.PAIR_VERSION, scheduling=review_plan.VERSION)
                 versions.update(annual=ANNUAL_VERSION, **CONTEXT_VERSIONS)
