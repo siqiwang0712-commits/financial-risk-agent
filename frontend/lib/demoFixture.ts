@@ -168,7 +168,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "summary": "Produced 1 structured result(s)",
           "evidence_ids": [],
           "error": null,
-          "latency_ms": 0
+          "latency_ms": 1
         },
         {
           "step_id": "verification",
@@ -1938,14 +1938,14 @@ export const DEMO_FIXTURE: DemoFixture = {
         }
       },
       "decision_certificate": {
-        "bundle_id": "bundle_bf3bbdd2c3c46453e22e",
+        "bundle_id": "bundle_a500be7c52d59433b3c0",
         "organization_id": "local",
         "entity_id": "Northstar Components (Synthetic)",
-        "created_at": "2026-12-12T02:45:51.779270+00:00",
+        "created_at": "2026-12-26T17:00:30.907766+00:00",
         "document_hashes": {
           "Annual Report": "4b04f86ed1c1757d9f6b5a73a5fd6a12aac55b6d275411faeb032fc4fcba5688"
         },
-        "input_hash": "3511ad46222dcd978c78ba31533b84d1cf676f2036d70b61aad9ed5da3e38003",
+        "input_hash": "51ab8cd8916095d5fe0e29aa2a947db1fe937d034d4019a3fa523722ac72de85",
         "output_hash": "2d92add85c74c6518d8c604983882ffd44cd1cccf4330a406604c77333f60d03",
         "risk_state": {
           "score": 95.0,
@@ -3529,7 +3529,7 @@ export const DEMO_FIXTURE: DemoFixture = {
             "summary": "Produced 1 structured result(s)",
             "evidence_ids": [],
             "error": null,
-            "latency_ms": 0
+            "latency_ms": 1
           },
           {
             "step_id": "verification",
@@ -3551,6 +3551,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "calibration": "UNCALIBRATED:v1",
           "assurance_policy": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
           "assurance_runtime": "assurance-runtime:v0.4",
+          "replay": "verified-claims/v1",
           "evidence_verifier": "exact-page-quote:v2",
           "agent_review": "analyst-critic-verifier:v1",
           "prompt": "mock-narrative-v2",
@@ -3704,7 +3705,7 @@ export const DEMO_FIXTURE: DemoFixture = {
             "estimated_cost_usd": 0.0
           }
         ],
-        "bundle_hash": "bf3bbdd2c3c46453e22e6eb06b2a324bf2b586456406c9b40e43e76dd9308f21",
+        "bundle_hash": "a500be7c52d59433b3c048913f552ff02fbdfa3e64ce3bed4c5c0e138d0e27dc",
         "proposed_decision": "ABSTAIN",
         "assurance": {
           "proposed_decision": "ABSTAIN",
@@ -3789,7 +3790,7 @@ export const DEMO_FIXTURE: DemoFixture = {
         "calibration_status": "UNCALIBRATED",
         "replay": {
           "deterministic": true,
-          "input_hash": "3511ad46222dcd978c78ba31533b84d1cf676f2036d70b61aad9ed5da3e38003",
+          "input_hash": "51ab8cd8916095d5fe0e29aa2a947db1fe937d034d4019a3fa523722ac72de85",
           "output_hash": "2d92add85c74c6518d8c604983882ffd44cd1cccf4330a406604c77333f60d03",
           "component_versions": {
             "rules": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
@@ -3800,6 +3801,7 @@ export const DEMO_FIXTURE: DemoFixture = {
             "calibration": "UNCALIBRATED:v1",
             "assurance_policy": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
             "assurance_runtime": "assurance-runtime:v0.4",
+            "replay": "verified-claims/v1",
             "evidence_verifier": "exact-page-quote:v2",
             "agent_review": "analyst-critic-verifier:v1",
             "prompt": "mock-narrative-v2",
@@ -3807,7 +3809,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           }
         },
         "certificate_version": "decision-certificate-v0.4",
-        "certificate_hash": "bf3bbdd2c3c46453e22e6eb06b2a324bf2b586456406c9b40e43e76dd9308f21"
+        "certificate_hash": "a500be7c52d59433b3c048913f552ff02fbdfa3e64ce3bed4c5c0e138d0e27dc"
       }
     },
     "assurance": {
@@ -3967,14 +3969,14 @@ export const DEMO_FIXTURE: DemoFixture = {
       }
     ],
     "decision_certificate": {
-      "bundle_id": "bundle_bf3bbdd2c3c46453e22e",
+      "bundle_id": "bundle_a500be7c52d59433b3c0",
       "organization_id": "local",
       "entity_id": "Northstar Components (Synthetic)",
-      "created_at": "2026-12-12T02:45:51.779270+00:00",
+      "created_at": "2026-12-26T17:00:30.907766+00:00",
       "document_hashes": {
         "Annual Report": "4b04f86ed1c1757d9f6b5a73a5fd6a12aac55b6d275411faeb032fc4fcba5688"
       },
-      "input_hash": "3511ad46222dcd978c78ba31533b84d1cf676f2036d70b61aad9ed5da3e38003",
+      "input_hash": "51ab8cd8916095d5fe0e29aa2a947db1fe937d034d4019a3fa523722ac72de85",
       "output_hash": "2d92add85c74c6518d8c604983882ffd44cd1cccf4330a406604c77333f60d03",
       "risk_state": {
         "score": 95.0,
@@ -5558,7 +5560,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "summary": "Produced 1 structured result(s)",
           "evidence_ids": [],
           "error": null,
-          "latency_ms": 0
+          "latency_ms": 1
         },
         {
           "step_id": "verification",
@@ -5580,6 +5582,7 @@ export const DEMO_FIXTURE: DemoFixture = {
         "calibration": "UNCALIBRATED:v1",
         "assurance_policy": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
         "assurance_runtime": "assurance-runtime:v0.4",
+        "replay": "verified-claims/v1",
         "evidence_verifier": "exact-page-quote:v2",
         "agent_review": "analyst-critic-verifier:v1",
         "prompt": "mock-narrative-v2",
@@ -5733,7 +5736,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "estimated_cost_usd": 0.0
         }
       ],
-      "bundle_hash": "bf3bbdd2c3c46453e22e6eb06b2a324bf2b586456406c9b40e43e76dd9308f21",
+      "bundle_hash": "a500be7c52d59433b3c048913f552ff02fbdfa3e64ce3bed4c5c0e138d0e27dc",
       "proposed_decision": "ABSTAIN",
       "assurance": {
         "proposed_decision": "ABSTAIN",
@@ -5818,7 +5821,7 @@ export const DEMO_FIXTURE: DemoFixture = {
       "calibration_status": "UNCALIBRATED",
       "replay": {
         "deterministic": true,
-        "input_hash": "3511ad46222dcd978c78ba31533b84d1cf676f2036d70b61aad9ed5da3e38003",
+        "input_hash": "51ab8cd8916095d5fe0e29aa2a947db1fe937d034d4019a3fa523722ac72de85",
         "output_hash": "2d92add85c74c6518d8c604983882ffd44cd1cccf4330a406604c77333f60d03",
         "component_versions": {
           "rules": "64a92069682b8af5042bf05fb1d04be09c3d39b37dfbd6fd9ececf0c8a58d7bc",
@@ -5829,6 +5832,7 @@ export const DEMO_FIXTURE: DemoFixture = {
           "calibration": "UNCALIBRATED:v1",
           "assurance_policy": "c0ce6ed4752c53e67f3528de1013a4a6ff4d512b1790cde1c6628b354c8b9053",
           "assurance_runtime": "assurance-runtime:v0.4",
+          "replay": "verified-claims/v1",
           "evidence_verifier": "exact-page-quote:v2",
           "agent_review": "analyst-critic-verifier:v1",
           "prompt": "mock-narrative-v2",
@@ -5836,7 +5840,7 @@ export const DEMO_FIXTURE: DemoFixture = {
         }
       },
       "certificate_version": "decision-certificate-v0.4",
-      "certificate_hash": "bf3bbdd2c3c46453e22e6eb06b2a324bf2b586456406c9b40e43e76dd9308f21"
+      "certificate_hash": "a500be7c52d59433b3c048913f552ff02fbdfa3e64ce3bed4c5c0e138d0e27dc"
     },
     "dimensions": {
       "liquidity": {

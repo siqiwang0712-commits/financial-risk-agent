@@ -4,7 +4,8 @@ Unchanged adverse signals retain their original contributions. A negative
 finding carries the configured dimension base, never an invented zero.
 """
 
-import hashlib
+import json
+import logging
 
 from .banking import SPECS, bank_checks
 from .enterprise.fusion import hierarchical_escalation
@@ -14,10 +15,67 @@ from .regulatory import REG_HASH, regulatory
 from .screening import filing_checks
 from .severity import severity_label
 
-VERSION = (
-    "annual-six/v2:"
-    + hashlib.sha256((PEER_HASH + REG_HASH + MODEL_SHA).encode()).hexdigest()
-)
+VERSION = "annual-six/v3:" + PEER_HASH
+CONTEXT_VERSIONS = {"outlook": MODEL_SHA, "regulatory": REG_HASH}
+
+
+def validate_context(name, result):
+    """Check the contract consumed by JSON, PDF, CSV and the browser."""
+    if result is None:
+        return
+    json.dumps(result, allow_nan=False)
+    if name == "outlook":
+        if (
+            result["model_sha256"] != MODEL_SHA
+            or not 0 <= result["percentile"] <= 100
+            or not 0 <= result["observed"] <= result["total"]
+            or result["reference_n"] <= 0
+            or result["features"].keys() != result["contributions"].keys()
+        ):
+            raise ValueError("Invalid historical rank")
+    elif (
+        result["artifact"] != REG_HASH
+        or not result["rssd"]
+        or not result["period"]
+        or not result["source"]
+        or list(result["metrics"]) != ["BHCAP793", "BHCA7206", "BHCA7205", "BHCA7204"]
+        or any(
+            m["n"] <= 0
+            or not 0 <= m["rank"] <= 1
+            or any(type(m[k]) not in (float, int) for k in ("value", "median"))
+            or (m["prior"] is not None and type(m["prior"]) not in (float, int))
+            for m in result["metrics"].values()
+        )
+    ):
+        raise ValueError("Invalid capital metrics")
+
+
+def attach_context(payload, inputs, unavailable=()):
+    """Only after authorization. Never use an unverified fallback artifact."""
+    screen = payload["annual_screen"]
+    status = {}
+    bank = inputs["entity_type"] == "bank"
+    for name, loader, applicable in (
+        ("outlook", outlook, not bank),
+        ("regulatory", regulatory, bank),
+    ):
+        if not applicable:
+            status[name] = "NOT_APPLICABLE"
+        elif name in unavailable:
+            status[name] = "UNAVAILABLE"
+        else:
+            try:
+                result = loader(inputs, inputs["annual"])
+                validate_context(name, result)
+            except Exception:  # noqa: BLE001 - isolate only these optional readers
+                logging.getLogger(__name__).warning(
+                    "Optional annual context unavailable: %s", name
+                )
+                status[name] = "UNAVAILABLE"
+            else:
+                screen[name] = result
+                status[name] = "AVAILABLE" if result is not None else "NO_MATCH"
+    payload["context_status"] = status
 
 
 def filing_context(filing):
@@ -47,8 +105,8 @@ def prepare_screen(payload, inputs, pipeline):
         "checks": rows,
         "peers": report,
         "admitted": False,
-        "outlook": outlook(inputs, ctx),
-        "regulatory": regulatory(inputs, ctx),
+        "outlook": None,
+        "regulatory": None,
     }
     signals = payload["triggered_rules"]
     triggered = {s["rule_id"] for s in signals}

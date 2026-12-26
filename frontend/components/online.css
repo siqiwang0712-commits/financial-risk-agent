@@ -781,3 +781,13 @@ html:lang(zh) .start h1 {
   .sampleBar .sampleLinks { display:grid;grid-template-columns:1fr 1fr;width:100% }
   .sampleBar .sampleLinks a {justify-content:center}
 }
+
+.decisionTrials { border-top: 1px solid #203e4226; margin-top: 12px }
+.decisionTrials ul { padding: 0; list-style: none; margin: 10px 0 }
+.decisionTrials li { border-top: 1px solid #203e4226; padding: 10px 0 6px; display: flex; gap: 2px 14px; flex-wrap: wrap; justify-content: space-between; font-size: .91rem }
+.decisionTrials li small { flex-basis: 100%; overflow-wrap: anywhere }
+.queueStudy h3 { font-size: 1.35rem; margin: 0 }
+.queueStudy aside .switcher { margin-top: 12px; background: #e8f0f4 }
+.queueStudy .bands { margin: 18px 0 8px; font-variant-numeric: tabular-nums }
+.queueStudy .bands > div { display: grid; grid-template-columns: 5em 1fr 4em; align-items: center; gap: 12px; font-size: .93rem }
+.queueStudy .bands b { text-align: right }

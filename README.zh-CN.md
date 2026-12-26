@@ -2,6 +2,10 @@
 
 # FinRisk v0.5.1
 
+[完整队列研究](research/annual_panel/SELECTION.md) · [复算与故障处理](docs/ANNUAL_ARCHITECTURE.md#verification-loss-and-offline-replay)
+
+展开筛查结论，可查看单项财务证据失去核验时的复算结果。下载记录可离线验证，无需再次调用模型。首页研究区可切换排名模型与复核名额，查看全部 823 家留出企业的结局覆盖情况。
+
 [候选版本变更与验证范围](RELEASE_NOTES_v0.5.1.md) · 线上站点及已保存样例可能仍使用之前的版本。
 
 如果流动资产折减 5%，苹果还能覆盖流动负债吗？首页可直接模拟。输入公司后，可展开[六项核验](docs/ANNUAL_CHECKS.md)查阅原始金额和触发条件。缺少数据时，系统会在条件允许时给出足以判断的上下界，或算出改变结果所需的临界金额。

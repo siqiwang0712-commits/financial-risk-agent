@@ -68,6 +68,11 @@ def verify_structures(value, policy):
     ablation_keys = {'evidence_id', 'score_delta', 'severity_change', 'proposed_decision_change',
                      'final_decision_impact', 'recomputed_proposed_decision',
                      'affected_dimensions', 'affected_claims'}
+    # v0.5.1 archives mirrored the proposal flag into final_decision_impact.
+    # Require one consistent schema throughout each certificate.
+    scoped = bool(ablations and isinstance(ablations[0], Mapping) and 'scope' in ablations[0])
+    if scoped:
+        ablation_keys.add('scope')
     for row, node in zip(ablations, nodes, strict=True):
         if not isinstance(row, Mapping) or set(row) != ablation_keys or row['evidence_id'] != node:
             return False
@@ -77,11 +82,12 @@ def verify_structures(value, policy):
         if row['score_delta'] is not None and not _number(row['score_delta']):
             return False
         if any(type(row[k]) is not bool for k in (
-                'severity_change', 'proposed_decision_change', 'final_decision_impact')):
+                'severity_change', 'proposed_decision_change')):
             return False
         if (row['recomputed_proposed_decision'] not in {'PASS', 'FLAG', 'REVIEW', 'ABSTAIN'}
                 or row['proposed_decision_change'] != (row['recomputed_proposed_decision'] != value['proposed_decision'])
-                or row['final_decision_impact'] != row['proposed_decision_change']
+                or (scoped and (row['scope'] != 'PROPOSAL_ONLY' or row['final_decision_impact'] is not None))
+                or (not scoped and row['final_decision_impact'] is not row['proposed_decision_change'])
                 or not _strings(row['affected_dimensions'], ordered=True)
                 or not _strings(row['affected_claims'], ordered=True)):
             return False

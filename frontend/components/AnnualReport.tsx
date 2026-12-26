@@ -99,6 +99,51 @@ function Downloads({ saved }: { saved: Saved }) {
   );
 }
 
+function DecisionTrials({ report }: { report: Report }) {
+  const { t, zh } = useLanguage();
+  const result = report.assessment.final_sensitivity;
+  if (!result) return null;
+  if (!result.completed)
+    return <p>{t("暂无可用的最终结论复算结果。", "No completed final decision trials.")}</p>;
+  const causes: Record<string, string> = {
+    evidence: t("缺少已核验证据", "Evidence missing"),
+    fragility: t("初判对证据敏感", "Fragile proposal"),
+    fragility_unknown: t("无法评估稳定性", "Stability unknown"),
+    distribution: t("超出参考范围", "Outside reference"),
+    distribution_unknown: t("缺少适用参考", "Reference unavailable"),
+    distribution_warning: t("披露覆盖异常", "Reporting anomaly"),
+    runtime_failure: t("分析环节未完成", "Incomplete analysis"),
+    disagreement: t("分歧过大", "High disagreement"),
+  };
+  return (
+    <details className="decisionTrials">
+      <summary>
+        {t("重新核验后，最终结论改变", "Final decision changed in")}{" "}
+        {result.changes} / {result.completed} {t("次", "trials")}
+      </summary>
+      <p>{t(
+        "每次保留金额，将一项已核验来源改为仅定位，再重跑年报准入和授权。共用同一来源的项目同时变化。此处显示证据依赖，不能推算误判率。",
+        "Each trial keeps amounts fixed and marks one shared source as located only, then reruns screening and authorization. This measures dependence on evidence, not an error rate.",
+      )}</p>
+      {result.not_evaluated > 0 && <p>{t("未完成", "Not evaluated")} · {result.not_evaluated}</p>}
+      <ul>
+        {result.trials.map((row) => (
+          <li key={row.evidence_id}>
+            <span>{row.inputs.map((key) => label(key, zh)).join(" · ")}</span>
+            <b>{row.final_decision ? result.baseline + " → " + row.final_decision : t("未完成", "Incomplete")}</b>
+            <small>
+              {row.periods.join(" / ")}
+              {row.proposed_decision && " · " + t("初判 ", "Proposal ") + row.proposed_decision}
+              {row.admitted === false && t(" · 未满足年报准入条件", " · Annual admission withheld")}
+              {row.blockers?.map((key) => " · " + (causes[key] ?? key))}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 export function AnnualReport({
   saved,
   children,
@@ -216,6 +261,7 @@ export function AnnualReport({
                   ` · ${t("最大分差", "Max change")} ${stability.largest_single_evidence_impact}`}
               </p>
             )}
+            <DecisionTrials report={r} />
             {failed && (
               <p role="alert">
                 {t(

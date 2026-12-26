@@ -51,3 +51,32 @@ test("incomplete or unrelated files never fall back to an example", async () => 
     { error: "Unavailable" },
   );
 });
+
+test("full queues keep unknown labels and the same paired denominator", async () => {
+  const { readFileSync } = await import("node:fs");
+  const data = JSON.parse(readFileSync(new URL("../lib/selection.json", import.meta.url)));
+  for (const model of [data.margin, data.linear]) {
+    assert.equal(model.bands.reduce((n, b) => n + b.n, 0), data.all.n);
+    model.queues.forEach((q, i) => {
+      assert.equal(q.n, data.paired[i].k);
+      assert.equal(q.unknown, q.insufficient + q.ambiguous);
+      assert.equal(q.n, q.events + q.non_events + q.unknown);
+    });
+  }
+  assert.equal(data.margin.queues.at(-1).unknown, 149);
+});
+
+test("saved reports distinguish proposal ablations from authorized decisions", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const slug of ["apple", "microsoft", "home-depot", "jpmorgan"]) {
+    const { assessment: a } = JSON.parse(readFileSync(new URL(
+      "../public/examples/" + slug + ".json", import.meta.url,
+    )));
+    const report = a.final_sensitivity;
+    assert.equal(report.baseline, a.final_decision);
+    assert.equal(report.completed + report.not_evaluated, report.eligible);
+    assert.equal(report.changes, report.trials.filter((x) => x.final_decision !== a.final_decision).length);
+    assert.ok(a.assurance.evidence_fragility.ablations.every((x) =>
+      x.scope === "PROPOSAL_ONLY" && x.final_decision_impact === null));
+  }
+});

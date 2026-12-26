@@ -90,6 +90,23 @@ export type AnnualReport = {
     company: string;
     proposed_decision: string;
     final_decision: string;
+    context_status?: Record<"outlook" | "regulatory", string>;
+    final_sensitivity?: {
+      baseline: string;
+      completed: number;
+      changes: number | null;
+      not_evaluated: number;
+      trials: {
+        evidence_id: string;
+        inputs: string[];
+        periods: string[];
+        admitted?: boolean;
+        proposed_decision?: string;
+        final_decision?: string;
+        final_decision_impact: boolean | null;
+        blockers?: string[];
+      }[];
+    };
     annual_screen?: {
       admitted: boolean;
       outlook?: {

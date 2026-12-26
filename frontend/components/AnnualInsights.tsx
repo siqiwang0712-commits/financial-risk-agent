@@ -1,11 +1,67 @@
 "use client";
 import { useState } from "react";
 import type { AnnualReport } from "../lib/annual.mjs";
+import selection from "../lib/selection.json";
 import results from "../lib/validation.json";
 import { source } from "../lib/project";
 import { useLanguage } from "./Language";
 
 const study = source + "research/annual_panel/README.md";
+
+function ReviewQueue() {
+  const { t } = useLanguage();
+  const [key, choose] = useState<"margin" | "linear">("margin");
+  const [index, setIndex] = useState(3);
+  const model = selection[key];
+  const queue = model.queues[index];
+  const pair = selection.paired[index];
+  const percent = (v: number) => (100 * v).toFixed(1) + "%";
+  return (
+    <section className="validateGrid queueStudy" id="selection">
+      <div>
+        <h3>{t("先排序，再看结果能否核实", "Rank first, then check outcome coverage")}</h3>
+        <p>{t(
+          "对全部留出企业排序。条形长度表示每组中能核实一年后结果的企业占比。",
+          "Rank the entire holdout. Bars show the share of each group with a verified outcome one year later.",
+        )}</p>
+        <div className="switcher" role="group" aria-label={t("排名模型", "Ranking model")}>
+          <button aria-pressed={key === "margin"} onClick={() => choose("margin")}>{t("梯度提升树", "Boosted trees")}</button>
+          <button aria-pressed={key === "linear"} onClick={() => choose("linear")}>{t("逻辑回归", "Logistic regression")}</button>
+        </div>
+        <div className="bands">
+          {model.bands.map((band) => (
+            <div key={band.start}>
+              <span>{band.start}–{band.start + band.n - 1}</span>
+              <div className="labelbar" aria-hidden><i style={{ width: percent(band.coverage) }} /></div>
+              <b>{percent(band.coverage)}</b>
+            </div>
+          ))}
+        </div>
+        <small>{t("按历史模型分数由高到低排列。分组仅用于事后研究。", "Highest scores first. Post-hoc analysis only.")}</small>
+      </div>
+      <aside>
+        <b>{t("选择优先复核的企业数量", "How many issuers can you review?")}</b>
+        <div className="switcher" role="group" aria-label={t("复核名额", "Review budget")}>
+          {model.queues.map(({ n }, i) => (
+            <button key={n} aria-pressed={index === i} onClick={() => setIndex(i)}>{n}</button>
+          ))}
+        </div>
+        <div aria-live="polite">
+          <strong>{queue.unknown} <span>/ {queue.n} {t("未知", "unknown")}</span></strong>
+          <small>{t("确认恶化", "Events")} {queue.events} · {t("确认未恶化", "Non-events")} {queue.non_events}</small>
+          <p>{t("资料不足", "Insufficient data")} {queue.insufficient} · {t("结果不确定", "Ambiguous")} {queue.ambiguous}</p>
+          <details>
+            <summary>{t("未知结果如何影响判断？", "How much could missing outcomes change?")}</summary>
+            <p>{t("将未知全部视为未恶化或全部视为恶化，队列恶化占比范围为 ", "Assigning every unknown to either extreme gives an event share of ")}
+              {queue.precision_bounds.map(percent).join(" – ")}{t("。这不是置信区间。", ". This is not a confidence interval.")}</p>
+            <p>{t("两模型共同选中", "Selected by both models")} {pair.shared} / {pair.k} · {t("恶化家数之差的可能范围（树模型减逻辑回归）", "Possible event difference, trees minus logistic")} [{pair.tree_minus_linear_event_bounds.join(", ")}]</p>
+            <a href={source + "research/annual_panel/SELECTION.md"}>{t("复算方法", "Reproduce the study")} ↗</a>
+          </details>
+        </div>
+      </aside>
+    </section>
+  );
+}
 
 export function Validation() {
   const { t } = useLanguage();
@@ -159,6 +215,7 @@ export function Validation() {
           </details>
         </aside>
       </div>
+      <ReviewQueue />
     </section>
   );
 }
@@ -192,6 +249,16 @@ export function AnnualInsights({ r }: { r: AnnualReport }) {
   const screen = r.assessment.annual_screen;
   const reg = screen?.regulatory,
     forecast = screen?.outlook;
+  const status = r.assessment.context_status;
+  if (status?.outlook === "UNAVAILABLE" || status?.regulatory === "UNAVAILABLE")
+    return (
+      <p className="service" role="status">
+        {status.outlook === "UNAVAILABLE"
+          ? t("历史排名暂不可用。", "Historical rank is unavailable. ")
+          : t("银行监管资本数据暂不可用。", "Regulatory capital data is unavailable. ")}
+        {t("年报筛查已独立完成。", "The filing screen ran independently.")}
+      </p>
+    );
   if (reg)
     return (
       <section className="reg">

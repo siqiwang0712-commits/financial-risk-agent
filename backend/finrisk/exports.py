@@ -111,7 +111,13 @@ def export_response(record, kind):
         checks = {q["metric"]: q for q in record.get("brief", {}).get("checks", [])}
         peers = a.get("annual_screen", {}).get("peers", {}).get("metrics", {})
         screen = a.get("annual_screen", {})
-        context = {}
+        context = {k + "_status": v for k, v in a.get("context_status", {}).items()}
+        if sensitivity := a.get("final_sensitivity"):
+            context.update(
+                verification_loss_trials=sensitivity["completed"],
+                final_decision_changes=sensitivity["changes"],
+                unevaluated_trials=sensitivity["not_evaluated"],
+            )
         if prediction := screen.get("outlook"):
             context["historical_deterioration_percentile"] = prediction["percentile"]
         if reg := screen.get("regulatory"):

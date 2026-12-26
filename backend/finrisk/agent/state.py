@@ -91,5 +91,19 @@ class AgentState:
             raise ValueError(f"cannot transition from terminal state {self.status}")
         self.status = target
 
+    def decision_summary(self) -> dict[str, Any]:
+        """Same projection for persisted snapshots and their offline replay."""
+        return {
+            "risk_severity": self.risk_severity,
+            "risk_trajectory": self.risk_trajectory,
+            "evidence_coverage": self.evidence_coverage,
+            "epistemics": self.epistemics,
+            "decision_trace": self.decision_trace,
+            "proposed_decision": self.proposed_decision,
+            "assurance": self.assurance,
+            "final_decision": self.decision,
+            "decision": self.decision,
+        }
+
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

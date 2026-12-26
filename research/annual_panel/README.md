@@ -1,5 +1,7 @@
 # Twelve-month financial deterioration ranking
 
+[Post-hoc full holdout analysis](SELECTION.md) compares review budgets before filtering to known outcomes.
+
 A fixed, historical experiment on public filings. The unit of the test is one issuer. The target is the repository's five-component composite. A high rank suggests where to look first. It carries no credit, regulatory or investment authority.
 
 [Design before fitting](https://github.com/siqiwang0712-commits/financial-risk-agent/commit/aece212f5d7c4628690c753d506b5963bdc28cc9) · [Prediction snapshot before evaluation](https://github.com/siqiwang0712-commits/financial-risk-agent/commit/328b049b76ec2f04d0f9038cc587b6083b5c3a27) · [Results](results.json) · [Predictions](predictions.csv.gz) · [Labels and outcome accessions](labels.csv.gz)

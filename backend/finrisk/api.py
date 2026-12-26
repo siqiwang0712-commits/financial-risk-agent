@@ -403,17 +403,7 @@ if FastAPI:
         if not generated:
             raise HTTPException(422, "agent did not produce a trusted analysis snapshot")
         frozen_output = dict(generated["frozen_output"])
-        frozen_output["agent"] = {
-            "risk_severity": state.risk_severity,
-            "risk_trajectory": state.risk_trajectory,
-            "evidence_coverage": state.evidence_coverage,
-            "epistemics": state.epistemics,
-            "decision_trace": state.decision_trace,
-            "proposed_decision": state.proposed_decision,
-            "assurance": state.assurance,
-            "final_decision": state.decision,
-            "decision": state.decision,
-        }
+        frozen_output["agent"] = state.decision_summary()
         snapshot = create_snapshot(
             actor.organization_id,
             entity_id,

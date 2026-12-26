@@ -98,7 +98,8 @@ def analyze_fragility(
                 "score_delta": score_delta,
                 "severity_change": severity != baseline_severity,
                 "proposed_decision_change": decision != baseline_decision,
-                "final_decision_impact": decision != baseline_decision,
+                "scope": "PROPOSAL_ONLY",
+                "final_decision_impact": None,
                 "recomputed_proposed_decision": decision,
                 "affected_dimensions": sorted({item.risk_dimension for item in affected}),
                 "affected_claims": sorted(

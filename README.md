@@ -2,6 +2,8 @@
 
 # FinRisk v0.5.1
 
+[Review queues across all 823 holdout issuers](research/annual_panel/SELECTION.md) · [Final decision sensitivity and offline replay](docs/ANNUAL_ARCHITECTURE.md#verification-loss-and-offline-replay)
+
 [Candidate changes and verification scope](RELEASE_NOTES_v0.5.1.md) · The hosted site and saved examples may use an earlier version.
 
 How far could current assets fall before they stop covering current liabilities? Test the [Apple example](frontend/public/examples/apple.pdf) at a 5% haircut. Explore [six financial checks, their evidence and the replay](docs/ANNUAL_CHECKS.md).

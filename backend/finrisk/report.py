@@ -306,6 +306,20 @@ def annual_pdf(record):
         if item["related"]:
             put(item["id"] + " also groups " + ", ".join(item["related"]), 9)
     screen = a.get("annual_screen", {})
+    if sensitivity := a.get("final_sensitivity"):
+        story.append(CondPageBreak(90))
+        put("Evidence sensitivity   /   最终结论敏感性", 15)
+        if sensitivity["completed"]:
+            put(f"Final decision changed in {sensitivity['changes']} of {sensitivity['completed']} completed trials. Each trial downgrades one verified financial source, keeps the amount and repeats authorization.", 9)
+        else:
+            put("No completed verification-loss trials.", 9)
+        if sensitivity["not_evaluated"]:
+            put(f"Unevaluated sources: {sensitivity['not_evaluated']}", 9)
+        put("每次降低一项财务证据的核验等级并重新筛查。结果仅用于敏感性分析，不代表误判率。", 9)
+    for name, status in a.get("context_status", {}).items():
+        if status == "UNAVAILABLE":
+            title = "Historical ranking" if name == "outlook" else "FR Y-9C capital"
+            put(title + " unavailable. The financial screen was calculated independently.", 9)
     if prediction := screen.get("outlook"):
         story.append(CondPageBreak(92))
         put("12-month deterioration rank   /   未来十二个月财务恶化排序", 15)

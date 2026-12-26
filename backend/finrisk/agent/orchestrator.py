@@ -1,22 +1,31 @@
 from __future__ import annotations
 
 import time
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from .. import annual_sensitivity
+from ..annual_decision import (
+    CONTEXT_VERSIONS,
+    attach_context,
+    extend_trace,
+    prepare_screen,
+)
 from ..annual_decision import VERSION as ANNUAL_VERSION
-from ..annual_decision import extend_trace, prepare_screen
 from ..assurance import (
     AssuranceInput,
     FinancialFeatureVector,
     ReportingObservabilityVector,
 )
+from ..assurance.shift import ReferenceProfile
 from ..domain import Evidence
 from ..enterprise.applicability import applicability_report
 from ..enterprise.decision import (
     build_decision_trace,
     canonical_hash,
     create_snapshot,
+    material_decision_payload,
     replay_snapshot,
 )
 from ..enterprise.decision_bundle import build_decision_bundle
@@ -36,6 +45,7 @@ from ..pipeline import FinRiskPipeline
 from ..scoring import aggregate
 from ..severity import severity_label
 from ..tools import build_tool_registry
+from . import frozen
 from .planner import AgentPlanner
 from .reflection import reflect
 from .review import StructuredJudgement, three_role_review
@@ -76,6 +86,15 @@ class FinancialRiskAgent:
         assurance_reference=None,
         *, annual_context=None,
     ) -> AgentState:
+        return self._execute(
+            company, year, current, previous, pages, document, entity_type, source_map,
+            assurance_reference, annual_context,
+        )
+
+    def _execute(
+        self, company, year, current, previous, pages, document, entity_type, source_map,
+        assurance_reference, annual_context, *, packet=None, trial=False, unavailable=(),
+    ) -> AgentState:
         state = AgentState(company, year)
         pages, source_map = pages or {}, source_map or {}
         try:
@@ -105,7 +124,9 @@ class FinancialRiskAgent:
             claims: list = []
             claim_verifications: list = []
             semantic_failed = False
-            if pages:
+            if pages and packet is not None:
+                claims, claim_verifications, semantic_failed = frozen.restore(packet, pages)
+            elif pages:
                 try:
                     extraction = self._call(
                         state, "claims", narrative_evidence=context
@@ -182,6 +203,8 @@ class FinancialRiskAgent:
                     for key, values in source_map.items()
                 },
             }
+            if assurance_reference is not None and annual_context is None:
+                frozen_input["reference_profile"] = asdict(assurance_reference)
             clear_paths = []
             if annual_context is not None:
                 frozen_input["annual"] = annual_context
@@ -231,7 +254,7 @@ class FinancialRiskAgent:
             state.assessment["enterprise_fusion"] = state.fusion
             versions = self.component_versions()
             if annual_context is not None:
-                versions["annual"] = ANNUAL_VERSION
+                versions.update(annual=ANNUAL_VERSION, **CONTEXT_VERSIONS)
             state.decision_trace = build_decision_trace(
                 state.assessment, state.fusion, versions
             )
@@ -376,6 +399,10 @@ class FinancialRiskAgent:
             state.assessment["proposed_decision"] = state.proposed_decision
             state.assessment["assurance"] = state.assurance
             state.assessment["final_decision"] = state.decision
+            # Trials end at the normal authorization boundary. Never launch another
+            # set of trials, load optional models, issue a certificate or persist.
+            if trial:
+                return state
             failure_decision["final_decision"] = state.decision
             state.assessment["failure_state"] = failure_decision
             state.epistemics = epistemic_summary(
@@ -428,8 +455,32 @@ class FinancialRiskAgent:
                     "claim_verification",
                 )
             }
-            llm_logs = getattr(self.provider, "call_logs", [])
-            llm_cost = sum(item.estimated_cost_usd for item in llm_logs)
+            if packet is not None:
+                llm_cost = packet["estimated_cost_usd"]
+            else:
+                llm_cost = sum(
+                    item.estimated_cost_usd for item in getattr(self.provider, "call_logs", [])
+                ) if pages else 0
+            if pages:
+                packet = frozen.freeze(claims, claim_verifications, semantic_failed, llm_cost)
+                frozen_input["disclosure"] = packet
+            if annual_context is not None:
+                def rerun(refs):
+                    return self._execute(
+                        company, year, current, previous, pages, document, entity_type,
+                        refs, None, annual_context, packet=packet, trial=True,
+                    )
+
+                state.assessment["final_sensitivity"] = annual_sensitivity.evaluate(
+                    state, source_map, rerun
+                )
+                attach_context(state.assessment, frozen_input, unavailable)
+                missing = [
+                    key for key, status in state.assessment["context_status"].items()
+                    if status == "UNAVAILABLE"
+                ]
+                if missing:
+                    frozen_input["unavailable_context"] = missing
             numeric_evidence_count = sum(len(values) for values in source_map.values())
             xbrl_executed = any(
                 "xbrl" in str(item.source).lower()
@@ -605,6 +656,7 @@ class FinancialRiskAgent:
             "calibration": "UNCALIBRATED:v1",
             "assurance_policy": self.pipeline.assurance.policy.policy_hash,
             "assurance_runtime": "assurance-runtime:v0.4",
+            "replay": frozen.VERSION,
             "evidence_verifier": VERIFIER_VERSION,
             "agent_review": "analyst-critic-verifier:v1",
             "prompt": getattr(self.provider, "prompt_version", "mock-or-unversioned"),
@@ -612,28 +664,69 @@ class FinancialRiskAgent:
         }
 
     def replay(self, snapshot: AnalysisSnapshot) -> dict:
-        def runner(frozen: dict) -> dict:
-            source_map = {
-                key: [Evidence(**evidence) for evidence in values]
-                for key, values in frozen.get("source_map", {}).items()
-            }
-            state = self.run(
-                frozen["company"],
-                frozen["year"],
-                frozen["current"],
-                frozen.get("previous"),
-                {int(key): value for key, value in frozen.get("pages", {}).items()},
-                frozen.get("document", "Annual Report"),
-                frozen.get("entity_type", "industrial"),
-                source_map,
-                annual_context=frozen.get("annual"),
-            )
-            return state.assessment or {}
-
+        """Re-evaluate frozen inputs only. No live extraction, even on legacy data."""
         versions = self.component_versions()
-        if "annual" in snapshot.frozen_input:
-            versions["annual"] = ANNUAL_VERSION
-        return replay_snapshot(snapshot, runner, versions)
+
+        def unavailable(reason):
+            return {
+                "status": "REPLAY_UNAVAILABLE", "reason": reason,
+                "snapshot_id": snapshot.id, "recomputed_result": None,
+            }
+
+        try:
+            x = dict(snapshot.frozen_input)
+            pages = {int(k): v for k, v in x.get("pages", {}).items()}
+            if len(pages) != len(x.get("pages", {})) or any(
+                type(k) not in (int, str) or str(int(k)) != str(k) for k in x.get("pages", {})
+            ):
+                return unavailable("INVALID_BLOCKS")
+            packet = x.get("disclosure")
+            if pages and not packet:
+                return unavailable("MISSING_FROZEN_DISCLOSURE")
+            # Workspace JSON storage stringifies page keys before persistence.
+            if not any(
+                canonical_hash(material_decision_payload(data)) == snapshot.input_hash
+                for data in (x, {**x, "pages": pages})
+            ) or canonical_hash(material_decision_payload(snapshot.frozen_output)) != snapshot.output_hash:
+                return unavailable("SNAPSHOT_MISMATCH")
+            if "annual" in x:
+                versions.update(annual=ANNUAL_VERSION, **CONTEXT_VERSIONS)
+            # The producer is historical metadata, not an offline dependency.
+            for key in ("model", "prompt"):
+                if key in snapshot.component_versions:
+                    versions[key] = snapshot.component_versions[key]
+
+            def runner(data):
+                refs = {
+                    k: [Evidence(**item) for item in group]
+                    for k, group in data.get("source_map", {}).items()
+                }
+                profile = data.get("reference_profile")
+                state = self._execute(
+                    data["company"], data["year"], data["current"], data.get("previous"),
+                    pages, data["document"], data["entity_type"], refs,
+                    ReferenceProfile(**profile) if profile else None, data.get("annual"),
+                    packet=packet, unavailable=data.get("unavailable_context", ()),
+                )
+                if not state.decision_bundle:
+                    raise ValueError("Replay did not produce a decision")
+                result = dict(state.assessment)
+                if "agent" in snapshot.frozen_output:
+                    result["agent"] = state.decision_summary()
+                if "filing" in snapshot.frozen_output:
+                    # Acquisition metadata is integrity-checked above, never
+                    # fetched again. It does not influence the assessment.
+                    result["filing"] = snapshot.frozen_output["filing"]
+                return result
+
+            result = replay_snapshot(snapshot, runner, versions)
+            if result["status"] == "REPLAYED":
+                result["preserved_metadata"] = [
+                    key for key in ("filing",) if key in snapshot.frozen_output
+                ]
+            return result
+        except (KeyError, ValueError, TypeError, AttributeError, OverflowError):
+            return unavailable("INVALID_REPLAY_MATERIAL")
 
     def run_document(
         self, company: str, year: int, path: Path, document: str

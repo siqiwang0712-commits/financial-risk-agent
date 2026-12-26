@@ -4,11 +4,13 @@ import argparse
 import json
 from pathlib import Path
 
+from finrisk.agent import FinancialRiskAgent
 from finrisk.annual_decision import filing_context
 from finrisk.banking import bank_checks, bank_metrics
 from finrisk.domain import Evidence
 from finrisk.enterprise.decision import canonical_hash, material_decision_payload
 from finrisk.enterprise.decision_bundle import DecisionBundle, verify_decision_bundle
+from finrisk.enterprise.domain import AnalysisSnapshot
 from finrisk.industry import ARTIFACT_HASH, peers
 from finrisk.outlook import outlook
 from finrisk.pipeline import FinRiskPipeline
@@ -34,6 +36,26 @@ def verify(record, certificate):
     for value, field in ((inputs, "input_hash"), (record["assessment"], "output_hash")):
         if canonical_hash(material_decision_payload(value)) != certificate[field]:
             raise ValueError(f"Mismatch in {field}.")
+    # New records include the final, post-admission trials. Rebuild them from the
+    # certificate-bound inputs, including disclosure failures and omitted context.
+    current = "replay" in certificate["component_versions"]
+    if current:
+        snapshot = AnalysisSnapshot(
+            certificate["bundle_id"],
+            certificate["organization_id"],
+            certificate["entity_id"],
+            certificate["input_hash"],
+            certificate["output_hash"],
+            certificate["document_hashes"],
+            certificate["component_versions"],
+            inputs,
+            record["assessment"],
+        )
+        result = FinancialRiskAgent(provider=Excerpts(None)).replay(snapshot)
+        if not result.get("diff", {}).get("match"):
+            raise ValueError("Offline assessment replay failed: " + result["status"])
+        if "checks" not in record.get("brief", {}):
+            raise ValueError("Annual checks missing from report.")
     # Older downloads predate the per-question projection.
     if "checks" in record.get("brief", {}):
         filing = record["filing"]
@@ -69,11 +91,13 @@ def verify(record, certificate):
             or screen["checks"] != checks
             or screen["peers"] != reference
             or (
-                "outlook" in screen
+                not current
+                and "outlook" in screen
                 and screen["outlook"] != outlook(inputs, inputs["annual"])
             )
             or (
-                "regulatory" in screen
+                not current
+                and "regulatory" in screen
                 and screen["regulatory"] != regulatory(inputs, inputs["annual"])
             )
         ):
