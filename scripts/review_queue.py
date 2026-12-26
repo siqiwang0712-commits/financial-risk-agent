@@ -6,7 +6,7 @@ from pathlib import Path
 
 from finrisk.review_plan import allocate
 
-from .verify_online import verify
+from scripts.verify_online import verify
 
 
 def checked(pairs):
@@ -18,7 +18,7 @@ def checked(pairs):
         yield record
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--budget", type=int, required=True)
     parser.add_argument(
@@ -33,3 +33,7 @@ if __name__ == "__main__":
     print(
         json.dumps(allocate(checked(args.pair), args.budget), indent=2, allow_nan=False)
     )
+
+
+if __name__ == "__main__":
+    main()
