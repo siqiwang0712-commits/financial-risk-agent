@@ -6,15 +6,11 @@ import json
 import random
 from pathlib import Path
 
-import matplotlib
 import numpy as np
-from scipy.stats import beta
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 from finrisk.assurance.acquisition import METHODS, AcquisitionPlanner, World
 from finrisk.assurance.evidence_graph import EvidenceGraph, Node
 from finrisk.assurance.risk_control import upper
+from scipy.stats import beta
 
 from .occupancy import value
 
@@ -124,6 +120,11 @@ def simulation():
 
 
 def plot(out):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     plt.rcParams.update(
         {
             "font.size": 8,

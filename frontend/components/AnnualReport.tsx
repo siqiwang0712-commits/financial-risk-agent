@@ -1,5 +1,5 @@
 "use client";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import {
   bytes,
   reportName,
@@ -97,6 +97,56 @@ function Downloads({ saved }: { saved: Saved }) {
       )}
     </div>
   );
+}
+
+function ReviewActions({ report }: { report: Report }) {
+  const { t, zh } = useLanguage();
+  const plan = report.assessment.review_plan;
+  if (!plan) return null;
+  const message = {
+    COMPLETE: t("本轮无需补证", "No additional evidence requested"),
+    CONFLICT: t("先核对冲突金额", "Resolve conflicting amounts first"),
+    RISK: t("优先核对高风险信号", "Review elevated signals first"),
+    EVIDENCE: t("核对原始申报，补齐证据", "Confirm missing filing evidence"),
+    POLICY: plan.reference === "BANK"
+      ? t("银行专项核验仍需行业复核", "Bank-specific checks require sector review")
+      : t("核对授权条件和适用范围", "Review authorization and scope"),
+  }[plan.route];
+  return <div className="reviewActions">
+    <b>{message}</b>
+    {[...plan.conflicts, ...plan.high_priority].length > 0 &&
+      <small>{[...plan.conflicts, ...plan.high_priority].join(" · ")}</small>}
+    {plan.acquisition.map(a => <small key={a.field}>
+      SEC · {a.concept} · {a.status === "VERIFIED" ? t("已与原文核对", "Corroborated")
+        : a.status === "MISMATCH" ? t("来源冲突", "Mismatch") : t("未能补齐", "Unavailable")}
+    </small>)}
+    {plan.tasks.length > 0 && <ol>{plan.tasks.map(a =>
+      <li key={a.field}>{label(a.field, zh)} · {a.checks.join(" / ")}</li>)}</ol>}
+  </div>;
+}
+
+function JointTrials({ report }: { report: Report }) {
+  const { t, zh } = useLanguage();
+  const single = report.assessment.final_sensitivity;
+  const pairs = single?.pairs;
+  const [filter, choose] = useState<"all" | "joint">("joint");
+  if (!single || !pairs || (!pairs.completed && !pairs.not_evaluated)) return null;
+  const names = new Map(single.trials.map(r => [r.evidence_id,
+    r.inputs.map(i => label(i, zh)).join(" / ") + " · " + r.periods.join(", ")]));
+  const joint = !!pairs.joint_only && filter === "joint";
+  return <details className="decisionTrials jointTrials">
+    <summary>{t("双项失效才改变结论", "Changes unique to paired loss")} · {pairs.joint_only ?? "—"} / {pairs.completed}</summary>
+    <p>{t("每次同时降低两项来源的核验等级。在完成的组合中，最终结论改变", "Downgrade two sources together. Changed decisions across completed pairs")} {pairs.changes ?? "—"} / {pairs.completed} · {t("未评估", "Not evaluated")} {pairs.not_evaluated}</p>
+    <p>{t("下方优先显示单独降低任一项均不改变结论的组合。未评估的组合不能视作稳定。", "Joint-only changes require both single trials to leave the decision unchanged. Untested pairs remain unknown.")}</p>
+    {!!pairs.joint_only && <button type="button" onClick={() => choose(joint ? "all" : "joint")}>
+      {joint ? t("查看全部已尝试组合", "Show all attempted pairs") : t("只看联合影响", "Show joint-only changes")}
+    </button>}
+    <ul>{pairs.trials.filter(r => !joint || r.joint_only).map(row =>
+      <li key={row.evidence_ids.join(":")}>
+        <span>{row.evidence_ids.map(id => names.get(id)).join("  +  ")}</span>
+        <b>{row.final_decision ? single.baseline + " → " + row.final_decision : t("未完成", "Incomplete")}</b>
+      </li>)}</ul>
+  </details>;
 }
 
 function DecisionTrials({ report }: { report: Report }) {
@@ -236,8 +286,8 @@ export function AnnualReport({
                         )
                       : !bank && b.checks?.some((q) => q.status === "open")
                         ? t(
-                            "先补齐上方待补证项，再检查下方风险提示。",
-                            "Resolve open checks above and inspect the flags below.",
+                            "待补证项会影响部分核验，已触发的风险提示仍然有效。",
+                            "Open checks do not cancel existing risk alerts.",
                           )
                         : a.assurance.reason_codes.includes(
                               "OUTSIDE_VALIDATED_DISTRIBUTION",
@@ -261,7 +311,9 @@ export function AnnualReport({
                   ` · ${t("最大分差", "Max change")} ${stability.largest_single_evidence_impact}`}
               </p>
             )}
+            <ReviewActions report={r} />
             <DecisionTrials report={r} />
+            <JointTrials report={r} />
             {failed && (
               <p role="alert">
                 {t(

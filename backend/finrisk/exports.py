@@ -118,6 +118,12 @@ def export_response(record, kind):
                 final_decision_changes=sensitivity["changes"],
                 unevaluated_trials=sensitivity["not_evaluated"],
             )
+            if pairs := sensitivity.get("pairs"):
+                context.update(pair_trials=pairs["completed"], pair_changes=pairs["changes"],
+                               joint_only=pairs["joint_only"], pairs_not_evaluated=pairs["not_evaluated"])
+        if plan := a.get("review_plan"):
+            context.update(review_route=plan["route"], next_fields="|".join(x["field"] for x in plan["tasks"]),
+                           recovered_fields="|".join(x["field"] for x in plan["acquisition"] if x["status"] == "VERIFIED"))
         if prediction := screen.get("outlook"):
             context["historical_deterioration_percentile"] = prediction["percentile"]
         if reg := screen.get("regulatory"):

@@ -1,6 +1,6 @@
 # Outcome coverage when analysts rank first
 
-[Source study](README.md) · [Script](selection.py) · [Machine-readable results](selection.json)
+[130-issuer disagreement audit](REVIEW.md) · [Source study](README.md) · [Script](selection.py) · [Machine-readable results](selection.json)
 
 **Review decisions require the full candidate list.** The retrospective model discriminates among the 267 issuers whose outcomes were verified. Verification status is unavailable at the point of review. Here we instead order all 823 test issuers before inspecting their labels. The difference matters most near the top of the queue.
 

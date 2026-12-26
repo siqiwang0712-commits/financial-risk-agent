@@ -14,7 +14,10 @@ from .banking import BANK_SICS
 from .domain import Evidence
 from .inline import inline_index, reconcile
 from .xbrl import (
+    CONCEPTS,
+    INSTANT_ITEMS,
     SEC_ARCHIVES,
+    SEC_BASE,
     SecClient,
     debt_derivations,
     debt_mismatch,
@@ -176,6 +179,118 @@ def _period_facts(gaap, cik, report, period):
         yield v, amounts
 
 
+def recover_checks(client, cik, filing, values, index, bank):
+    """Try at most two missing current-period facts. Never overwrite observations."""
+    from .banking import SPECS
+    from .review_plan import schedule
+    from .screening import evaluate_checks
+
+    if not index or not callable(getattr(client, "get_json", None)):
+        return []
+    period = filing["period"]
+    # Only request a tag if there is an issuer-level inline observation to verify.
+    tags = set()
+    for name, unit, start, end in index:
+        if unit != "USD" or end != period or not name:
+            continue
+        try:
+            if (
+                start
+                and not 350
+                <= (date.fromisoformat(end) - date.fromisoformat(start)).days
+                <= 378
+            ):
+                continue
+        except ValueError:
+            continue
+        tags.add((name, not start))
+
+    attempted = []
+    for _ in range(2):
+        known = {v.line_item: v.value for v, _ in values}
+        if bank:
+            checks = [
+                {
+                    "rule": spec[0],
+                    "missing": [
+                        k
+                        for k in spec[1].split()
+                        if not k.startswith("prior_") and k not in known
+                    ],
+                    "status": "open",
+                }
+                for spec in SPECS
+            ]
+        else:
+            for item, parents in debt_derivations(known).items():
+                known[item] = sum(known[k] for k in parents)
+            checks = evaluate_checks(known)
+        options = {}
+        for q in checks:
+            pending = []
+            for field in q["missing"]:
+                candidates = {
+                    "short_term_debt": ("borrowings", "commercial_paper"),
+                    "total_debt": ("term_debt", "borrowings", "commercial_paper"),
+                }.get(field, (field,))
+                for key in candidates:
+                    aliases = [
+                        tag
+                        for tag in CONCEPTS.get(key, ())
+                        if ("us-gaap:" + tag, key in INSTANT_ITEMS) in tags
+                    ]
+                    if (
+                        key not in known
+                        and len(aliases) == 1
+                        and not any(a["field"] == key for a in attempted)
+                    ):
+                        options[key] = aliases[0]
+                        pending.append(key)
+                        break
+            q["missing"] = pending
+        tasks = schedule(checks, budget=1)
+        if not tasks:
+            break
+        field = tasks[0]["field"]
+        tag = options[field]
+        url = f"{SEC_BASE}/api/xbrl/companyconcept/CIK{cik}/us-gaap/{tag}.json"
+        action = {**tasks[0], "concept": tag, "url": url, "status": "UNAVAILABLE"}
+        attempted.append(action)
+        try:
+            data = client.get_json(url)
+            if (
+                client._normalize_cik(data["cik"]) != cik
+                or data["taxonomy"] != "us-gaap"
+                or data["tag"] != tag
+            ):
+                continue
+            facts = list(_period_facts({tag: data}, cik, filing, period))
+            if len(facts) != 1:
+                continue
+            v, amounts = facts[0]
+            if v.line_item != field or v.restated or len(amounts) != 1:
+                continue
+            key = ("us-gaap:" + tag, "USD", v.period_start, period)
+            match = reconcile(index.get(key, ()), amounts)
+            if not match or not match[1] or match[0] != Decimal(str(v.value)):
+                action["status"] = "MISMATCH"
+                continue
+            values.append((v, amounts))
+            action.update(status="VERIFIED", context=match[1], amount=v.value)
+        except (
+            OSError,
+            RuntimeError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            KeyError,
+            ArithmeticError,
+        ):
+            # Respect upstream backoff. The screen retains unresolved inputs.
+            break
+    return attempted
+
+
 def annual(
     client: SecClient, query, year=None, accession=None, *, progress=lambda _: None
 ):
@@ -292,6 +407,9 @@ def annual(
 
     # A single vintage for prior-year numbers. Never mix comparative and standalone columns.
     values = list(_period_facts(gaap, cik, filing, filing["period"]))
+    acquisition = recover_checks(
+        client, cik, filing, values, index, int(sub.get("sic") or 0) in BANK_SICS
+    )
     comparative = False
     original = {}
     prior_index = {}
@@ -464,4 +582,9 @@ def annual(
         "text_unavailable": not pages,
         "text_locator": "HTML text blocks of 6000 characters, not PDF pages",
     }
+    if acquisition:
+        meta["acquisition"] = acquisition
+        conflicts.extend(
+            f"{fy} {a['field']}" for a in acquisition if a["status"] == "MISMATCH"
+        )
     return sub["name"], fy, figures[fy], figures.get(fy - 1), dict(refs), meta, pages

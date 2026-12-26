@@ -88,6 +88,8 @@ def filing_context(filing):
         "conflicting_facts",
         "html_sha256",
     )
+    if filing.get("acquisition"):
+        keys += ("acquisition",)
     return {key: filing[key] for key in keys}
 
 

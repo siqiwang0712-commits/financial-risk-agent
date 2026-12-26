@@ -2,6 +2,8 @@
 
 # FinRisk v0.5.1
 
+[130 家分歧企业逐家复核](research/annual_panel/REVIEW.md) · [双证据实验、自动补证与批量复核调度](docs/ANNUAL_ARCHITECTURE.md#joint-evidence-loss-and-follow-up)
+
 [完整队列研究](research/annual_panel/SELECTION.md) · [复算与故障处理](docs/ANNUAL_ARCHITECTURE.md#verification-loss-and-offline-replay)
 
 展开筛查结论，可查看单项财务证据失去核验时的复算结果。下载记录可离线验证，无需再次调用模型。首页研究区可切换排名模型与复核名额，查看全部 823 家留出企业的结局覆盖情况。

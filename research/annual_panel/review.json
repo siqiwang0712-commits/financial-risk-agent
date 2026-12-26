@@ -1,0 +1,4876 @@
+{
+  "archives": {
+    "2024q3.zip": "b1823f2d65189f0d5ecbb1968d683c59df762129ae1b23bda0394093a69e0da9",
+    "2024q4.zip": "9a2cbbaf39c94aa642b33d512f4def92b198d3bfd12d2267bcd27abe55b9902d",
+    "2025q1.zip": "4386e7057cc216b6fc729d8f957998acb831d29be7b16f6d8ed0f6b1ab74eba5",
+    "2025q2.zip": "81bf19bdb5606d5ee0164a8de8b7e96d5546170e42e59bcbf95b652ca83ac5d7",
+    "2025q3.zip": "ebe25fa74c3655f4738ed9eb144af3953c3981c80f57d74829fb9ad68b114710",
+    "2025q4.zip": "2b36ac3850c022cf19edd882e31c3c453c7666677b9fdd2e1f7748fdb5768c6e",
+    "2026q1.zip": "d18c01c615da8f5cd46273b0dacaeee5b1163f4089171da0f84153a5f3c362f6",
+    "2026q2.zip": "d7c815395cd420cfbe09b29dbae73a45406c5d0652d5ae1859ae11ea2e22df77",
+    "2026q3.zip": "b6ebdc56b78526a6423f5b99f6e355afcb0510e7264324300ee5f0d3bd1bad21"
+  },
+  "rows": [
+    {
+      "available": "2025-07-29T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 22581133.0,
+          "total_debt": null,
+          "total_liabilities": 5120678.0
+        },
+        {
+          "total_assets": 24866267.0,
+          "total_debt": null,
+          "total_liabilities": 13279960.0
+        }
+      ],
+      "baseline": "0001493152-24-029423",
+      "cik": "0000027093",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001493152-24-036365",
+          "ambiguous_flow": false,
+          "archive": "2024q3.zip",
+          "flows": [
+            [
+              -2193611.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20240731"
+        },
+        {
+          "accession": "0001493152-24-050244",
+          "ambiguous_flow": false,
+          "archive": "2024q4.zip",
+          "flows": [
+            [
+              -4011607.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20241031"
+        }
+      ],
+      "filed": "2024-07-29",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001641172-25-021368",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2025-07-29T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 43145000.0,
+          "total_debt": null,
+          "total_liabilities": 1905000.0
+        },
+        {
+          "total_assets": 46776000.0,
+          "total_debt": null,
+          "total_liabilities": 1211000.0
+        }
+      ],
+      "baseline": "0001437749-25-010246",
+      "cik": "0000061004",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "FALSE",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "evidence": [
+        {
+          "accession": "0001437749-25-017244",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              340000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001437749-25-026961",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              150000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001437749-26-010362",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "two_period_negative_fcf",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001683168-25-007318",
+      "cik": "0000725394",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-09-30",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-09-30T23:59:59Z"
+    },
+    {
+      "available": "2026-03-20T23:59:59Z",
+      "baseline": "0001437749-25-008262",
+      "cik": "0000746210",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-18",
+      "next_annual": "0001437749-26-009237",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-18T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0000772263-25-000003",
+      "cik": "0000772263",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-09-16",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-09-16T23:59:59Z"
+    },
+    {
+      "available": "2025-08-26T23:59:59Z",
+      "baseline": "0001213900-24-061848",
+      "cik": "0000773717",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-07-16",
+      "next_annual": "0001213900-25-080700",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2025-07-16T23:59:59Z"
+    },
+    {
+      "available": "2026-04-15T23:59:59Z",
+      "baseline": "0001185185-25-000257",
+      "cik": "0000802257",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-31",
+      "next_annual": "0001185185-26-001385",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 4601000.0,
+          "total_debt": null,
+          "total_liabilities": 4976000.0
+        },
+        {
+          "total_assets": 10477000.0,
+          "total_debt": null,
+          "total_liabilities": 2840000.0
+        }
+      ],
+      "baseline": "0001437749-25-010818",
+      "cik": "0000803578",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001437749-25-016587",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -2511000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001437749-25-026538",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -4901000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-03",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001437749-26-010500",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-04-03T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001213900-25-054252",
+      "cik": "0000826253",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-06-13",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-06-13T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "baseline": "0001013762-25-003924",
+      "cik": "0000879911",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-28",
+      "next_annual": "0001213900-26-036517",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-28T23:59:59Z"
+    },
+    {
+      "available": "2026-03-27T23:59:59Z",
+      "baseline": "0001091818-25-000017",
+      "cik": "0000894501",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-25",
+      "next_annual": "0001091818-26-000026",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-25T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 1378000.0,
+          "total_debt": null,
+          "total_liabilities": 6267000.0
+        },
+        {
+          "total_assets": 1324000.0,
+          "total_debt": null,
+          "total_liabilities": 7330000.0
+        }
+      ],
+      "baseline": "0001477932-25-002200",
+      "cik": "0000924515",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001477932-25-003835",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -331000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001477932-25-005887",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -500000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001477932-26-001723",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001493152-24-026126",
+      "cik": "0001011060",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-07-03",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2025-07-03T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 23251077.0,
+          "total_debt": null,
+          "total_liabilities": null
+        },
+        {
+          "total_assets": 27200294.0,
+          "total_debt": null,
+          "total_liabilities": null
+        }
+      ],
+      "baseline": "0001641172-25-013018",
+      "cik": "0001066764",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-014338",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -142452.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-024074",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -459908.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-05-30",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-26-014356",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-05-30T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 1189508.0,
+          "total_debt": null,
+          "total_liabilities": 675796.0
+        },
+        {
+          "total_assets": 1845662.0,
+          "total_debt": null,
+          "total_liabilities": 2802221.0
+        }
+      ],
+      "baseline": "0001437749-25-010379",
+      "cik": "0001091596",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "FALSE"
+      },
+      "evidence": [
+        {
+          "accession": "0001437749-25-013653",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              1825.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              229884.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001437749-25-024043",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              264191.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              231551.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-01",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "FALSE"
+      },
+      "next_annual": "0001437749-26-010360",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-04-01T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001654954-25-002948",
+      "cik": "0001101026",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-18",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2026-03-18T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 23222903.0,
+          "total_debt": null,
+          "total_liabilities": 26686146.0
+        },
+        {
+          "total_assets": 1355576.0,
+          "total_debt": null,
+          "total_liabilities": 4225990.0
+        }
+      ],
+      "baseline": "0001641172-25-009520",
+      "cik": "0001119190",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-013874",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -298235.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-023774",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -1427227.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-05-09",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-26-013966",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-05-09T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 4094000.0,
+          "total_debt": null,
+          "total_liabilities": 6268000.0
+        },
+        {
+          "total_assets": 8185000.0,
+          "total_debt": null,
+          "total_liabilities": 1343000.0
+        }
+      ],
+      "baseline": "0001558370-25-004331",
+      "cik": "0001130166",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-010270",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -3247000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-023648",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -4303000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-02",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-26-013669",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-04-02T23:59:59Z"
+    },
+    {
+      "available": "2026-04-15T23:59:59Z",
+      "baseline": "0001641172-25-001720",
+      "cik": "0001178697",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-31",
+      "next_annual": "0001493152-26-016659",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001477932-24-008111",
+      "cik": "0001231339",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-12-16",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2025-12-16T23:59:59Z"
+    },
+    {
+      "available": "2026-03-20T23:59:59Z",
+      "baseline": "0001493152-25-010870",
+      "cik": "0001269026",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-19",
+      "next_annual": "0001493152-26-011924",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-19T23:59:59Z"
+    },
+    {
+      "available": "2026-04-16T23:59:59Z",
+      "baseline": "0001641172-25-003945",
+      "cik": "0001310630",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-04-14",
+      "next_annual": "0001493152-26-016902",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-04-14T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "baseline": "0001558370-25-002705",
+      "cik": "0001346830",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-11",
+      "next_annual": "0001104659-26-037729",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-11T23:59:59Z"
+    },
+    {
+      "available": "2026-03-25T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 18911456.0,
+          "total_debt": null,
+          "total_liabilities": 2423280.0
+        },
+        {
+          "total_assets": 9182421.0,
+          "total_debt": null,
+          "total_liabilities": 10441013.0
+        }
+      ],
+      "baseline": "0001558370-25-004068",
+      "cik": "0001374339",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "TRUE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001558370-25-007255",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -4926866.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001558370-25-011299",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -8781048.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "TRUE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001104659-26-034554",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "2026-03-19T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 19432000.0,
+          "total_debt": null,
+          "total_liabilities": 9967000.0
+        },
+        {
+          "total_assets": 78345000.0,
+          "total_debt": null,
+          "total_liabilities": 7474000.0
+        }
+      ],
+      "baseline": "0001390478-25-000003",
+      "cik": "0001390478",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "FALSE",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001390478-25-000008",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -9070000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001390478-25-000016",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -16400000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-20",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001390478-26-000003",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-20T23:59:59Z"
+    },
+    {
+      "available": "2026-04-15T23:59:59Z",
+      "baseline": "0001641172-25-000608",
+      "cik": "0001392694",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-25",
+      "next_annual": "0001493152-26-016889",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-25T23:59:59Z"
+    },
+    {
+      "available": "2026-03-19T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 177405000.0,
+          "total_debt": null,
+          "total_liabilities": 59265000.0
+        },
+        {
+          "total_assets": 169009000.0,
+          "total_debt": null,
+          "total_liabilities": 32230000.0
+        }
+      ],
+      "baseline": "0000950170-25-042754",
+      "cik": "0001404281",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0000950170-25-071582",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -16060000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001193125-25-180906",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -33773000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-20",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001193125-26-116164",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-03-20T23:59:59Z"
+    },
+    {
+      "available": "2025-12-23T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 2459133.0,
+          "total_debt": null,
+          "total_liabilities": 300782.0
+        },
+        {
+          "total_assets": 1143199.0,
+          "total_debt": null,
+          "total_liabilities": 173932.0
+        }
+      ],
+      "baseline": "0001493152-24-052072",
+      "cik": "0001410738",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001493152-25-006777",
+          "ambiguous_flow": false,
+          "archive": "2025q1.zip",
+          "flows": [
+            [
+              -576181.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20241231"
+        },
+        {
+          "accession": "0001641172-25-010694",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -999219.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250331"
+        }
+      ],
+      "filed": "2024-12-26",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-25-029094",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2025-12-26T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "baseline": "0001641172-25-001238",
+      "cik": "0001413119",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-28",
+      "next_annual": "0001493152-26-013630",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-28T23:59:59Z"
+    },
+    {
+      "available": "2026-03-02T23:59:59Z",
+      "baseline": "0001493152-25-008383",
+      "cik": "0001419554",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-02-26",
+      "next_annual": "0001493152-26-008564",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-02-26T23:59:59Z"
+    },
+    {
+      "available": "2026-04-10T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 11171203.0,
+          "total_debt": null,
+          "total_liabilities": 1368882.0
+        },
+        {
+          "total_assets": 6621222.0,
+          "total_debt": null,
+          "total_liabilities": 1696033.0
+        }
+      ],
+      "baseline": "0001477932-25-002746",
+      "cik": "0001425627",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001477932-25-005544",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -3313203.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        },
+        {
+          "accession": "0001477932-25-008092",
+          "ambiguous_flow": false,
+          "archive": "2025q4.zip",
+          "flows": [
+            [
+              -5330526.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "3"
+            ],
+            [
+              38172.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "3"
+            ]
+          ],
+          "period": "20250930"
+        }
+      ],
+      "filed": "2025-04-15",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001477932-26-002117",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-04-15T23:59:59Z"
+    },
+    {
+      "available": "2026-03-18T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 4793000.0,
+          "total_debt": null,
+          "total_liabilities": 5046000.0
+        },
+        {
+          "total_assets": 6497177.0,
+          "total_debt": null,
+          "total_liabilities": 2735160.0
+        }
+      ],
+      "baseline": "0001558370-25-004477",
+      "cik": "0001427570",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001558370-25-008031",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -2119000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001558370-25-011594",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -6613000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-04",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001213900-26-029500",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "logistic",
+      "window_end": "2026-04-04T23:59:59Z"
+    },
+    {
+      "available": "2025-10-14T23:59:59Z",
+      "baseline": "0001493152-24-038708",
+      "cik": "0001433551",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-09-30",
+      "next_annual": "0001493152-25-017951",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2025-09-30T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001199835-25-000313",
+      "cik": "0001442492",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-09-15",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-09-15T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001663577-24-000211",
+      "cik": "0001442999",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-07-18",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-07-18T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001410578-25-000309",
+      "cik": "0001454789",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-11",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2026-03-11T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001477932-24-004240",
+      "cik": "0001464865",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-07-16",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-07-16T23:59:59Z"
+    },
+    {
+      "available": "2026-02-25T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 306713.0,
+          "total_debt": null,
+          "total_liabilities": 3143686.0
+        },
+        {
+          "total_assets": 313046.0,
+          "total_debt": null,
+          "total_liabilities": 4869739.0
+        }
+      ],
+      "baseline": "0001903596-25-000341",
+      "cik": "0001497649",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001903596-25-000488",
+          "ambiguous_flow": false,
+          "archive": "2025q4.zip",
+          "flows": [
+            [
+              -99555.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20241231"
+        },
+        {
+          "accession": "0001903596-25-000491",
+          "ambiguous_flow": false,
+          "archive": "2025q4.zip",
+          "flows": [
+            [
+              -266443.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250331"
+        }
+      ],
+      "filed": "2025-07-15",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001903596-26-000052",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-07-15T23:59:59Z"
+    },
+    {
+      "available": "2025-09-03T23:59:59Z",
+      "baseline": "0001641172-25-026351",
+      "cik": "0001498067",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-09-03",
+      "next_annual": "0001641172-25-026370",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "CHECK_TIMING",
+      "side": "trees",
+      "window_end": "2026-09-03T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001437749-25-001816",
+      "cik": "0001499961",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-01-24",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-01-24T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001199835-24-000476",
+      "cik": "0001504239",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-10-29",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2025-10-29T23:59:59Z"
+    },
+    {
+      "available": "2025-09-17T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 132737000.0,
+          "total_debt": null,
+          "total_liabilities": 11734000.0
+        },
+        {
+          "total_assets": 175490000.0,
+          "total_debt": null,
+          "total_liabilities": 13363000.0
+        }
+      ],
+      "baseline": "0001558370-24-012901",
+      "cik": "0001509261",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "FALSE",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001558370-24-014893",
+          "ambiguous_flow": false,
+          "archive": "2024q4.zip",
+          "flows": [
+            [
+              -16014000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20240930"
+        },
+        {
+          "accession": "0001558370-25-000867",
+          "ambiguous_flow": false,
+          "archive": "2025q1.zip",
+          "flows": [
+            [
+              -29680000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20241231"
+        }
+      ],
+      "filed": "2024-09-19",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001104659-25-090848",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2025-09-19T23:59:59Z"
+    },
+    {
+      "available": "2025-09-29T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 72365.0,
+          "total_debt": null,
+          "total_liabilities": 3851424.0
+        },
+        {
+          "total_assets": 19631808.0,
+          "total_debt": null,
+          "total_liabilities": 5725616.0
+        }
+      ],
+      "baseline": "0001493152-24-038815",
+      "cik": "0001517681",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001493152-24-045664",
+          "ambiguous_flow": false,
+          "archive": "2024q4.zip",
+          "flows": [
+            [
+              -235515.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20240930"
+        },
+        {
+          "accession": "0001493152-25-006697",
+          "ambiguous_flow": false,
+          "archive": "2025q1.zip",
+          "flows": [
+            [
+              -241786.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20241231"
+        }
+      ],
+      "filed": "2024-09-30",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-25-016069",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2025-09-30T23:59:59Z"
+    },
+    {
+      "available": "2026-03-12T23:59:59Z",
+      "baseline": "0000950170-25-034820",
+      "cik": "0001527599",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-06",
+      "next_annual": "0001193125-26-104262",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-06T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "baseline": "0000950170-25-030849",
+      "cik": "0001528115",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-03",
+      "next_annual": "0001193125-26-131782",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-03T23:59:59Z"
+    },
+    {
+      "available": "2026-03-26T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 77609.0,
+          "total_debt": null,
+          "total_liabilities": null
+        },
+        {
+          "total_assets": 67309.0,
+          "total_debt": null,
+          "total_liabilities": null
+        }
+      ],
+      "baseline": "0001017386-25-000050",
+      "cik": "0001532383",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001017386-25-000062",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -450.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001017386-25-000095",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -930.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-15",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001017386-26-000019",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-04-15T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0000950170-25-046134",
+      "cik": "0001539029",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-27",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-03-27T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 50562000.0,
+          "total_debt": null,
+          "total_liabilities": 28333000.0
+        },
+        {
+          "total_assets": 47892000.0,
+          "total_debt": null,
+          "total_liabilities": 19564000.0
+        }
+      ],
+      "baseline": "0000950170-25-054278",
+      "cik": "0001541157",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0000950170-25-071563",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -2150000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-023569",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -5406000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-15",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-26-013664",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-04-15T23:59:59Z"
+    },
+    {
+      "available": "2026-01-27T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 1549486.0,
+          "total_debt": null,
+          "total_liabilities": 659956.0
+        },
+        {
+          "total_assets": 1831014.0,
+          "total_debt": null,
+          "total_liabilities": 803299.0
+        }
+      ],
+      "baseline": "0001477932-25-000608",
+      "cik": "0001546853",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "evidence": [
+        {
+          "accession": "0001477932-25-001769",
+          "ambiguous_flow": false,
+          "archive": "2025q1.zip",
+          "flows": [
+            [
+              157268.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250131"
+        },
+        {
+          "accession": "0001477932-25-004591",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              100616.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250430"
+        }
+      ],
+      "filed": "2025-01-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001477932-26-000435",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|two_period_negative_fcf",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-01-31T23:59:59Z"
+    },
+    {
+      "available": "2026-04-15T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 2759185.0,
+          "total_debt": null,
+          "total_liabilities": 21394034.0
+        },
+        {
+          "total_assets": 965694.0,
+          "total_debt": null,
+          "total_liabilities": 16266522.0
+        }
+      ],
+      "baseline": "0001731122-25-000964",
+      "cik": "0001553788",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001731122-25-001134",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -1404399.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        },
+        {
+          "accession": "0001731122-25-001571",
+          "ambiguous_flow": false,
+          "archive": "2025q4.zip",
+          "flows": [
+            [
+              -3828797.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "3"
+            ],
+            null
+          ],
+          "period": "20250930"
+        }
+      ],
+      "filed": "2025-07-11",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001731122-26-000577",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-07-11T23:59:59Z"
+    },
+    {
+      "available": "2026-02-23T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 9890690.0,
+          "total_debt": null,
+          "total_liabilities": null
+        },
+        {
+          "total_assets": 8686067.0,
+          "total_debt": null,
+          "total_liabilities": null
+        }
+      ],
+      "baseline": "0001437749-25-008773",
+      "cik": "0001567900",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001437749-25-017091",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -643730.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001437749-25-026916",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -1693863.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-21",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001437749-26-005114",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-03-21T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001640334-24-001686",
+      "cik": "0001569083",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-11-12",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-11-12T23:59:59Z"
+    },
+    {
+      "available": "2026-03-24T23:59:59Z",
+      "baseline": "0000950170-25-030807",
+      "cik": "0001572616",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-03",
+      "next_annual": "0001193125-26-121793",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-03T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 8118000.0,
+          "total_debt": null,
+          "total_liabilities": 3640000.0
+        },
+        {
+          "total_assets": 8095000.0,
+          "total_debt": null,
+          "total_liabilities": 2673000.0
+        }
+      ],
+      "baseline": "0001641172-25-001932",
+      "cik": "0001574094",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-010935",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -3381000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              2000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-024020",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -5683000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              2000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-01",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001193125-26-131928",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-04-01T23:59:59Z"
+    },
+    {
+      "available": "2025-12-30T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 161084.0,
+          "total_debt": null,
+          "total_liabilities": 5378455.0
+        },
+        {
+          "total_assets": 274628.0,
+          "total_debt": null,
+          "total_liabilities": 6555811.0
+        }
+      ],
+      "baseline": "0001641172-25-009968",
+      "cik": "0001589150",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-011206",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -66379.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20241231"
+        },
+        {
+          "accession": "0001641172-25-012619",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -167609.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250331"
+        }
+      ],
+      "filed": "2025-05-13",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-25-029526",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-05-13T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "baseline": "0001683168-25-001278",
+      "cik": "0001590418",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-02-28",
+      "next_annual": "0001683168-26-002503",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-02-28T23:59:59Z"
+    },
+    {
+      "available": "2026-02-26T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 742403000.0,
+          "total_debt": null,
+          "total_liabilities": 70764000.0
+        },
+        {
+          "total_assets": 899418000.0,
+          "total_debt": null,
+          "total_liabilities": 177251000.0
+        }
+      ],
+      "baseline": "0001590750-25-000004",
+      "cik": "0001590750",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001590750-25-000008",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -92653000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              86000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001590750-25-000012",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -168026000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              128000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-03",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001590750-26-000007",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-03T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001079973-25-000141",
+      "cik": "0001601280",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-01-27",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-01-27T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "baseline": "0001641172-25-000893",
+      "cik": "0001605481",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-27",
+      "next_annual": "0001493152-26-013949",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-27T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001683168-24-004856",
+      "cik": "0001608092",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-07-15",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-07-15T23:59:59Z"
+    },
+    {
+      "available": "2026-03-26T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 65658000.0,
+          "total_debt": null,
+          "total_liabilities": 38271000.0
+        },
+        {
+          "total_assets": 233718000.0,
+          "total_debt": null,
+          "total_liabilities": 64948000.0
+        }
+      ],
+      "baseline": "0001613780-25-000006",
+      "cik": "0001613780",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001613780-25-000011",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -19668000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              10000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001613780-25-000016",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -53573000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              42000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-11",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001628280-26-021504",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-04-11T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "baseline": "0001615219-25-000037",
+      "cik": "0001615219",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-21",
+      "next_annual": "0001193125-26-134897",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-21T23:59:59Z"
+    },
+    {
+      "available": "2026-03-11T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 23789000.0,
+          "total_debt": null,
+          "total_liabilities": 90264000.0
+        },
+        {
+          "total_assets": null,
+          "total_debt": null,
+          "total_liabilities": null
+        }
+      ],
+      "baseline": "0001641172-25-000188",
+      "cik": "0001618835",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "UNKNOWN",
+        "ocf_deterioration": "UNKNOWN",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-010529",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              560000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-023741",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -2359000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              2000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-24",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "UNKNOWN",
+        "ocf_deterioration": "UNKNOWN",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-26-009686",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|income_to_loss|ocf_deterioration|revenue_decline|two_period_negative_fcf",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-24T23:59:59Z"
+    },
+    {
+      "available": "2025-11-25T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 105992.0,
+          "total_debt": null,
+          "total_liabilities": 288105.0
+        },
+        {
+          "total_assets": 803519.0,
+          "total_debt": null,
+          "total_liabilities": 179064.0
+        }
+      ],
+      "baseline": "0001640334-25-000065",
+      "cik": "0001620749",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001640334-25-000274",
+          "ambiguous_flow": false,
+          "archive": "2025q1.zip",
+          "flows": [
+            [
+              -4576.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20241031"
+        },
+        {
+          "accession": "0001640334-25-000371",
+          "ambiguous_flow": false,
+          "archive": "2025q1.zip",
+          "flows": [
+            [
+              -41287.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250131"
+        }
+      ],
+      "filed": "2025-01-13",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001640334-25-002212",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "logistic",
+      "window_end": "2026-01-13T23:59:59Z"
+    },
+    {
+      "available": "2025-10-29T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 586146.0,
+          "total_debt": null,
+          "total_liabilities": null
+        },
+        {
+          "total_assets": 49723.0,
+          "total_debt": null,
+          "total_liabilities": null
+        }
+      ],
+      "baseline": "0001683168-24-007967",
+      "cik": "0001626644",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001683168-24-008756",
+          "ambiguous_flow": false,
+          "archive": "2024q4.zip",
+          "flows": [
+            [
+              -248514.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20241031"
+        },
+        {
+          "accession": "0001683168-25-001617",
+          "ambiguous_flow": false,
+          "archive": "2025q1.zip",
+          "flows": [
+            [
+              -295192.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250131"
+        }
+      ],
+      "filed": "2024-11-13",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001683168-25-007842",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2025-11-13T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001213900-25-001262",
+      "cik": "0001639327",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-01-07",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-01-07T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001493152-24-049828",
+      "cik": "0001643988",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-12-12",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-12-12T23:59:59Z"
+    },
+    {
+      "available": "2026-03-27T23:59:59Z",
+      "baseline": "0001645666-25-000010",
+      "cik": "0001645666",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-25",
+      "next_annual": "0001628280-26-021737",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-25T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 10006215.0,
+          "total_debt": null,
+          "total_liabilities": 17638097.0
+        },
+        {
+          "total_assets": 31823595.0,
+          "total_debt": null,
+          "total_liabilities": 27441824.0
+        }
+      ],
+      "baseline": "0001641172-25-003346",
+      "cik": "0001648087",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-011062",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -546475.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-023267",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -3359662.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-09",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-26-014291",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "logistic",
+      "window_end": "2026-04-09T23:59:59Z"
+    },
+    {
+      "available": "2026-04-27T23:59:59Z",
+      "baseline": "0001477932-25-002769",
+      "cik": "0001651992",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-04-16",
+      "next_annual": "0001477932-26-002564",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-04-16T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001641172-25-007847",
+      "cik": "0001657045",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-04-30",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2026-04-30T23:59:59Z"
+    },
+    {
+      "available": "2026-03-05T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 80860000.0,
+          "total_debt": null,
+          "total_liabilities": 15388000.0
+        },
+        {
+          "total_assets": 50183000.0,
+          "total_debt": null,
+          "total_liabilities": 15240000.0
+        }
+      ],
+      "baseline": "0001558370-25-002402",
+      "cik": "0001661059",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001558370-25-006111",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -12994000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001558370-25-010782",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -35707000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-06",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001104659-26-024137",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-06T23:59:59Z"
+    },
+    {
+      "available": "2025-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 6278215.0,
+          "total_debt": null,
+          "total_liabilities": 2424766.0
+        },
+        {
+          "total_assets": 6345811.0,
+          "total_debt": null,
+          "total_liabilities": 1856209.0
+        }
+      ],
+      "baseline": "0001213900-24-081111",
+      "cik": "0001674227",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001213900-24-086944",
+          "ambiguous_flow": false,
+          "archive": "2024q4.zip",
+          "flows": [
+            [
+              -59482.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20240331"
+        },
+        {
+          "accession": "0001213900-24-087332",
+          "ambiguous_flow": false,
+          "archive": "2024q4.zip",
+          "flows": [
+            [
+              -587253.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20240630"
+        }
+      ],
+      "filed": "2024-09-24",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001213900-25-026169",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2025-09-24T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001213900-24-071547",
+      "cik": "0001679379",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-08-22",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-08-22T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 4452362.0,
+          "total_debt": 0.0,
+          "total_liabilities": 1891996.0
+        },
+        {
+          "total_assets": 3853797.0,
+          "total_debt": null,
+          "total_liabilities": 1593677.0
+        }
+      ],
+      "baseline": "0001654954-25-003612",
+      "cik": "0001681682",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001654954-25-005770",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -1293129.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              17280.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001654954-25-009643",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -2406844.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              17280.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001213900-26-037617",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "2026-03-09T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 45209000.0,
+          "total_debt": 1746000.0,
+          "total_liabilities": 16388000.0
+        },
+        {
+          "total_assets": 53021000.0,
+          "total_debt": 0.0,
+          "total_liabilities": 10505000.0
+        }
+      ],
+      "baseline": "0000950170-25-053945",
+      "cik": "0001683553",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "FALSE",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0000950170-25-064463",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -12727000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0000950170-25-108888",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -21555000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-15",
+      "initial_conditions": {
+        "debt_to_assets_increase": "FALSE",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001193125-26-097558",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "logistic",
+      "window_end": "2026-04-15T23:59:59Z"
+    },
+    {
+      "available": "2026-03-25T23:59:59Z",
+      "baseline": "0001708599-25-000027",
+      "cik": "0001708599",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-24",
+      "next_annual": "0001708599-26-000016",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-24T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 27770000.0,
+          "total_debt": null,
+          "total_liabilities": 16013000.0
+        },
+        {
+          "total_assets": 15860000.0,
+          "total_debt": null,
+          "total_liabilities": 9209000.0
+        }
+      ],
+      "baseline": "0001437749-25-009918",
+      "cik": "0001716621",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001437749-25-016850",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -2338000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              10000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001437749-25-025933",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -4601000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              17000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001437749-26-010549",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "baseline": "0001493152-25-009703",
+      "cik": "0001716947",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-10",
+      "next_annual": "0001493152-26-013633",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-10T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 8599824.0,
+          "total_debt": null,
+          "total_liabilities": 5410980.0
+        },
+        {
+          "total_assets": 11238409.0,
+          "total_debt": 1127937.0,
+          "total_liabilities": 2350102.0
+        }
+      ],
+      "baseline": "0001718939-25-000080",
+      "cik": "0001718939",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001718939-25-000109",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -1540477.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              36930.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001718939-25-000139",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -2096553.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              38834.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001718939-26-000024",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "2026-03-27T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 38338000.0,
+          "total_debt": null,
+          "total_liabilities": 131439000.0
+        },
+        {
+          "total_assets": 44916000.0,
+          "total_debt": 109594000.0,
+          "total_liabilities": 140379000.0
+        }
+      ],
+      "baseline": "0001558370-25-003985",
+      "cik": "0001720893",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001558370-25-007269",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -12043000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001558370-25-011158",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -24618000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              0.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-28",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001104659-26-036214",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-03-28T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001185185-25-000130",
+      "cik": "0001733861",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-02-13",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-02-13T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "baseline": "0001641172-25-000989",
+      "cik": "0001737995",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-27",
+      "next_annual": "0001493152-26-014261",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-27T23:59:59Z"
+    },
+    {
+      "available": "2026-03-16T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 450979000.0,
+          "total_debt": null,
+          "total_liabilities": 42015000.0
+        },
+        {
+          "total_assets": 533430000.0,
+          "total_debt": null,
+          "total_liabilities": 54871000.0
+        }
+      ],
+      "baseline": "0000950170-25-041204",
+      "cik": "0001750284",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0000950170-25-070374",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -43979000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0000950170-25-106565",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -73862000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              0.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-18",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001193125-26-107169",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-03-18T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "baseline": "0001683168-25-001892",
+      "cik": "0001753391",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-26",
+      "next_annual": "0001683168-26-002488",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-26T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "baseline": "0000950170-25-032037",
+      "cik": "0001755237",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-04",
+      "next_annual": "0001193125-26-132193",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-04T23:59:59Z"
+    },
+    {
+      "available": "2026-05-13T23:59:59Z",
+      "baseline": "0001079973-25-000540",
+      "cik": "0001755347",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-31",
+      "next_annual": "0001079973-26-000647",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "2026-03-19T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 8908660.0,
+          "total_debt": null,
+          "total_liabilities": 5041434.0
+        },
+        {
+          "total_assets": 16153921.0,
+          "total_debt": null,
+          "total_liabilities": 2085764.0
+        }
+      ],
+      "baseline": "0001683168-25-001942",
+      "cik": "0001759186",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001683168-25-003565",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -2366167.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001683168-25-006173",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -4762909.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-28",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001683168-26-002026",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-03-28T23:59:59Z"
+    },
+    {
+      "available": "2026-03-19T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 196588000.0,
+          "total_debt": null,
+          "total_liabilities": 19802000.0
+        },
+        {
+          "total_assets": 129717000.0,
+          "total_debt": null,
+          "total_liabilities": 17201000.0
+        }
+      ],
+      "baseline": "0000950170-25-046056",
+      "cik": "0001781174",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0000950170-25-071427",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -19535000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              58000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0000950170-25-108054",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -36145000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              551000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-27",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001193125-26-115123",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-27T23:59:59Z"
+    },
+    {
+      "available": "2026-03-27T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 17129.0,
+          "total_debt": null,
+          "total_liabilities": 692505.0
+        },
+        {
+          "total_assets": 22140.0,
+          "total_debt": null,
+          "total_liabilities": 974539.0
+        }
+      ],
+      "baseline": "0001013762-25-003414",
+      "cik": "0001784058",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001213900-25-042751",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -23528.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001213900-25-075663",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -51895.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-27",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001213900-26-035496",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-03-27T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 34170000.0,
+          "total_debt": null,
+          "total_liabilities": 27055000.0
+        },
+        {
+          "total_assets": 46843000.0,
+          "total_debt": null,
+          "total_liabilities": 38149000.0
+        }
+      ],
+      "baseline": "0000950170-25-047848",
+      "cik": "0001785056",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0000950170-25-074458",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -3545000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0000950170-25-108949",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -5743000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001193125-26-134836",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001641172-25-020035",
+      "cik": "0001794276",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-07-17",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-07-17T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001193125-25-065487",
+      "cik": "0001796129",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-27",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2026-03-27T23:59:59Z"
+    },
+    {
+      "available": "2026-06-01T23:59:59Z",
+      "baseline": "0001641172-25-004819",
+      "cik": "0001799788",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-04-15",
+      "next_annual": "0001493152-26-026651",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-04-15T23:59:59Z"
+    },
+    {
+      "available": "2025-11-06T23:59:59Z",
+      "baseline": "0001801661-24-000100",
+      "cik": "0001801661",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-08-29",
+      "next_annual": "0001801661-25-000050",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2025-08-29T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001640334-25-000716",
+      "cik": "0001803096",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-04-29",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-04-29T23:59:59Z"
+    },
+    {
+      "available": "2026-05-27T23:59:59Z",
+      "baseline": "0001213900-25-040214",
+      "cik": "0001807616",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-05-06",
+      "next_annual": "0001213900-26-061133",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-05-06T23:59:59Z"
+    },
+    {
+      "available": "2026-04-20T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 17152147.0,
+          "total_debt": null,
+          "total_liabilities": 6939854.0
+        },
+        {
+          "total_assets": 9449602.0,
+          "total_debt": null,
+          "total_liabilities": 14486188.0
+        }
+      ],
+      "baseline": "0001641172-25-016194",
+      "cik": "0001807887",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-017657",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -1157220.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-024367",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -2192704.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-06-24",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-26-018110",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-06-24T23:59:59Z"
+    },
+    {
+      "available": "2025-09-29T23:59:59Z",
+      "baseline": "0001493152-24-038127",
+      "cik": "0001815974",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-09-25",
+      "next_annual": "0001493152-25-016015",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2025-09-25T23:59:59Z"
+    },
+    {
+      "available": "2026-03-02T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 276148000.0,
+          "total_debt": null,
+          "total_liabilities": 95237000.0
+        },
+        {
+          "total_assets": 349516000.0,
+          "total_debt": null,
+          "total_liabilities": 87778000.0
+        }
+      ],
+      "baseline": "0001628280-25-014318",
+      "cik": "0001816581",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001628280-25-024281",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -4879000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              552000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001628280-25-039599",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -6188000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              1441000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-21",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001628280-26-013313",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-21T23:59:59Z"
+    },
+    {
+      "available": "2026-03-18T23:59:59Z",
+      "baseline": "0001437749-25-004906",
+      "cik": "0001818644",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-02-24",
+      "next_annual": "0001437749-26-008858",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-02-24T23:59:59Z"
+    },
+    {
+      "available": "2026-02-27T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 1203465000.0,
+          "total_debt": null,
+          "total_liabilities": 291102000.0
+        },
+        {
+          "total_assets": 1795069000.0,
+          "total_debt": null,
+          "total_liabilities": 385356000.0
+        }
+      ],
+      "baseline": "0001819848-25-000196",
+      "cik": "0001819848",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001819848-25-000338",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -110970000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            [
+              14952000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "1"
+            ]
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001819848-25-000499",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -217533000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            [
+              27089000.0,
+              "PaymentsToAcquirePropertyPlantAndEquipment",
+              "2"
+            ]
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-02-27",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "next_annual": "0001819848-26-000160",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2026-02-27T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001829126-24-006645",
+      "cik": "0001823882",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-10-04",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-10-04T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 9592697.0,
+          "total_debt": null,
+          "total_liabilities": 5243003.0
+        },
+        {
+          "total_assets": 11360858.0,
+          "total_debt": null,
+          "total_liabilities": 7455689.0
+        }
+      ],
+      "baseline": "0001654954-25-004315",
+      "cik": "0001825452",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001654954-25-005773",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -145049.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001654954-25-009569",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -575164.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-16",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001654954-26-003083",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-04-16T23:59:59Z"
+    },
+    {
+      "available": "2026-04-13T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 128019463.0,
+          "total_debt": null,
+          "total_liabilities": 3433798.0
+        },
+        {
+          "total_assets": 140637048.0,
+          "total_debt": null,
+          "total_liabilities": 3243571.0
+        }
+      ],
+      "baseline": "0001213900-25-086651",
+      "cik": "0001826660",
+      "conditional": "NON_EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "FALSE",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "evidence": [
+        {
+          "accession": "0001213900-25-097262",
+          "ambiguous_flow": false,
+          "archive": "2025q4.zip",
+          "flows": [
+            [
+              2039728.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001213900-25-097613",
+          "ambiguous_flow": false,
+          "archive": "2025q4.zip",
+          "flows": [
+            [
+              4676400.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-09-11",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001213900-26-043017",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "two_period_negative_fcf",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "logistic",
+      "window_end": "2026-09-11T23:59:59Z"
+    },
+    {
+      "available": "2026-03-19T23:59:59Z",
+      "baseline": "0001493152-25-010367",
+      "cik": "0001829247",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-14",
+      "next_annual": "0001493152-26-011644",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-14T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001493152-25-003478",
+      "cik": "0001830696",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-01-24",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2026-01-24T23:59:59Z"
+    },
+    {
+      "available": "2026-03-25T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 12095000.0,
+          "total_debt": null,
+          "total_liabilities": 19346000.0
+        },
+        {
+          "total_assets": 21405000.0,
+          "total_debt": null,
+          "total_liabilities": 27132000.0
+        }
+      ],
+      "baseline": "0001213900-25-026157",
+      "cik": "0001833498",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001213900-25-044076",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -1505000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001213900-25-075125",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -4867000.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-31",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "TRUE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001213900-26-033808",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "2026-03-16T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 44347016.0,
+          "total_debt": null,
+          "total_liabilities": 4769921.0
+        },
+        {
+          "total_assets": 49950245.0,
+          "total_debt": null,
+          "total_liabilities": 6922015.0
+        }
+      ],
+      "baseline": "0000950170-25-040782",
+      "cik": "0001835022",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0000950170-25-069824",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -2828275.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0000950170-25-106934",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -8601571.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-18",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001193125-26-107281",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-18T23:59:59Z"
+    },
+    {
+      "available": "2026-03-10T23:59:59Z",
+      "baseline": "0000950170-25-034188",
+      "cik": "0001835579",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-06",
+      "next_annual": "0001193125-26-099434",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-06T23:59:59Z"
+    },
+    {
+      "available": "2026-03-04T23:59:59Z",
+      "baseline": "0000950170-25-025226",
+      "cik": "0001835597",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-02-24",
+      "next_annual": "0001193125-26-091536",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-02-24T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001841125-25-000017",
+      "cik": "0001841125",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-18",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-03-18T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 6714364.0,
+          "total_debt": null,
+          "total_liabilities": 15616047.0
+        },
+        {
+          "total_assets": 1312166.0,
+          "total_debt": null,
+          "total_liabilities": 7688495.0
+        }
+      ],
+      "baseline": "0001641172-25-002917",
+      "cik": "0001847345",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001641172-25-010316",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -1751528.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001641172-25-023573",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -2891838.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-04-07",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001493152-26-013682",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "trees",
+      "window_end": "2026-04-07T23:59:59Z"
+    },
+    {
+      "available": "2026-03-18T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 8745016.0,
+          "total_debt": null,
+          "total_liabilities": 16215258.0
+        },
+        {
+          "total_assets": 6394723.0,
+          "total_debt": null,
+          "total_liabilities": 18834540.0
+        }
+      ],
+      "baseline": "0001193125-25-066878",
+      "cik": "0001852016",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001193125-25-116721",
+          "ambiguous_flow": false,
+          "archive": "2025q2.zip",
+          "flows": [
+            [
+              -292137.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250331"
+        },
+        {
+          "accession": "0001193125-25-175376",
+          "ambiguous_flow": false,
+          "archive": "2025q3.zip",
+          "flows": [
+            [
+              -612750.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20250630"
+        }
+      ],
+      "filed": "2025-03-28",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001193125-26-114361",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "trees",
+      "window_end": "2026-03-28T23:59:59Z"
+    },
+    {
+      "available": "2026-04-16T23:59:59Z",
+      "baseline": "0001493152-25-009601",
+      "cik": "0001871181",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-10",
+      "next_annual": "0001493152-26-017069",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-10T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001199835-24-000368",
+      "cik": "0001884072",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-08-21",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-08-21T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001885849-24-000015",
+      "cik": "0001885849",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-10-02",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-10-02T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001199835-24-000251",
+      "cik": "0001888740",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-07-16",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2025-07-16T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001477932-24-004612",
+      "cik": "0001892480",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-08-09",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2025-08-09T23:59:59Z"
+    },
+    {
+      "available": "2026-03-31T23:59:59Z",
+      "baseline": "0001641172-25-001183",
+      "cik": "0001904286",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-28",
+      "next_annual": "0001493152-26-014001",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-28T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001477932-25-000026",
+      "cik": "0001909770",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-01-03",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-01-03T23:59:59Z"
+    },
+    {
+      "available": "2024-11-12T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 256.0,
+          "total_debt": null,
+          "total_liabilities": 13957.0
+        },
+        {
+          "total_assets": 1463.0,
+          "total_debt": null,
+          "total_liabilities": 12457.0
+        }
+      ],
+      "baseline": "0001477932-24-006190",
+      "cik": "0001912540",
+      "conditional": "UNKNOWN",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0001477932-24-006277",
+          "ambiguous_flow": false,
+          "archive": "2024q4.zip",
+          "flows": [
+            [
+              -2893.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20230331"
+        },
+        {
+          "accession": "0001477932-24-006279",
+          "ambiguous_flow": false,
+          "archive": "2024q4.zip",
+          "flows": [
+            [
+              -2927.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20230630"
+        }
+      ],
+      "filed": "2024-10-03",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "FALSE",
+        "revenue_decline": "UNKNOWN",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0001477932-24-007002",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase|revenue_decline",
+      "route": "NEED_FACTS",
+      "side": "logistic",
+      "window_end": "2025-10-03T23:59:59Z"
+    },
+    {
+      "available": "2026-04-15T23:59:59Z",
+      "baseline": "0001079973-25-000543",
+      "cik": "0001916558",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-31",
+      "next_annual": "0001079973-26-000479",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-31T23:59:59Z"
+    },
+    {
+      "available": "2026-04-01T23:59:59Z",
+      "baseline": "0001641172-25-000085",
+      "cik": "0001938046",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-20",
+      "next_annual": "0001493152-26-014478",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "trees",
+      "window_end": "2026-03-20T23:59:59Z"
+    },
+    {
+      "available": "2026-03-30T23:59:59Z",
+      "baseline": "0001641172-25-001314",
+      "cik": "0001946573",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-28",
+      "next_annual": "0001493152-26-013601",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2026-03-28T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001493152-25-009611",
+      "cik": "0001978133",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-03-10",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-03-10T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001213900-25-093259",
+      "cik": "0002000640",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-09-30",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "trees",
+      "window_end": "2026-09-30T23:59:59Z"
+    },
+    {
+      "available": "2026-01-09T23:59:59Z",
+      "baseline": "0001213900-24-101777",
+      "cik": "0002003750",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2024-11-25",
+      "next_annual": "0001213900-26-002691",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "LATE",
+      "side": "logistic",
+      "window_end": "2025-11-25T23:59:59Z"
+    },
+    {
+      "available": "",
+      "baseline": "0001640334-25-001754",
+      "cik": "0002033750",
+      "conditional": "UNKNOWN",
+      "evidence": [],
+      "filed": "2025-09-30",
+      "next_annual": "",
+      "original": "INSUFFICIENT_DATA",
+      "remaining": "",
+      "route": "NO_NEXT_FY_IN_ARCHIVE",
+      "side": "logistic",
+      "window_end": "2026-09-30T23:59:59Z"
+    },
+    {
+      "available": "2026-09-22T23:59:59Z",
+      "balance_sheet": [
+        {
+          "total_assets": 111161.0,
+          "total_debt": null,
+          "total_liabilities": 187866.0
+        },
+        {
+          "total_assets": 97296.0,
+          "total_debt": null,
+          "total_liabilities": 229878.0
+        }
+      ],
+      "baseline": "0002057381-25-000022",
+      "cik": "0002057381",
+      "conditional": "EVENT",
+      "conditional_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "TRUE"
+      },
+      "evidence": [
+        {
+          "accession": "0002057381-25-000025",
+          "ambiguous_flow": false,
+          "archive": "2025q4.zip",
+          "flows": [
+            [
+              -69494.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "1"
+            ],
+            null
+          ],
+          "period": "20250930"
+        },
+        {
+          "accession": "0002057381-26-000010",
+          "ambiguous_flow": false,
+          "archive": "2026q1.zip",
+          "flows": [
+            [
+              -60126.0,
+              "NetCashProvidedByUsedInOperatingActivities",
+              "2"
+            ],
+            null
+          ],
+          "period": "20251231"
+        }
+      ],
+      "filed": "2025-09-26",
+      "initial_conditions": {
+        "debt_to_assets_increase": "UNKNOWN",
+        "income_to_loss": "FALSE",
+        "ocf_deterioration": "TRUE",
+        "revenue_decline": "FALSE",
+        "two_period_negative_fcf": "UNKNOWN"
+      },
+      "next_annual": "0002057381-26-000021",
+      "original": "REQUIRES_HUMAN_REVIEW",
+      "remaining": "debt_to_assets_increase",
+      "route": "CHECK_ASSUMPTIONS",
+      "side": "logistic",
+      "window_end": "2026-09-26T23:59:59Z"
+    }
+  ],
+  "summary": {
+    "conditional": {
+      "logistic": {
+        "EVENT": 5,
+        "NON_EVENT": 1,
+        "UNKNOWN": 57
+      },
+      "trees": {
+        "EVENT": 13,
+        "UNKNOWN": 54
+      }
+    },
+    "conditional_bounds": [
+      -51,
+      60
+    ],
+    "n": 130,
+    "original_bounds": [
+      -65,
+      65
+    ],
+    "routes": {
+      "CHECK_ASSUMPTIONS": 19,
+      "CHECK_TIMING": 1,
+      "LATE": 41,
+      "NEED_FACTS": 34,
+      "NO_NEXT_FY_IN_ARCHIVE": 35
+    },
+    "scope": "POST_HOC_SIGN_AND_LIABILITY_BOUNDS"
+  }
+}

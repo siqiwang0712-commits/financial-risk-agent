@@ -44,7 +44,7 @@ def facts(rows, period):
     return {k: v for k, v in values.items() if v is not None}
 
 
-def records(path):
+def records(path, *, issuers=None):
     with zipfile.ZipFile(path) as archive:
         with archive.open("sub.txt") as sub:
             filings = {
@@ -56,6 +56,7 @@ def records(path):
                 )
                 if r["form"] in ("10-Q", "10-K")
                 and r["cik"].isdigit()
+                and (issuers is None or r["cik"].zfill(10) in issuers)
                 and r["period"].isdigit()
                 and r["fy"].isdigit()
             }
@@ -92,7 +93,8 @@ def records(path):
         period = s["period"]
         filed = date.fromisoformat(s["filed"]).isoformat()
         available = max(_accepted(s["accepted"] or s["filed"]), filed + "T23:59:59Z")
-        ocf, capex = (_select_reported_duration_fact(rows, k, period)[0] for k in FLOWS)
+        flows = [_select_reported_duration_fact(rows, k, period) for k in FLOWS]
+        ocf, capex = (v for v, _ in flows)
         item = {
             "ticker": s["cik"].zfill(10),
             "accession": s["adsh"],
@@ -114,6 +116,25 @@ def records(path):
                 observation_id=s["adsh"],
                 facts=facts(rows, period),
                 previous=facts(rows, prev),
+            )
+        if issuers is not None:
+            item["archive"] = path.name
+            item["period"] = period
+            item["flows"] = [
+                [amount, proof["concept"], proof["qtrs"]] if proof else None
+                for amount, proof in flows
+            ]
+            # Never infer a sign from disagreeing observations of the same concept.
+            item["ambiguous_flow"] = any(
+                proof
+                and any(
+                    r["tag"] == proof["concept"]
+                    and r["qtrs"] == proof["qtrs"]
+                    and r["ddate"] == period
+                    and float(r["value"]) != amount
+                    for r in rows
+                )
+                for amount, proof in flows
             )
         yield item
 

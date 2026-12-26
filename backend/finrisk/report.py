@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from textwrap import wrap
 
 from .domain import Assessment
 
@@ -79,135 +78,29 @@ def export_pdf(a: Assessment, path: str | Path, decision: dict | None = None) ->
 
 
 def render_pdf(lines, target, title):
-    try:
-        from reportlab.lib.pagesizes import A4
-        from reportlab.pdfgen import canvas
-    except ImportError as exc:
-        raise RuntimeError("PDF export requires reportlab.") from exc
-    c = canvas.Canvas(target, pagesize=A4)
-    w, h = A4
-    y = h - 50
-    page = 1
-    c.setTitle(title)
-    c.setAuthor("FinRisk-Agent")
+    from .pdf_layout import Report
 
-    def footer():
-        c.setFont("Helvetica", 7)
-        c.setFillColorRGB(0.35, 0.35, 0.35)
-        c.drawRightString(w - 40, 25, f"FinRisk-Agent | Page {page}")
-        c.setFillColorRGB(0, 0, 0)
-
-    for raw in lines:
-        safe = raw.replace("—", "-").replace("–", "-")
-        chunks = wrap(
-            safe, width=92, break_long_words=True, break_on_hyphens=False
-        ) or [""]
-        for line in chunks:
-            if y < 48:
-                footer()
-                c.showPage()
-                page += 1
-                y = h - 50
-            c.setFont("Helvetica-Bold" if line.isupper() else "Helvetica", 9)
-            c.drawString(40, y, line)
-            y -= 12
-    footer()
-    c.save()
+    doc = Report(title, "FINRISK     /     MANAGEMENT REPORT", "FinRisk-Agent")
+    for line in lines:
+        doc.put(line, 10 if line.isupper() else 9)
+    data = doc.finish()
+    if hasattr(target, "write"):
+        target.write(data)
+    else:
+        Path(target).write_bytes(data)
 
 
 def annual_pdf(record):
     """Render the same verified record used by the browser, including source locators."""
-    from io import BytesIO
-    from xml.sax.saxutils import escape
+    from .pdf_layout import Report
 
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import ParagraphStyle
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
-    from reportlab.platypus import (
-        CondPageBreak,
-        Paragraph,
-        SimpleDocTemplate,
-        Table,
-        TableStyle,
-    )
-
-    pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
-    buf = BytesIO()
     a, f, c = record["assessment"], record["filing"], record["certificate"]
-    doc = SimpleDocTemplate(
-        buf,
-        pagesize=A4,
-        leftMargin=40,
-        rightMargin=40,
-        topMargin=58,
-        bottomMargin=50,
-        title=a["company"] + " | Annual financial review",
-        author="FinRisk",
+    doc = Report(
+        a["company"] + " | Annual financial review",
+        "FINRISK     /     ANNUAL FINANCIAL REVIEW      " + f["period"],
+        f["accession"] + "   /   " + c["created_at"][:10],
     )
-    green = colors.HexColor("#123e32")
-    story = []
-
-    def para(s, size=10, *, keep=True):
-        cjk = any(ord(ch) > 0x3000 for ch in str(s))
-        return Paragraph(
-            escape(str(s)),
-            ParagraphStyle(
-                "report",
-                fontName="STSong-Light"
-                if cjk
-                else "Times-Bold"
-                if size > 12
-                else "Helvetica",
-                wordWrap="CJK" if cjk else None,
-                fontSize=size,
-                leading=size * 1.3,
-                textColor=green,
-                spaceBefore=8 if size > 12 else 0,
-                spaceAfter=5,
-                keepWithNext=size > 12 and keep,
-            ),
-        )
-
-    def put(s, size=10):
-        story.append(para(s, size))
-
-    def table(rows, width):
-        style = TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), green),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                (
-                    "ROWBACKGROUNDS",
-                    (0, 1),
-                    (-1, -1),
-                    [colors.HexColor("#edf3ef"), colors.white],
-                ),
-                ("TOPPADDING", (0, 0), (-1, -1), 3),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
-            ]
-        )
-        story.append(
-            Table(
-                [rows[0]] + [[para(x, 8) for x in row] for row in rows[1:]],
-                colWidths=width,
-                repeatRows=1,
-                style=style,
-            )
-        )
-
-    def frame(canvas, doc):
-        canvas.setFillColor(green)
-        canvas.setFont("Helvetica-Bold", 9)
-        canvas.drawString(46, 810, "FINRISK     /     ANNUAL FINANCIAL REVIEW")
-        canvas.drawRightString(549, 810, f["period"])
-        canvas.setFont("Helvetica", 8)
-        canvas.drawString(46, 28, f["accession"] + "   /   " + c["created_at"][:10])
-        canvas.drawRightString(549, 28, str(doc.page))
-
+    put, table = doc.put, doc.table
     put(a["company"], 23)
     put(
         f"{f['form']}   /   Period ended {f['period']}   /   Decision   {a['final_decision']}"
@@ -239,7 +132,7 @@ def annual_pdf(record):
         f"{summary['coverage']} of {summary['total']} core indicators available. See the appendix for missing inputs.",
         8,
     )
-    story.append(CondPageBreak(200))
+    doc.space(200)
     put("Bank diagnostics   /   银行业专项核验" if bank else "Six financial checks   /   六项财务核验", 15)
     checks = []
     for check in brief.get("checks", []):
@@ -276,7 +169,7 @@ def annual_pdf(record):
                 f"{q['rule']} remains open. It triggers if {field} (magnitude) exceeds USD {q['crossing_usd']:,}.",
                 9,
             )
-    story.append(CondPageBreak(110))
+    doc.space(110)
     put("Financial overview", 15)
     table(
         [
@@ -294,7 +187,7 @@ def annual_pdf(record):
         "Amounts in USD millions. Margin changes in percentage points. Days use average balances when available, otherwise ending balances. A dash indicates missing or non-comparable data.",
         8,
     )
-    story.append(CondPageBreak(150))
+    doc.space(150)
     put("Other findings", 15)
     for item in brief["others"]:
         rule = rules[item["id"]]
@@ -307,7 +200,7 @@ def annual_pdf(record):
             put(item["id"] + " also groups " + ", ".join(item["related"]), 9)
     screen = a.get("annual_screen", {})
     if sensitivity := a.get("final_sensitivity"):
-        story.append(CondPageBreak(90))
+        doc.space(90)
         put("Evidence sensitivity   /   最终结论敏感性", 15)
         if sensitivity["completed"]:
             put(f"Final decision changed in {sensitivity['changes']} of {sensitivity['completed']} completed trials. Each trial downgrades one verified financial source, keeps the amount and repeats authorization.", 9)
@@ -316,17 +209,30 @@ def annual_pdf(record):
         if sensitivity["not_evaluated"]:
             put(f"Unevaluated sources: {sensitivity['not_evaluated']}", 9)
         put("每次降低一项财务证据的核验等级并重新筛查。结果仅用于敏感性分析，不代表误判率。", 9)
+        if pairs := sensitivity.get("pairs"):
+            put(f"Paired loss / 双项联合失效   {pairs['completed']} of {pairs['eligible']} pairs completed. Untested: {pairs['not_evaluated']}.", 9)
+            if pairs["completed"]:
+                put(f"Decision changes: {pairs['changes']}. Changes only when both sources lose verification: {pairs['joint_only']}.", 9)
+    if plan := a.get("review_plan"):
+        put("Next checks   /   复核安排", 15)
+        put(f"Route: {plan['route']}   ·   Open checks: {len(plan['open_checks'])}", 9)
+        for action in plan["acquisition"]:
+            put(f"SEC Company Concept: {action['concept']} / {action['status']}", 9)
+        for task in plan["tasks"]:
+            put(f"Check {task['field']} for " + ", ".join(task["checks"]), 9)
+        if plan["conflicts"] or plan["high_priority"]:
+            put("Resolve first: " + ", ".join(plan["conflicts"] + plan["high_priority"]), 9)
     for name, status in a.get("context_status", {}).items():
         if status == "UNAVAILABLE":
             title = "Historical ranking" if name == "outlook" else "FR Y-9C capital"
             put(title + " unavailable. The financial screen was calculated independently.", 9)
     if prediction := screen.get("outlook"):
-        story.append(CondPageBreak(92))
+        doc.space(92)
         put("12-month deterioration rank   /   未来十二个月财务恶化排序", 15)
         put(f"P{prediction['percentile']:.1f}   ·   {prediction['reference_n']} historical observations   ·   {prediction['observed']}/{prediction['total']} features observed")
         put("历史分位仅供排序，不代表违约概率，不影响筛查结论。 Higher ranks indicate greater relative concern. No probability or decision authority.", 9)
     if reg := screen.get("regulatory"):
-        story.append(CondPageBreak(164))
+        doc.space(164)
         put("FR Y-9C   /   银行控股公司监管资本", 15)
         put(f"FFIEC · RSSD {reg['rssd']} · {reg['period']} · {next(iter(reg['metrics'].values()))['n']} other parents. Descriptive snapshot only.",9)
         table([["Metric", "Code", "Reported", "Prior", "Peer median"]] +
@@ -346,7 +252,7 @@ def annual_pdf(record):
             f"{v['name']}   {v['output'] if v['output'] is not None else '—'}   {v['interpretation']} · {v['applicability']}",
             9,
         )
-    story.append(CondPageBreak(110))
+    doc.space(110)
     put("Disclosure review", 15)
     review = (
         "Saved filing excerpts. No model review was run."
@@ -359,7 +265,7 @@ def annual_pdf(record):
         put(f"Block {d['evidence']['page']} · {d['evidence']['source_text']}", 9)
     for q in record["excerpts"]:
         put(f"Filing · {q['topic']} · block {q['page']}   {q['text']}", 9)
-    story.append(CondPageBreak(120))
+    doc.space(120)
     put("Decision and evidence", 15)
     put(
         f"Proposal {a['proposed_decision']}   /   Final {a['final_decision']}   /   {c['calibration_status']}"
@@ -367,9 +273,9 @@ def annual_pdf(record):
     put(" · ".join(a["assurance"]["reason_codes"]), 8)
     put(f["url"], 8)
     put(c["policy_version"] + "   /   " + c["certificate_hash"], 8)
-    story.append(CondPageBreak(150))
+    doc.space(150)
     # The space check protects the heading while allowing the long table to split.
-    story.append(para("Appendix   /   Calculations", 18, keep=False))
+    put("Appendix   /   Calculations", 18)
     table(
         [["Indicator", "Value", "Formula or limitation"]]
         + [
@@ -396,5 +302,4 @@ def annual_pdf(record):
         ],
         [242, 75, 78, 107],
     )
-    doc.build(story, onFirstPage=frame, onLaterPages=frame)
-    return buf.getvalue()
+    return doc.finish()

@@ -91,7 +91,27 @@ export type AnnualReport = {
     proposed_decision: string;
     final_decision: string;
     context_status?: Record<"outlook" | "regulatory", string>;
+    review_plan?: {
+      route: "CONFLICT" | "RISK" | "EVIDENCE" | "POLICY" | "COMPLETE";
+      conflicts: string[];
+      high_priority: string[];
+      reference?: string;
+      tasks: { field: string; checks: string[] }[];
+      acquisition: {field: string; status: string; concept: string}[];
+    };
     final_sensitivity?: {
+      pairs?: {
+        completed: number;
+        not_evaluated: number;
+        changes: number | null;
+        joint_only: number | null;
+        trials: {
+          evidence_ids: string[];
+          joint_only: boolean | null;
+          final_decision?: string;
+          final_decision_impact: boolean | null;
+        }[];
+      };
       baseline: string;
       completed: number;
       changes: number | null;

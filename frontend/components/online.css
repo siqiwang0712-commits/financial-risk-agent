@@ -791,3 +791,10 @@ html:lang(zh) .start h1 {
 .queueStudy .bands { margin: 18px 0 8px; font-variant-numeric: tabular-nums }
 .queueStudy .bands > div { display: grid; grid-template-columns: 5em 1fr 4em; align-items: center; gap: 12px; font-size: .93rem }
 .queueStudy .bands b { text-align: right }
+
+.reviewActions { border-left: 3px solid currentColor; padding: 3px 0 3px 14px; margin: 16px 0; overflow-wrap: anywhere }
+.reviewActions small { display: block; margin-top: 6px }
+.reviewActions ol { margin: 8px 0 0; padding-left: 20px; font-size: .94rem }
+.jointTrials ul { max-height: 350px; overflow: auto; overscroll-behavior: contain }
+.jointTrials li span { overflow-wrap: anywhere }
+.jointTrials button { border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 6px; padding: 7px 12px; cursor: pointer }

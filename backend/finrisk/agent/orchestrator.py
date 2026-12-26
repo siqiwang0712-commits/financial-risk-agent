@@ -5,7 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from .. import annual_sensitivity
+from .. import annual_sensitivity, review_plan
 from ..annual_decision import (
     CONTEXT_VERSIONS,
     attach_context,
@@ -93,7 +93,7 @@ class FinancialRiskAgent:
 
     def _execute(
         self, company, year, current, previous, pages, document, entity_type, source_map,
-        assurance_reference, annual_context, *, packet=None, trial=False, unavailable=(),
+        assurance_reference, annual_context, *, packet=None, trial=False, unavailable=(), legacy_screen=False,
     ) -> AgentState:
         state = AgentState(company, year)
         pages, source_map = pages or {}, source_map or {}
@@ -255,6 +255,8 @@ class FinancialRiskAgent:
             versions = self.component_versions()
             if annual_context is not None:
                 versions.update(annual=ANNUAL_VERSION, **CONTEXT_VERSIONS)
+                if not legacy_screen:
+                    versions.update(pairs=annual_sensitivity.PAIR_VERSION, scheduling=review_plan.VERSION)
             state.decision_trace = build_decision_trace(
                 state.assessment, state.fusion, versions
             )
@@ -472,8 +474,10 @@ class FinancialRiskAgent:
                     )
 
                 state.assessment["final_sensitivity"] = annual_sensitivity.evaluate(
-                    state, source_map, rerun
+                    state, source_map, rerun, pairs=not legacy_screen
                 )
+                if not legacy_screen:
+                    state.assessment["review_plan"] = review_plan.build(state.assessment, annual_context)
                 attach_context(state.assessment, frozen_input, unavailable)
                 missing = [
                     key for key, status in state.assessment["context_status"].items()
@@ -689,7 +693,10 @@ class FinancialRiskAgent:
                 for data in (x, {**x, "pages": pages})
             ) or canonical_hash(material_decision_payload(snapshot.frozen_output)) != snapshot.output_hash:
                 return unavailable("SNAPSHOT_MISMATCH")
+            legacy_screen = "pairs" not in snapshot.component_versions
             if "annual" in x:
+                if not legacy_screen:
+                    versions.update(pairs=annual_sensitivity.PAIR_VERSION, scheduling=review_plan.VERSION)
                 versions.update(annual=ANNUAL_VERSION, **CONTEXT_VERSIONS)
             # The producer is historical metadata, not an offline dependency.
             for key in ("model", "prompt"):
@@ -706,7 +713,7 @@ class FinancialRiskAgent:
                     data["company"], data["year"], data["current"], data.get("previous"),
                     pages, data["document"], data["entity_type"], refs,
                     ReferenceProfile(**profile) if profile else None, data.get("annual"),
-                    packet=packet, unavailable=data.get("unavailable_context", ()),
+                    packet=packet, legacy_screen=legacy_screen, unavailable=data.get("unavailable_context", ()),
                 )
                 if not state.decision_bundle:
                     raise ValueError("Replay did not produce a decision")

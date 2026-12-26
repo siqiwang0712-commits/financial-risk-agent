@@ -1,0 +1,30 @@
+{
+  "conditional": {
+    "logistic": {
+      "EVENT": 5,
+      "NON_EVENT": 1,
+      "UNKNOWN": 57
+    },
+    "trees": {
+      "EVENT": 13,
+      "UNKNOWN": 54
+    }
+  },
+  "conditional_bounds": [
+    -51,
+    60
+  ],
+  "n": 130,
+  "original_bounds": [
+    -65,
+    65
+  ],
+  "routes": {
+    "CHECK_ASSUMPTIONS": 19,
+    "CHECK_TIMING": 1,
+    "LATE": 41,
+    "NEED_FACTS": 34,
+    "NO_NEXT_FY_IN_ARCHIVE": 35
+  },
+  "scope": "POST_HOC_SIGN_AND_LIABILITY_BOUNDS"
+}

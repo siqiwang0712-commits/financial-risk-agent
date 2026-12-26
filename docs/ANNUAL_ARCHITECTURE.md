@@ -56,3 +56,27 @@ A new text snapshot stores a [versioned disclosure record](../backend/finrisk/ag
 The annual policy identity now depends on the peer reference. Model and regulatory artifacts have separate component identities. Both readers run **after** authorization. On failure the affected output is null with status `UNAVAILABLE`, a safe log entry and a report notice. The unavailable component is recorded for deterministic replay even after recovery. `NO_MATCH` covers ordinary missing inputs or unmatched records and `NOT_APPLICABLE` identifies an unused route. The verifier still requires the correct historical artifact for an originally present value. Invalid core peer artifacts remain blocking.
 
 See the [full holdout analysis](../research/annual_panel/SELECTION.md) for the separate question of outcome coverage under review budgets.
+
+## Joint evidence loss and follow-up
+
+[Joint trials](../backend/finrisk/annual_sensitivity.py) consider pairs of distinct verified SEC evidence IDs. Source aliases travel together. Each trial follows normal screening and authorization with both verifications downgraded. A joint-only change requires two unchanged completed single trials and a changed paired decision. No probability or causal inference is implied. We cap single trials at 24 and pairs at 78. Candidates are ordered by the number of single changes, then by decreasing breadth of affected inputs, then by IDs. Counts of unevaluated pairs include capped and failed work. This is a deterministic search, not a random sample. Old downloads lacking the new component keys replay their original single-source algorithm.
+
+[Acquisition](../backend/finrisk/acquire.py) can request up to two US GAAP Company Concept lookups per annual analysis using the existing SEC client, pacing and retry policy. It searches only missing current-period inputs with an inline candidate, recomputing priorities after each lookup. No arbitrary URLs or new model calls are accepted. Reconciliation checks identity, concept, units, accession, period, form, filing date and exact amount against Inline XBRL. An unavailable response cannot supply a value. A mismatch blocks clearance. These are different views of the same issuer disclosure. A verified match is not independent confirmation of the issuer's accuracy. The attempt trail is part of the frozen annual input. Replays never repeat the lookup.
+
+[Scheduling](../backend/finrisk/review_plan.py) enumerates field sets of size at most three, maximizing the number of open checks whose listed gaps are covered, then the number of covered dependencies. Covering gaps does not promise a pass. The queue gives conflicting sources and elevated alerts precedence over routine requests. It ranks cases within a route by elevated alerts, then by observed joint-only changes. The pair count is a diagnostic tie-breaker and can depend on how many inputs were eligible. The queue never changes decisions. Distinct snapshots are kept and repeated exports are deduplicated by input and output digests.
+
+Run a local queue using downloaded report and certificate pairs. The CLI verifies each pair, separates assigned and waiting cases, and reports the number of completed screens. It sends nothing to reviewers.
+
+```sh
+python -m scripts.review_queue --budget 1 \
+  --pair frontend/public/examples/home-depot.json frontend/public/examples/home-depot.certificate.json \
+  --pair frontend/public/examples/jpmorgan.json frontend/public/examples/jpmorgan.certificate.json
+```
+
+## Dependency boundary
+
+Text and annual reports now use the existing PyMuPDF engine with built-in fonts. The runtime, test, PostgreSQL and numerical research environments no longer depend on ReportLab, Matplotlib or Pillow. Strict lock auditing remains enabled. Historical chart rendering has a separate `plots` extra that excludes Pillow through 13.0.0 due to [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). At the time of the change no newer Pillow was published. Chart regeneration therefore remains unavailable in a clean install until a compatible audited version is released. Existing figures and numerical verification remain available.
+
+## Controlled missing-input exercise
+
+With the development dependencies installed, run `python tests/test_joint_review.py` from the repository root to reproduce [the masked-field results](../research/annual_panel/masked.csv). For three reconstructed filings, remove each available input in a fixed nine-field list from Company Facts, keep the inline observation, and compare an unavailable Company Concept response with an exact match. The 26 paired trials comprise 15 REVIEW to PASS, 3 ABSTAIN to PASS, and 8 REVIEW to REVIEW. All eight Home Depot cases retain review. The synthetic supplement is deliberately available and consistent in the second arm. No live recovery rate or accuracy estimate follows from these counts.

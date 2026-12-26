@@ -11,8 +11,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.13"
 dependencies = [
   "fastapi>=0.115", "uvicorn[standard]>=0.30", "pydantic>=2.8",
-  "PyYAML>=6", "PyMuPDF>=1.24", "python-multipart>=0.0.9",
-  "reportlab>=4.2"
+  "PyYAML>=6", "PyMuPDF>=1.24", "python-multipart>=0.0.9"
 ]
 
 [project.optional-dependencies]
@@ -21,7 +20,9 @@ postgres = ["psycopg[binary]>=3.2", "psycopg-pool>=3.2"]
 # E4-R is an offline retrospective study. Its tabular baselines need a numeric stack the
 # product runtime deliberately does not ship, so it is an optional extra: the shipped
 # service keeps a minimal dependency surface and E4-R stays reproducible on demand.
-research = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4", "matplotlib>=3.8"]
+research = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4"]
+# Historical chart regeneration only. Never installed by the service or numerical replay.
+plots = ["matplotlib>=3.8", "Pillow>13.0.0"]
 
 [tool.setuptools.packages.find]
 where = ["backend"]

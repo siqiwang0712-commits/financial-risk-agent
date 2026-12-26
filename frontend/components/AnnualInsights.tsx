@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { AnnualReport } from "../lib/annual.mjs";
+import review from "../lib/review.json";
 import selection from "../lib/selection.json";
 import results from "../lib/validation.json";
 import { source } from "../lib/project";
@@ -55,6 +56,13 @@ function ReviewQueue() {
             <p>{t("将未知全部视为未恶化或全部视为恶化，队列恶化占比范围为 ", "Assigning every unknown to either extreme gives an event share of ")}
               {queue.precision_bounds.map(percent).join(" – ")}{t("。这不是置信区间。", ". This is not a confidence interval.")}</p>
             <p>{t("两模型共同选中", "Selected by both models")} {pair.shared} / {pair.k} · {t("恶化家数之差的可能范围（树模型减逻辑回归）", "Possible event difference, trees minus logistic")} [{pair.tree_minus_linear_event_bounds.join(", ")}]</p>
+            {pair.k === 165 && <div className="reviewActions">
+              <b>{t("分歧样本复核", "Disagreement audit")} · {review.n}</b>
+              <p>{review.routes.LATE} {t("家逾期申报", "late filings")} · {review.routes.NO_NEXT_FY_IN_ARCHIVE} {t("家未找到下一财年年报", "without a next-year annual filing in the archive")} · {review.routes.CHECK_TIMING} {t("家同日申报", "same-day filing")}</p>
+              <p>{review.routes.CHECK_ASSUMPTIONS} {t("家在附加假设下可判读", "conditional classifications")} · {review.routes.NEED_FACTS} {t("家仍需补证", "need further evidence")}</p>
+              <p>{t("附加假设下，命中差值范围", "Conditional difference")} [{review.conditional_bounds.join(", ")}] · {t("原标签未变，无法确定模型优劣。", "Original labels unchanged. Neither model is established as superior.")}</p>
+              <a href={source + "research/annual_panel/REVIEW.md"}>{t("逐家复核记录与假设", "Issuer-level records and assumptions")} ↗</a>
+            </div>}
             <a href={source + "research/annual_panel/SELECTION.md"}>{t("复算方法", "Reproduce the study")} ↗</a>
           </details>
         </div>
