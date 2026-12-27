@@ -2,6 +2,8 @@
 
 # FinRisk v0.5.1
 
+[生产验证、203 家在线试跑与 26 家定向复核](research/annual_panel/EXTENSION.md) · [生产数据库与独立核验操作](docs/ANNUAL_ARCHITECTURE.md#hosted-validation)
+
 [前瞻验证、真实补证试跑与 31 家企业复核](research/annual_panel/PROSPECTIVE.md) · [持久化与独立核验](docs/ANNUAL_ARCHITECTURE.md#prospective-recovery-operations)
 
 [补证策略学习、53 家企业复核与 43 份年报对照](research/annual_panel/FOLLOWUP.md) · [在线学习与存储](docs/ANNUAL_ARCHITECTURE.md#learning-from-verified-recovery)

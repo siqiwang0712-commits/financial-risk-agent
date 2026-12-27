@@ -2,6 +2,8 @@
 
 # FinRisk v0.5.1
 
+[Hosted validation, 203 live requests and 26 follow-ups](research/annual_panel/EXTENSION.md) · [Hosted operator guide](docs/ANNUAL_ARCHITECTURE.md#hosted-validation)
+
 [Prospective recovery and 31-issuer follow-up](research/annual_panel/PROSPECTIVE.md) · [Operator guide](docs/ANNUAL_ARCHITECTURE.md#prospective-recovery-operations)
 
 [Learning request priorities and checking 53 issuers](research/annual_panel/FOLLOWUP.md) · [Online learning and storage](docs/ANNUAL_ARCHITECTURE.md#learning-from-verified-recovery)

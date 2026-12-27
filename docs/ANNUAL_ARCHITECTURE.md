@@ -122,3 +122,24 @@ python -m finrisk.recovery_validation --adjudicate "$CERTIFICATE_HASH" "$VERDICT
 Supported verdicts are `SUPPORTED` and `UNSAFE`. The first judgment is immutable through the CLI. An unsafe verdict suspends learned ordering and the supplemental statement route for subsequent sessions. The operator report counts the first eligible filing per issuer for comparison, exposes unfinished reservations and keeps both withholding decisions separate. The first 300 distinct issuer clearances in each evaluation arm require independent adjudication. Under independent Bernoulli sampling and zero errors, the one-sided 95% upper bound per arm is approximately 0.994%. No bound is reported early. `WINDOW_MET` is a diagnostic milestone. It cannot change authorization rules, certify superiority or establish E5 readiness. Check changed orders and selection bias before making any comparison.
 
 See the [pilot, validation limits and unresolved issuers](../research/annual_panel/PROSPECTIVE.md).
+
+### Hosted validation
+
+Vercel requires a dedicated sensitive `FINRISK_RECOVERY_DSN`. The production and protected v0.5.1 preview targets use different Neon branches created before enrollment. Use a clean branch for any new experiment. Never fork a live evaluation ledger into a test environment. Each connection checks the database environment, protocol and grants before touching observations, with TLS hostname verification and bundled trust roots. Missing or incorrect credentials suspend the adaptive routes. The primary annual report still runs. Hosted workers never use the enterprise database or a temporary SQLite file.
+
+To reproduce provisioning, create a dedicated PostgreSQL database per environment. Have its owner execute the statements from `finrisk.recovery_store.bootstrap("preview")` or `bootstrap("production")` in order. Create two read-only login roles with SELECT on the public tables and no schema creation rights. Apply `finrisk.recovery_store.grants()` to allow only the required inserts. Deploy only the `recovery_ingest` connection to the web service. The `recovery_reviewer` credential belongs in a separate operator environment. Do not give its connection string to the runtime or client.
+
+A GET to `/api/online?recovery=1` returns READY only after an idempotent revision receipt is committed and read back on a fresh connection. The result is cached for up to five minutes per process. It does not count as a trial. A 503 indicates that readiness has not been established. Check the pinned runtime, role, branch and TLS configuration before routing traffic.
+
+Set `FINRISK_RECOVERY_REVIEW_DSN` in the operator's secret manager. The commands below require the matching branch and role. Review the first eligible filing per issuer, both groups independently, without replacing a pending case. One unsafe result anywhere suspends the adaptive routes. Verify the filing and its evidence independently before entering a verdict. Review references must be unique. Do not use the system's own output as an external verdict.
+
+```sh
+python -m finrisk.recovery_validation --environment production
+python -m finrisk.recovery_validation --environment production --queue
+python -m finrisk.recovery_validation --environment production --pending
+python -m finrisk.recovery_validation --environment production --adjudicate "$CERTIFICATE_HASH" "$VERDICT" "$REVIEW_REFERENCE"
+```
+
+The queue gives the next pending cases within the two fixed windows. The report shows remaining clearances and outstanding reviews separately. Each hosted PASS stores a limited evidence packet with public filing identifiers and URLs, checksums and acquisition fields in the same transaction as the result. Preserve the separate downloaded certificate for matching by hash. Full reports, client search terms, account identity, IP addresses, contact details and model keys are excluded from the journal.
+
+See the [isolated live exercise and follow-ups](../research/annual_panel/EXTENSION.md) for scope and limitations.

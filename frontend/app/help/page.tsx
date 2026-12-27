@@ -50,8 +50,8 @@ export default function Help() {
     [
       t("报告保存在哪里？", "Where is my report?"),
       t(
-        "实时报告只保留在当前页面。下载 PDF 阅读结论，下载 CSV 复算指标，技术文件包含分析 JSON 和核验证书。离开或重新加载页面前请先保存。公开站不接收私密文件。",
-        "Live reports stay in the current page. Save the PDF for reading and the CSV for calculations. Technical downloads include the analysis and certificate. Save before navigating away or reloading. The public site does not accept private files.",
+        "完整报告只保留在当前页面。服务端会记录公开申报的补证结果、耗时和决策摘要，供策略评估和独立核验。补证记录不含查询词、密钥或报告正文。下载 PDF 阅读结论，下载 CSV 复算指标，技术文件包含分析 JSON 和核验证书。离开或重新加载页面前请先保存。公开站不接收私密文件。",
+        "Full reports stay on this page. The service logs public filing references, recovery outcomes, latency and decision summaries for evaluation and independent review. The recovery journal excludes search terms, keys and report text. Save the PDF for reading and the CSV for calculations. Technical downloads include the analysis and certificate. Save before navigating away or reloading. The public site does not accept private files.",
       ),
     ],
   ];

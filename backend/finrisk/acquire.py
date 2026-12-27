@@ -622,7 +622,7 @@ def annual(
     meta = {
         "source": "SEC",
         "balance_proof": COMPONENT_PROOF
-        if "long_term_debt" in figures[fy]
+        if "long_term_debt" in figures[fy] and not getattr(learning, "suspended", False)
         else BALANCE_PROOF,
         "cik": cik,
         **filing,

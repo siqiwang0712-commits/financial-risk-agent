@@ -36,16 +36,18 @@ def grants():
     """Add inserts to an existing read-only service role, never operator writes."""
     return [
         "GRANT INSERT ON " + ", ".join(WRITABLE) + " TO recovery_ingest",
+        "GRANT INSERT ON recovery_review_v1 TO recovery_reviewer",
     ]
 
 
-def validate_connection(query, environment):
+def validate_connection(query, environment, *, reviewer=False):
     query("SET LOCAL search_path TO pg_catalog, public")
     identity = query(
         """SELECT environment, protocol, current_user FROM public.recovery_install_v1
         WHERE singleton"""
     ).fetchone()
-    if identity != (environment, PROTOCOL, "recovery_ingest"):
+    role = "recovery_reviewer" if reviewer else "recovery_ingest"
+    if identity != (environment, PROTOCOL, role):
         raise Unavailable("Wrong journal or runtime role")
     # Refuse a writer with operator or destructive permissions.
     permissions = query(
@@ -56,8 +58,9 @@ def validate_connection(query, environment):
         AND relname LIKE 'recovery_%'"""
     ).fetchall()
     allowed = set(WRITABLE) | {"recovery_review_v1", "recovery_install_v1"}
+    writable = ("recovery_review_v1",) if reviewer else WRITABLE
     if {name for name, *_ in permissions} != allowed or any(
-        insert != (name in WRITABLE) or mutable or not read
+        insert != (name in writable) or mutable or not read
         for name, insert, mutable, read in permissions
     ):
         raise Unavailable("Incorrect journal grants")

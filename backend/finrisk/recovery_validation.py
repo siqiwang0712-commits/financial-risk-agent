@@ -49,7 +49,8 @@ class Unavailable(Exception):
 
 
 class Journal:
-    def __init__(self, location, *, postgres=False, deployment=None):
+    def __init__(self, location, *, postgres=False, deployment=None, reviewer=False):
+        self.reviewer = reviewer
         self.deployment = deployment
         self.location = location
         self.postgres = postgres
@@ -90,7 +91,7 @@ class Journal:
             if self.deployment:
                 from .recovery_store import validate_connection
 
-                validate_connection(execute, self.deployment)
+                validate_connection(execute, self.deployment, reviewer=self.reviewer)
             elif not self.ready:
                 for sql in SCHEMA:
                     execute(sql)
@@ -305,6 +306,9 @@ class Journal:
                 unsafe=judgments.count("UNSAFE"),
                 upper_95=(1 - 0.05 ** (1 / WINDOW)) if sufficient else None,
             )
+            if arm != "learn":
+                stats["remaining_clearances"] = WINDOW - len(judgments)
+                stats["pending_reviews"] = len(judgments) - stats["reviewed"]
             arms[arm] = stats
         state = "SUSPENDED" if suspended else "PENDING"
         if not suspended and all(
@@ -336,6 +340,11 @@ def configured():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--environment",
+        choices=("production", "preview"),
+        help="Require the matching hosted reviewer connection",
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--pending", action="store_true")
     group.add_argument(
@@ -348,7 +357,15 @@ def main():
     )
     args = parser.parse_args()
     try:
-        journal = configured()
+        if args.environment:
+            dsn = os.getenv("FINRISK_RECOVERY_REVIEW_DSN", "")
+            if not dsn.startswith(("postgres://", "postgresql://")):
+                raise SystemExit("Set FINRISK_RECOVERY_REVIEW_DSN for the review CLI")
+            journal = Journal(
+                dsn, postgres=True, deployment=args.environment, reviewer=True
+            )
+        else:
+            journal = configured()
         if not journal:
             raise SystemExit("Set FINRISK_RECOVERY_DB or FINRISK_RECOVERY_DSN")
         if args.adjudicate:

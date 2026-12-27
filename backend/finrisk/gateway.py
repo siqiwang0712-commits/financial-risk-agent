@@ -1,4 +1,4 @@
-"""Stateless browser gateway. Only the initiating response carries the report."""
+"""Browser gateway with an optional recovery journal. Only the initiating response carries the report."""
 
 import asyncio
 import base64

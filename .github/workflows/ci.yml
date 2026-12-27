@@ -75,6 +75,8 @@ jobs:
           python -m research.annual_panel.ceiling
           python -m research.annual_panel.residual
           python -m research.annual_panel.pilot
+          python -m research.annual_panel.targeted
+          python -m research.annual_panel.extension
       - name: Replay research-only assurance experiments and filing certificates
         run: python -m research.v050.check
       - name: Verify exposed model frontiers and shadow filing replay

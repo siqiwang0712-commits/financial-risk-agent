@@ -197,12 +197,19 @@ def findings(a, old=None):
 
 
 def analyze(
-    client, company, year=None, provider=None, progress=lambda _: None, *, snapshot=None
+    client,
+    company,
+    year=None,
+    provider=None,
+    progress=lambda _: None,
+    *,
+    snapshot=None,
+    accession=None,
 ):
     progress("Retrieving financial statements")
     learning = online_session(client, read_only=provider is not None)
     name, y, current, prior, refs, f, pages = annual(
-        client, company, year, progress=progress, learning=learning
+        client, company, year, accession=accession, progress=progress, learning=learning
     )
     f["snapshot"] = canonical_hash(
         {
