@@ -1,4 +1,4 @@
-finrisk-agent @ https://github.com/siqiwang0712-commits/financial-risk-agent/archive/bf162b933b075eea4f58f465a4e1001049b523de.zip
+finrisk-agent @ https://github.com/siqiwang0712-commits/financial-risk-agent/archive/a47355f98440c9ba1846ee8006231b20bf745b27.zip
 psycopg==3.3.5
 psycopg-binary==3.3.5
 certifi==2026.10.18
