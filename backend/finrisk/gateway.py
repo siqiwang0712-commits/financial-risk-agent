@@ -21,6 +21,7 @@ from .acquire import ALIASES, SelectionError
 from .exports import export_response
 from .llm import _NoCredentialRedirect
 from .online import DisclosureProvider, analyze
+from .recovery_store import preview_probe
 from .xbrl import SecClient
 
 app = FastAPI(version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
@@ -95,7 +96,12 @@ def response(message, status):
 
 
 @app.get("/api/online")
-def health(directory: bool = False):
+def health(directory: bool = False, recovery: bool = False):
+    if recovery:
+        status = preview_probe()
+        if status is None:
+            return response("Unavailable.", 404)
+        return JSONResponse({"storage": status}, headers=HEADERS)
     if directory:
         if "@" not in contact():
             return response("SEC access is not configured.", 503)
