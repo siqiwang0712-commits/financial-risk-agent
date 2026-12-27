@@ -90,6 +90,8 @@ def filing_context(filing):
     )
     if filing.get("balance_proof"):
         keys += ("balance_proof",)
+    if filing.get("liquidity_proof"):
+        keys += ("liquidity_proof",)
     if filing.get("acquisition"):
         keys += ("acquisition",)
     return {key: filing[key] for key in keys}
@@ -112,6 +114,18 @@ def prepare_screen(payload, inputs, pipeline):
         "outlook": None,
         "regulatory": None,
     }
+    # When inventory is unavailable the lower endpoint is a witness for
+    # the policy test only. Every feasible value must also clear peer bounds.
+    for q in rows:
+        if "cash" in q.get("bound_inputs", []):
+            upper = next(r["value"] for r in rows if r["metric"] == "current_ratio")
+            bounds = reference.feature_bounds.get("quick_ratio") if reference else None
+            if (
+                not bounds
+                or upper is None
+                or not bounds[0] <= q["value"] <= upper <= bounds[1]
+            ):
+                return None, []
     signals = payload["triggered_rules"]
     triggered = {s["rule_id"] for s in signals}
     dims = payload["dimensions"]
@@ -163,7 +177,9 @@ def prepare_screen(payload, inputs, pipeline):
         metric = q["metric"]
         if metric in FEATURES:
             payload["financial_features"][metric] = q["value"]
-            payload["reporting_observability"][metric] = True
+            payload["reporting_observability"][metric] = "cash" not in q.get(
+                "bound_inputs", []
+            )
         if q["status"] == "alert":
             continue
         keys = q.get("bound_inputs") or list(payload["metrics"][metric]["inputs"])
@@ -188,7 +204,9 @@ def prepare_screen(payload, inputs, pipeline):
                 "reason_code": "CLEAR_" + q["rule"],
                 "risk_domain": domain,
                 "rule_or_model": "annual_condition",
-                "rule_version": ctx["balance_proof"]
+                "rule_version": ctx["liquidity_proof"]
+                if "cash" in q.get("bound_inputs", [])
+                else ctx["balance_proof"]
                 if "total_liabilities" in q.get("bound_inputs", [])
                 else VERSION,
                 "required_inputs": keys,

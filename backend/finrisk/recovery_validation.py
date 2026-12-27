@@ -13,6 +13,22 @@ from functools import lru_cache
 
 PROTOCOL = "recovery-prospective/v1"
 WINDOW = 300
+PROSPECT_SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS prospect_day_v1(
+       day TEXT PRIMARY KEY, revision TEXT NOT NULL, started BIGINT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS prospect_pick_v1(
+       issuer TEXT PRIMARY KEY, filing TEXT UNIQUE NOT NULL, day TEXT NOT NULL REFERENCES prospect_day_v1(day),
+       frame TEXT NOT NULL, arm TEXT NOT NULL, started BIGINT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS prospect_fetch_v1(
+       filing TEXT PRIMARY KEY REFERENCES prospect_pick_v1(filing),
+       status TEXT NOT NULL, finished BIGINT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS prospect_input_v1(
+       certificate TEXT PRIMARY KEY REFERENCES recovery_result_v1(certificate), packet TEXT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS prospect_check_v1(
+       certificate TEXT NOT NULL REFERENCES prospect_input_v1(certificate),
+       day TEXT NOT NULL REFERENCES prospect_day_v1(day), status TEXT NOT NULL, receipt TEXT NOT NULL,
+       PRIMARY KEY(certificate, day))""",
+)
 SCHEMA = (
     """CREATE TABLE IF NOT EXISTS recovery_enroll_v1 (
       filing TEXT PRIMARY KEY, issuer TEXT NOT NULL, arm TEXT NOT NULL,
@@ -31,6 +47,7 @@ SCHEMA = (
     """CREATE TABLE IF NOT EXISTS recovery_review_v1 (
       certificate TEXT PRIMARY KEY REFERENCES recovery_result_v1(certificate),
       verdict TEXT NOT NULL, reference_hash TEXT NOT NULL UNIQUE, reviewed BIGINT NOT NULL)""",
+    *PROSPECT_SCHEMA,
 )
 
 
@@ -129,14 +146,19 @@ class Journal:
     def prior(self, issuer, scope):
         with self.db() as query:
             stop = query(
-                "SELECT 1 FROM recovery_review_v1 WHERE verdict='UNSAFE' LIMIT 1"
+                """SELECT 1 FROM recovery_review_v1 WHERE verdict='UNSAFE'
+                UNION ALL SELECT 1 FROM prospect_check_v1 WHERE status='CONFLICT' LIMIT 1"""
             ).fetchone()
             if stop:
                 return True, []
             rows = query(
                 """SELECT r.observations FROM recovery_result_v1 r
                JOIN recovery_enroll_v1 e ON e.filing=r.filing
-               WHERE e.arm='learn' AND e.issuer<>? AND e.scope=?
+               LEFT JOIN prospect_input_v1 p ON p.certificate=r.certificate
+               WHERE (p.certificate IS NULL OR EXISTS (
+                 SELECT 1 FROM prospect_check_v1 c WHERE c.certificate=p.certificate
+                 AND c.status='CORROBORATED'))
+               AND e.arm='learn' AND e.issuer<>? AND e.scope=?
                ORDER BY r.finished DESC, r.filing LIMIT 4096""",
                 (issuer, scope),
             ).fetchall()
@@ -159,7 +181,9 @@ class Journal:
             )
             return result.rowcount == 1
 
-    def finish(self, filing, certificate, decision, attempts, *, packet=None):
+    def finish(
+        self, filing, certificate, decision, attempts, *, packet=None, instance=None
+    ):
         if not re.fullmatch(r"[a-f0-9]{64}", certificate) or decision not in (
             "REVIEW",
             "ABSTAIN",
@@ -181,6 +205,14 @@ class Journal:
                 ),
             )
 
+            if inserted.rowcount and instance:
+                query(
+                    "INSERT INTO prospect_input_v1 VALUES (?,?)",
+                    (
+                        certificate,
+                        json.dumps(instance, sort_keys=True, allow_nan=False),
+                    ),
+                )
             if inserted.rowcount and decision == "PASS":
                 if self.deployment and not packet:
                     raise ValueError("Missing clearance evidence")
@@ -208,7 +240,9 @@ class Journal:
                     FROM ordered e JOIN recovery_result_v1 r ON e.filing=r.filing
                     WHERE occurrence=1 AND decision='PASS' AND arm IN ('fixed','adaptive')
                 )
-                SELECT c.arm,c.position,c.certificate,p.packet FROM clearances c
+                SELECT c.arm,c.position,c.certificate,p.packet,
+                (SELECT receipt FROM prospect_check_v1 x WHERE x.certificate=c.certificate
+                 ORDER BY day DESC LIMIT 1) FROM clearances c
                 LEFT JOIN recovery_review_v1 a ON a.certificate=c.certificate
                 LEFT JOIN recovery_packet_v1 p ON p.certificate=c.certificate
                 WHERE c.position<=? AND a.verdict IS NULL ORDER BY c.position,c.arm""",
@@ -220,8 +254,9 @@ class Journal:
                 "position": pos,
                 "certificate": cert,
                 "evidence": json.loads(data) if data else None,
+                "instance_check": json.loads(check) if check else None,
             }
-            for arm, pos, cert, data in rows
+            for arm, pos, cert, data, check in rows
         ]
 
     def adjudicate(self, certificate, verdict, reference):
@@ -260,9 +295,19 @@ class Journal:
                  FROM recovery_enroll_v1 e LEFT JOIN recovery_result_v1 r ON r.filing=e.filing
                  LEFT JOIN recovery_review_v1 a ON a.certificate=r.certificate
                  ORDER BY e.started,e.filing""").fetchall()
+            checks = dict(
+                query("""SELECT status,count(*) FROM prospect_check_v1 c
+                   WHERE NOT EXISTS (SELECT 1 FROM prospect_check_v1 newer WHERE
+                   newer.certificate=c.certificate AND newer.day>c.day) GROUP BY status""")
+            )
+            blocked = bool(
+                query(
+                    "SELECT 1 FROM prospect_check_v1 WHERE status='CONFLICT' LIMIT 1"
+                ).fetchone()
+            )
         arms = {}
         seen = set()
-        suspended = any(row[-1] == "UNSAFE" for row in rows)
+        suspended = blocked or any(row[-1] == "UNSAFE" for row in rows)
         for arm in ("fixed", "adaptive", "learn"):
             group = [r for r in rows if r[0] == arm]
             stats = {
@@ -274,6 +319,7 @@ class Journal:
                 "decision_impacts": 0,
                 "cost_ms": 0,
                 "changed_order": 0,
+                "channels": {},
                 "decisions": {},
             }
             judgments = []
@@ -282,6 +328,12 @@ class Journal:
                     continue
                 seen.add(issuer)
                 stats["issuers"] += 1
+                channel = json.loads(plan).get("channel", "interactive")
+                origin = stats["channels"].setdefault(
+                    channel, {"issuers": 0, "pass": 0}
+                )
+                origin["issuers"] += 1
+                origin["pass"] += int(decision == "PASS")
                 stats["changed_order"] += bool(json.loads(plan)["changed_order"])
                 if decision is None:
                     continue
@@ -315,7 +367,13 @@ class Journal:
             (arms[k]["upper_95"] or 1) < 0.01 for k in ("fixed", "adaptive")
         ):
             state = "WINDOW_MET"
-        return {"protocol": PROTOCOL, "safety": state, "window": WINDOW, "arms": arms}
+        return {
+            "protocol": PROTOCOL,
+            "safety": state,
+            "window": WINDOW,
+            "arms": arms,
+            "instance_checks": checks,
+        }
 
 
 @lru_cache(maxsize=4)

@@ -145,7 +145,12 @@ function Check({ r, q }: { r: AnnualReport; q: Screen }) {
     clear: t("未触发", "Not triggered"),
     open: t("待补证", "Open"),
   };
-  const bound = q.bound_inputs?.includes("total_liabilities")
+  const bound = q.bound_inputs?.includes("cash")
+    ? t(
+        "仅现金及现金等价物和流动应收账款净额就足以覆盖速动比率门槛。存货及精确速动比率仍未知。",
+        "Cash, cash equivalents and net current receivables alone cover the quick ratio threshold. Inventory and the exact ratio remain unknown.",
+      )
+    : q.bound_inputs?.includes("total_liabilities")
     ? t(
         "总资产等于总负债加权益。即使将全部负债计作有息债务也未越线，精确占比仍未知。",
         "Assets equal liabilities plus equity. Even all liabilities stay below the limit. The exact debt ratio remains unknown.",

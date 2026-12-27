@@ -14,6 +14,7 @@ from .rules import OPS, RuleEngine
 # All tests are existing policy conditions. No second set of thresholds.
 BALANCE_PROOF = "liability-ceiling/v1"
 COMPONENT_PROOF = "liability-ceiling/v2"
+LIQUIDITY_PROOF = "liquid-assets-floor/v1"
 CHECKS = ("LIQ_002", "LIQ_003", "SOL_002", "PRO_002", "CFL_002", "CFL_007")
 DENOMINATORS = {
     "current_ratio": "current_liabilities",
@@ -176,6 +177,15 @@ def filing_checks(inputs, context):
     # A noncurrent balance alone must never enter the generic debt estimator.
     component = values.pop("long_term_debt", None)
     rows = evaluate_checks(values)
+    if (
+        context.get("liquidity_proof") == LIQUIDITY_PROOF
+        and context.get("html_sha256")
+        and not context["conflicting_facts"]
+        and inputs.get("entity_type") in ("industrial", "non_manufacturer")
+        and inputs["current"].get("inventory") is None
+    ):
+        quick = next(q for q in rows if q["rule"] == "LIQ_003")
+        _liquid_floor(inputs, context["period"], values, quick)
     debt = next(row for row in rows if row["metric"] == "debt_to_assets")
     keys = ("term_debt", "current_liabilities", "total_assets")
     if (
@@ -266,3 +276,37 @@ def _liability_ceiling(raw, values, debt, component):
         value=liabilities / assets,
         bound_inputs=list(keys),
     )
+
+
+def _liquid_floor(inputs, period, values, row):
+    """Current cash and trade receivables are disjoint non-inventory assets."""
+    tags = {
+        "cash": "CashAndCashEquivalentsAtCarryingValue",
+        "accounts_receivable": "AccountsReceivableNetCurrent",
+        "current_assets": "AssetsCurrent",
+        "current_liabilities": "LiabilitiesCurrent",
+    }
+    if (
+        row["status"] != "open"
+        or row["missing"] != ["inventory"]
+        or row["operator"] != "<"
+    ):
+        return
+    for key, tag in tags.items():
+        if key not in values or values[key] <= 0:
+            return
+        refs = [e for e in inputs["source_map"][key] if e["period"] == period]
+        if len(refs) != 1 or not refs[0].get("source_text", "").startswith(
+            f"us-gaap:{tag}="
+        ):
+            return
+    liquid = values["cash"] + values["accounts_receivable"]
+    floor = liquid / values["current_liabilities"]
+    if (
+        liquid <= values["current_assets"]
+        and math.isfinite(floor)
+        and floor > row["threshold"] + 1e-10
+    ):
+        row.pop("crossing_usd", None)
+        row.pop("if_above", None)
+        row.update(basis="lower", status="clear", value=floor, bound_inputs=list(tags))

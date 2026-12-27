@@ -1,0 +1,162 @@
+[
+  {
+    "cik": "0001066764",
+    "form": "10-Q",
+    "accession": "0001493152-26-023798",
+    "filed": "2026-05-15",
+    "url": "https://www.sec.gov/Archives/edgar/data/1066764/000149315226023798/form10-q.htm",
+    "sha256": "a5eae56469946cfd067e1ce670427020e185082381051eedc6ece726a3ffd0a8",
+    "excerpt": "7,921 937,088 Accounts payable and accrued liabilities – related parties 133,799 1,316,725 Accounts payable and accrued liabilities 133,799 1,316,725 Short Term Loans due to Related Parties - 825,700 Deferred revenu",
+    "review": "Repeated related-party balance. Reconcile duplicate presentation and actual principal."
+  },
+  {
+    "cik": "0001390478",
+    "form": "10-Q",
+    "accession": "0001390478-26-000008",
+    "filed": "2026-05-12",
+    "url": "https://www.sec.gov/Archives/edgar/data/1390478/000139047826000008/sls-20260331.htm",
+    "sha256": "ce7f1c89adc45c856e9fbf60300af19b1b3a8822adac45f7ed4661f76ed22cd1",
+    "excerpt": "eral and administrative 4,123 2,858 Total operating expenses 9,252 6,063 Loss from operations ( 9,252 ) ( 6,063 ) Non-operating income: Interest income 845 250 Total non-operating income 845 250 Net loss $ ( 8,407 ) $ ( 5,813 ",
+    "review": "Expenses equal operating loss. No explicit annual total revenue."
+  },
+  {
+    "cik": "0001410738",
+    "form": "10-Q",
+    "accession": "0001493152-26-006474",
+    "filed": "2026-02-12",
+    "url": "https://www.sec.gov/Archives/edgar/data/1410738/000149315226006474/form10-q.htm",
+    "sha256": "1c5c63c264b95b5eb09b03402d9d5b99e753b178fd83bbc8a36d5ff8409f8dd8",
+    "excerpt": "407,913 80 % REVENUES, COST OF REVENUES AND GROSS MARGIN The Company had no revenues, cost of revenues or gross margin for the three months ending December 31, 2025 and 2024. GENERAL AND ADMINISTRATIVE EXPENSES General and admi",
+    "review": "Quarter also reports nil revenue. Percentage growth undefined."
+  },
+  {
+    "cik": "0001509261",
+    "form": "10-Q",
+    "accession": "0001104659-25-107781",
+    "filed": "2025-11-06",
+    "url": "https://www.sec.gov/Archives/edgar/data/1509261/000110465925107781/rzlt-20250930x10q.htm",
+    "sha256": "cf2e1ec1630b3f28b88abbde547868f65f5ebeb8833c09370d87565266c8efb2",
+    "excerpt": "doption. Note 2 — Liquidity The Company is in the clinical stage and has not yet generated any revenues. For the three months ended September 30, 2025, the Company incurred a net loss of $ 18.2 million and net cash used in opera",
+    "review": "Inception-to-date confirmation of a zero base."
+  },
+  {
+    "cik": "0001517681",
+    "form": "10-Q",
+    "accession": "0001493152-25-023213",
+    "filed": "2025-11-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1517681/000149315225023213/form10-q.htm",
+    "sha256": "2c6a6e4a965d79b87a9fbf203bcf563a2450885fb13c823f195c56e4c6591c1f",
+    "excerpt": "oing concern. For the three months ended September 30, 2025, the Company had no revenues, had a net loss of $ 4,837,738 , and had net cash used in operations of $ 1,939,067 . Additionally, As of September 30, 2025",
+    "review": "Nil quarterly revenue consistent with the explicit annual zero."
+  },
+  {
+    "cik": "0001541157",
+    "form": "10-Q",
+    "accession": "0001493152-26-024446",
+    "filed": "2026-05-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/1541157/000149315226024446/form10-q.htm",
+    "sha256": "e50f544f4301d88045eabdfeb85ef25cb610f4eb729ee9693582605d19b1195f",
+    "excerpt": "precision bifunctional ADCs for the treatment of cancer. The Company has not generated any revenue since its inception and does not expect to generate any revenue from the sale of products in the near future. The Company primarily incurs expen",
+    "review": "No percentage change can be computed from zero."
+  },
+  {
+    "cik": "0001546853",
+    "form": "10-Q",
+    "accession": "0001477932-26-001399",
+    "filed": "2026-03-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1546853/000147793226001399/skky_10q.htm",
+    "sha256": "761f21815dece919e48bdac5fdfd75627226716dde2e214d4634455313d22238",
+    "excerpt": "accrued expenses $ 213,799 $ 209,901 Accrued liabilities – related party 273,754 245,712 Deferred revenue 424,545 347,686 Total current liabilities 912,098 803,299 Total Liabilities 912,098 803,299 Commitments and",
+    "review": "Related accrual reconciles to services plus dividends. Confirm trade classification and gross capex."
+  },
+  {
+    "cik": "0001589150",
+    "form": "10-Q",
+    "accession": "0001493152-26-006526",
+    "filed": "2026-02-13",
+    "url": "https://www.sec.gov/Archives/edgar/data/1589150/000149315226006526/form10-q.htm",
+    "sha256": "71c2da7ffa1337fe8ef14aebba79b572a18b619e6543cfa3f9640c4517a2c23d",
+    "excerpt": "06,521 Other current liabilities 99,776 99,776 Total Current Liabilities 6,810,073 6,555,811 TOTAL LIABILITIES 6,810,073 6,555,811 STOCKHOLDERS’ EQUITY (DEFICIT) Common Stock ($ .0001 par value) 5,800,000,000 authoriz",
+    "review": "Comparative repeats the two-dollar discrepancy. Do not plug the gap."
+  },
+  {
+    "cik": "0001661059",
+    "form": "10-Q",
+    "accession": "0001104659-26-057187",
+    "filed": "2026-05-07",
+    "url": "https://www.sec.gov/Archives/edgar/data/1661059/000110465926057187/nxtc-20260331x10q.htm",
+    "sha256": "9e4cb7a74c709a1c1cd93496e5b28ba05ff9e6ce5ef8df31261963aab9452ce4",
+    "excerpt": "and the par value per share remains unchanged. Liquidity The Company has not generated any revenue to date from product sales and does not expect to generate any revenues from product sales in the foreseeable future. Through March 31, 2026, the Compa",
+    "review": "Product sales do not cover collaboration income."
+  },
+  {
+    "cik": "0001681682",
+    "form": "10-Q",
+    "accession": "0001213900-26-057680",
+    "filed": "2026-05-15",
+    "url": "https://www.sec.gov/Archives/edgar/data/1681682/000121390026057680/ea0290744-10q_endra.htm",
+    "sha256": "e85b9a36b9e160c965c274ce2b27d8abb369fc98687286031463b66754592381",
+    "excerpt": " of Operations Three months ended March 31, 2026 and 2025 Revenue We had no revenue during the three months ended March 31, 2026 and 2025. Cost of Goods Sold We had no cost of goods sold during the three months ended March 31, 2026 ",
+    "review": "Annual comparison also nil. Separate funded principal from trade accruals."
+  },
+  {
+    "cik": "0001716621",
+    "form": "10-K/A",
+    "accession": "0001437749-26-014220",
+    "filed": "2026-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1716621/000143774926014220/vtak20251231_10ka.htm",
+    "sha256": "092b87e3660448fc76a40d582450356dfa3637045a505482e993af005f1ad5d0",
+    "excerpt": "ith the exchange, the Company derecognized approximately $2.7 million of royalties payable due to related parties from its consolidated balance sheet, recognized the $5.3 million fair value of the Series J Preferred Stock as an increase t",
+    "review": "Royalty exchange confirmed. Classifying both royalty balances changes the answer."
+  },
+  {
+    "cik": "0001781174",
+    "form": "10-Q",
+    "accession": "0001193125-26-221634",
+    "filed": "2026-05-13",
+    "url": "https://www.sec.gov/Archives/edgar/data/1781174/000119312526221634/acrv-20260331.htm",
+    "sha256": "4be10dc0be933352fce2b8680ecc3f8c267f95631c9f0300e3cde491a0753595",
+    "excerpt": "293.9 million and $ 274.9 million, respectively. To date the Company has not generated any revenues and expects to continue generating operating losses for the foreseeable future as it continues to expand its research and de",
+    "review": "Inception-to-date statement supports an undefined growth rate."
+  },
+  {
+    "cik": "0001784058",
+    "form": "10-Q",
+    "accession": "0001213900-26-056887",
+    "filed": "2026-05-15",
+    "url": "https://www.sec.gov/Archives/edgar/data/1784058/000121390026056887/ea0289570-10q_ponygroup.htm",
+    "sha256": "bb3291e99be6cf2cf043d059ac92603d4185463a8888a0a48de311af7c035b69",
+    "excerpt": "ng lease liabilities, current 5,562 5,571 Other payable- related parties 828,405 770,653 Other current liability 190,543 178,834 Total current liabilities $ 1,031,537 $ 971,706 Operating lease liabilities, noncurr",
+    "review": "No-interest advances and payments on behalf are mixed. Obtain the split."
+  },
+  {
+    "cik": "0001785056",
+    "form": "10-Q",
+    "accession": "0001193125-26-232775",
+    "filed": "2026-05-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1785056/000119312526232775/trnr-20260331.htm",
+    "sha256": "ac8a08fbcc07419d03d34ab3a43168d618805489ff567365ae0d4e291b36c988",
+    "excerpt": "s payable $ 9,358 $ 8,981 Accrued expenses and other current liabilities 5,191 4,849 Operating lease liability, current portion 143 159 Deferred revenue 4,475 1,317 Loan payable 7,543 8,823 Derivatives 1,011 2",
+    "review": "Prior comparative 4849 equals 4842 plus 7 tax. Do not add 7 twice."
+  },
+  {
+    "cik": "0001852016",
+    "form": "10-Q",
+    "accession": "0001193125-26-214649",
+    "filed": "2026-05-08",
+    "url": "https://www.sec.gov/Archives/edgar/data/1852016/000119312526214649/d113374d10q.htm",
+    "sha256": "ab3b1b4dcef0ebbec7dc339828798c84ecc2f6428f1c220bdd821531744b8815",
+    "excerpt": "es. As of March 31, 2026 and December 31, 2025, there was a balance of $ 585,000 and $ 540,000 , respectively, due to the affiliate, which amount is included in due to related party on the accompanying condensed balance",
+    "review": "Administrative fees inside related payables confirmed. Separate deferred fees from borrowings."
+  },
+  {
+    "cik": "0001912540",
+    "form": "10-Q",
+    "accession": "0001477932-24-007609",
+    "filed": "2024-11-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/1912540/000147793224007609/scti_10q.htm",
+    "sha256": "e82b785a4e6055643d4e7ded619f53a1af8847108e966325dfa67f7fb956b40b",
+    "excerpt": "charge its liabilities in the normal course of business. The Company has generated no revenues to date, has a working capital deficit of $11,027 and has an accumulated deficit of $33,306. The continuation of the Company as a go",
+    "review": "Zero base. Non-interest-bearing founder funding fell in both amount and ratio."
+  }
+]

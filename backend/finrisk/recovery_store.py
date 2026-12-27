@@ -8,7 +8,15 @@ from functools import lru_cache
 
 from .recovery_validation import PROTOCOL, SCHEMA, Unavailable, configured
 
+PROSPECT_TABLES = (
+    "prospect_day_v1",
+    "prospect_pick_v1",
+    "prospect_fetch_v1",
+    "prospect_input_v1",
+    "prospect_check_v1",
+)
 WRITABLE = (
+    *PROSPECT_TABLES,
     "recovery_enroll_v1",
     "recovery_result_v1",
     "recovery_packet_v1",
@@ -37,6 +45,9 @@ def grants():
     return [
         "GRANT INSERT ON " + ", ".join(WRITABLE) + " TO recovery_ingest",
         "GRANT INSERT ON recovery_review_v1 TO recovery_reviewer",
+        "GRANT SELECT ON "
+        + ", ".join(PROSPECT_TABLES)
+        + " TO recovery_ingest, recovery_reviewer",
     ]
 
 
@@ -55,7 +66,7 @@ def validate_connection(query, environment, *, reviewer=False):
               has_table_privilege(oid, 'UPDATE,DELETE,TRUNCATE'),
               has_table_privilege(oid, 'SELECT')
         FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r'
-        AND relname LIKE 'recovery_%'"""
+        AND (relname LIKE 'recovery_%' OR relname LIKE 'prospect_%')"""
     ).fetchall()
     allowed = set(WRITABLE) | {"recovery_review_v1", "recovery_install_v1"}
     writable = ("recovery_review_v1",) if reviewer else WRITABLE

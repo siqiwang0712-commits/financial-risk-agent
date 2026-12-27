@@ -204,7 +204,8 @@ class Session:
 class Prospective(Session):
     """Assign the issuer and freeze the ranking before the first supplemental fetch."""
 
-    def __init__(self, journal, *, read_only=False):
+    def __init__(self, journal, *, read_only=False, channel="interactive"):
+        self.channel = channel
         super().__init__(History())
         self.journal = journal
         self.read_only = read_only
@@ -247,6 +248,7 @@ class Prospective(Session):
             "changed_order": default != chosen,
             "policy": policy,
             "protocol": validation.PROTOCOL,
+            "channel": self.channel,
         }
         try:
             self.enrolled = self.journal.enroll(self.key, self.issuer, self.scope, plan)
@@ -261,6 +263,9 @@ class Prospective(Session):
             return
         # Keep only public source locators for independent review. Never retain
         # user queries, disclosure text, keys or the narrative provider response.
+        from .instance_check import packet
+
+        self.instance = packet(filing)
         self.packet = None
         if assessment.get("final_decision") == "PASS" and filing.get("html_sha256"):
             self.packet = {
@@ -274,6 +279,7 @@ class Prospective(Session):
                     "html_sha256",
                     "snapshot",
                     "balance_proof",
+                    "liquidity_proof",
                 )
             }
             self.packet["evidence"] = [
@@ -304,7 +310,12 @@ class Prospective(Session):
         ]
         try:
             self.journal.finish(
-                self.key, certificate, decision, observations, packet=self.packet
+                self.key,
+                certificate,
+                decision,
+                observations,
+                packet=self.packet,
+                instance=self.instance,
             )
         except validation.Unavailable:
             pass  # Leave the existing reservation visibly unfinished.
@@ -321,5 +332,9 @@ def online_session(client, *, read_only):
         except validation.Unavailable:
             return Prospective(None, read_only=read_only)
         if journal:
-            return Prospective(journal, read_only=read_only)
+            return Prospective(
+                journal,
+                read_only=read_only,
+                channel=getattr(client, "channel", "interactive"),
+            )
     return Session()

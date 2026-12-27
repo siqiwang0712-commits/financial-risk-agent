@@ -232,7 +232,7 @@ def review_notes(record):
                 zh = "资产负债表勾稽一致，全部负债占资产的比例低于 50%。有息债务的精确占比仍未知。"
                 en = "The balance sheet reconciles. Even total liabilities are below 50% of assets. The exact debt ratio is unknown."
             elif key == "debt_to_assets" and any(
-                q.get("bound_inputs")
+                q["metric"] == key and q.get("bound_inputs")
                 for q in a.get("annual_screen", {}).get("checks", [])
             ):
                 zh = "短期借款未单列。即使将全部流动负债加到长期债务上，也未超过资产的 50%。实际债务占比仍未知。"

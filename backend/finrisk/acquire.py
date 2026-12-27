@@ -15,7 +15,7 @@ from . import cash_evidence
 from .banking import BANK_SICS
 from .domain import Evidence
 from .inline import inline_index, reconcile
-from .screening import BALANCE_PROOF, COMPONENT_PROOF
+from .screening import BALANCE_PROOF, COMPONENT_PROOF, LIQUIDITY_PROOF
 from .xbrl import (
     CONCEPTS,
     INSTANT_ITEMS,
@@ -433,6 +433,8 @@ def annual(
             )
         ):
             filing = filings[fy] = amendment
+    if accession and filing["accession"] != accession:
+        raise SelectionError("Requested accession superseded by an amended annual filing.")
     pages = {}
     index = {}
     digest = None
@@ -650,6 +652,13 @@ def annual(
         "text_unavailable": not pages,
         "text_locator": "HTML text blocks of 6000 characters, not PDF pages",
     }
+    if (
+        "inventory" not in figures[fy]
+        and {"cash", "accounts_receivable"} <= figures[fy].keys()
+        and not getattr(learning, "suspended", False)
+        and not 6000 <= sic < 6800
+    ):
+        meta["liquidity_proof"] = LIQUIDITY_PROOF
     if acquisition:
         meta["acquisition"] = acquisition
         conflicts.extend(

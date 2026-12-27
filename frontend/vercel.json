@@ -1,1 +1,7 @@
-{"functions":{"api/online.py":{"maxDuration":180}}}
+{
+  "functions": {
+    "api/online.py": {"maxDuration": 180},
+    "api/prospect.py": {"maxDuration": 180}
+  },
+  "crons": [{"path": "/api/prospect", "schedule": "0 9 * * *"}]
+}
