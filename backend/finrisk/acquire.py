@@ -15,7 +15,7 @@ from . import cash_evidence
 from .banking import BANK_SICS
 from .domain import Evidence
 from .inline import inline_index, reconcile
-from .screening import BALANCE_PROOF
+from .screening import BALANCE_PROOF, COMPONENT_PROOF
 from .xbrl import (
     CONCEPTS,
     INSTANT_ITEMS,
@@ -621,7 +621,9 @@ def annual(
     sic = int(sub.get("sic") or 0)
     meta = {
         "source": "SEC",
-        "balance_proof": BALANCE_PROOF,
+        "balance_proof": COMPONENT_PROOF
+        if "long_term_debt" in figures[fy]
+        else BALANCE_PROOF,
         "cik": cik,
         **filing,
         "available_periods": [

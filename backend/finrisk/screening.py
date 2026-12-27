@@ -13,6 +13,7 @@ from .rules import OPS, RuleEngine
 
 # All tests are existing policy conditions. No second set of thresholds.
 BALANCE_PROOF = "liability-ceiling/v1"
+COMPONENT_PROOF = "liability-ceiling/v2"
 CHECKS = ("LIQ_002", "LIQ_003", "SOL_002", "PRO_002", "CFL_002", "CFL_007")
 DENOMINATORS = {
     "current_ratio": "current_liabilities",
@@ -33,7 +34,7 @@ def conditions():
     }
 
 
-def verified_amounts(inputs, period):
+def verified_amounts(inputs, period, *, keep_component=False):
     """Reconstruct only same-document, same-period USD amounts in frozen inputs."""
     result = {}
     for key, value in inputs["current"].items():
@@ -80,7 +81,8 @@ def verified_amounts(inputs, period):
     ):
         del result["total_debt"]
     # Do not let the generic (non-SEC) metric fallback rebuild a missing aggregate.
-    result.pop("long_term_debt", None)
+    if not keep_component:
+        result.pop("long_term_debt", None)
     return result
 
 
@@ -166,7 +168,13 @@ def filing_checks(inputs, context):
     nonnegative component of current liabilities. Counting all current
     liabilities on top of term debt deliberately overcounts maturities.
     """
-    values = verified_amounts(inputs, context["period"])
+    values = verified_amounts(
+        inputs,
+        context["period"],
+        keep_component=context.get("balance_proof") == COMPONENT_PROOF,
+    )
+    # A noncurrent balance alone must never enter the generic debt estimator.
+    component = values.pop("long_term_debt", None)
     rows = evaluate_checks(values)
     debt = next(row for row in rows if row["metric"] == "debt_to_assets")
     keys = ("term_debt", "current_liabilities", "total_assets")
@@ -192,17 +200,17 @@ def filing_checks(inputs, context):
             )
     if (
         debt["status"] == "open"
-        and context.get("balance_proof") == BALANCE_PROOF
+        and context.get("balance_proof") in (BALANCE_PROOF, COMPONENT_PROOF)
         and context.get("html_sha256")
         and not context["conflicting_facts"]
         and inputs.get("entity_type") in ("industrial", "non_manufacturer")
         and debt["operator"] == ">"
     ):
-        _liability_ceiling(inputs["current"], values, debt)
+        _liability_ceiling(inputs["current"], values, debt, component)
     return rows
 
 
-def _liability_ceiling(raw, values, debt):
+def _liability_ceiling(raw, values, debt, component):
     """Prove a non-trigger for carrying debt only, never infer an exact amount."""
     keys = (
         "total_assets",
@@ -221,9 +229,16 @@ def _liability_ceiling(raw, values, debt):
     ):
         return
     # Never recover from a disputed or downgraded debt observation via the cap.
-    # A standalone long-term component is intentionally excluded by verified_amounts.
     if raw.get("long_term_debt") is not None:
-        return
+        if component is None or not 0 <= component <= liabilities - current:
+            return
+        term = values.get("term_debt")
+        due = values.get("current_maturities", 0)
+        if component + due + values.get("short_term_debt", 0) > liabilities or (
+            term is not None and component + due > term
+        ):
+            return
+        keys += ("long_term_debt",)
     for key in (
         "term_debt",
         "current_maturities",

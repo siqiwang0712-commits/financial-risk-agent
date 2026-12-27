@@ -1,5 +1,6 @@
 """PostgreSQL provisioning and readiness for the serverless annual gateway."""
 
+import logging
 import os
 import re
 import time
@@ -71,6 +72,9 @@ def _ready(revision, bucket):
             or not journal.deployment
             or not re.fullmatch("[a-f0-9]{40}", revision)
         ):
+            logging.getLogger(__name__).warning(
+                "Recovery environment or revision missing"
+            )
             return False
         with journal.db() as query:
             query(
@@ -84,7 +88,9 @@ def _ready(revision, bucket):
                     "SELECT 1 FROM recovery_release_v1 WHERE revision=?", (revision,)
                 ).fetchone()
             )
-    except Unavailable:
+    except Unavailable as error:
+        if not error.__cause__:
+            logging.getLogger(__name__).warning("Recovery DSN missing or ambiguous")
         return False
 
 

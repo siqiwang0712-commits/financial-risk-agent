@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -61,10 +62,13 @@ class Journal:
             if self.postgres:
                 import psycopg
 
+                if self.deployment:
+                    import certifi
+
                 options = (
                     {
                         "sslmode": "verify-full",
-                        "sslrootcert": "system",
+                        "sslrootcert": certifi.where(),
                         "prepare_threshold": None,
                     }
                     if self.deployment
@@ -99,6 +103,23 @@ class Journal:
             conn.commit()
         except Exception as error:
             # Drivers may embed credentials or host details in their exceptions.
+            if self.deployment:
+                category = type(error).__name__
+                for marker, code in (
+                    ("certificate verify failed", "TLS"),
+                    ("password authentication failed", "AUTH"),
+                    ("channel binding", "BINDING"),
+                    ("timeout", "TIMEOUT"),
+                    ("could not translate", "DNS"),
+                    ("Wrong journal", "IDENTITY"),
+                    ("Incorrect journal grants", "GRANTS"),
+                ):
+                    if marker in str(error):
+                        category = code
+                        break
+                logging.getLogger(__name__).warning(
+                    "Recovery storage error [%s]", category
+                )
             raise Unavailable("Recovery journal unavailable") from error
         finally:
             if conn is not None:
