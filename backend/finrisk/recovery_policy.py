@@ -259,6 +259,42 @@ class Prospective(Session):
     def finish(self, filing, assessment, certificate=None):
         if not self.enrolled or not certificate or self.read_only:
             return
+        # Keep only public source locators for independent review. Never retain
+        # user queries, disclosure text, keys or the narrative provider response.
+        self.packet = None
+        if assessment.get("final_decision") == "PASS" and filing.get("html_sha256"):
+            self.packet = {
+                k: filing.get(k)
+                for k in (
+                    "cik",
+                    "accession",
+                    "period",
+                    "filed",
+                    "url",
+                    "html_sha256",
+                    "snapshot",
+                    "balance_proof",
+                )
+            }
+            self.packet["evidence"] = [
+                {
+                    k: a[k]
+                    for k in (
+                        "field",
+                        "method",
+                        "status",
+                        "url",
+                        "statement",
+                        "amount",
+                        "label",
+                        "summary_sha256",
+                        "statement_sha256",
+                        "context",
+                    )
+                    if k in a
+                }
+                for a in filing.get("acquisition", [])
+            ]
         super().finish(filing, assessment, certificate)
 
     def save(self, batch, decision, certificate):
@@ -267,7 +303,9 @@ class Prospective(Session):
             for field, method, obs in batch
         ]
         try:
-            self.journal.finish(self.key, certificate, decision, observations)
+            self.journal.finish(
+                self.key, certificate, decision, observations, packet=self.packet
+            )
         except validation.Unavailable:
             pass  # Leave the existing reservation visibly unfinished.
 

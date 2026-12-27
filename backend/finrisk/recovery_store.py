@@ -1,57 +1,92 @@
-"""Deployment preflight for the prospective journal. Never expose DSNs or errors."""
+"""PostgreSQL provisioning and readiness for the serverless annual gateway."""
 
 import os
+import re
 import time
 from functools import lru_cache
 
+from .recovery_validation import PROTOCOL, SCHEMA, Unavailable, configured
 
-def project_database():
-    """The shared project URL is opt-in. Never use libpq defaults or local fallbacks."""
-    import psycopg
+WRITABLE = (
+    "recovery_enroll_v1",
+    "recovery_result_v1",
+    "recovery_packet_v1",
+    "recovery_release_v1",
+)
 
-    raw = os.getenv("DATABASE_URL", "")
-    if not raw.startswith(("postgresql://", "postgres://")):
-        return None
-    fields = psycopg.conninfo.conninfo_to_dict(raw)
-    host = fields.get("host", "")
-    if (
-        "." not in host
-        or host.startswith(("127.", "/", "."))
-        or host.endswith((".local", ".localhost", ".invalid"))
-        or "," in host
-        or not fields.get("dbname")
-        or not fields.get("user")
+
+def bootstrap(environment):
+    """Run once as database owner, never through the public service."""
+    if environment not in ("production", "preview"):
+        raise ValueError("Unknown recovery environment")
+    return [
+        *SCHEMA,
+        """CREATE TABLE IF NOT EXISTS recovery_install_v1 (
+             singleton BOOLEAN PRIMARY KEY CHECK (singleton),
+             environment TEXT NOT NULL, protocol TEXT NOT NULL)""",
+        """CREATE TABLE IF NOT EXISTS recovery_release_v1 (
+             revision TEXT PRIMARY KEY, checked_at TIMESTAMPTZ NOT NULL DEFAULT now())""",
+        f"""INSERT INTO recovery_install_v1 VALUES (true, '{environment}', '{PROTOCOL}')
+             ON CONFLICT DO NOTHING""",
+    ]
+
+
+def grants():
+    """Add inserts to an existing read-only service role, never operator writes."""
+    return [
+        "GRANT INSERT ON " + ", ".join(WRITABLE) + " TO recovery_ingest",
+    ]
+
+
+def validate_connection(query, environment):
+    query("SET LOCAL search_path TO pg_catalog, public")
+    identity = query(
+        """SELECT environment, protocol, current_user FROM public.recovery_install_v1
+        WHERE singleton"""
+    ).fetchone()
+    if identity != (environment, PROTOCOL, "recovery_ingest"):
+        raise Unavailable("Wrong journal or runtime role")
+    # Refuse a writer with operator or destructive permissions.
+    permissions = query(
+        """SELECT relname, has_table_privilege(oid, 'INSERT'),
+              has_table_privilege(oid, 'UPDATE,DELETE,TRUNCATE'),
+              has_table_privilege(oid, 'SELECT')
+        FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r'
+        AND relname LIKE 'recovery_%'"""
+    ).fetchall()
+    allowed = set(WRITABLE) | {"recovery_review_v1", "recovery_install_v1"}
+    if {name for name, *_ in permissions} != allowed or any(
+        insert != (name in WRITABLE) or mutable or not read
+        for name, insert, mutable, read in permissions
     ):
-        return None
-    return psycopg.conninfo.make_conninfo(
-        raw, sslmode="verify-full", sslrootcert="system", connect_timeout=3
-    )
+        raise Unavailable("Incorrect journal grants")
 
 
 @lru_cache(maxsize=2)
-def preflight(bucket):
-    """Check the ability to host a private schema, without creating any objects."""
+def _ready(revision, bucket):
     try:
-        import psycopg
+        journal = configured()
+        if (
+            not journal
+            or not journal.deployment
+            or not re.fullmatch("[a-f0-9]{40}", revision)
+        ):
+            return False
+        with journal.db() as query:
+            query(
+                "INSERT INTO recovery_release_v1 (revision) VALUES (?) ON CONFLICT DO NOTHING",
+                (revision,),
+            )
+        # Reconnect so a rolled-back write cannot masquerade as durable readiness.
+        with journal.db() as query:
+            return bool(
+                query(
+                    "SELECT 1 FROM recovery_release_v1 WHERE revision=?", (revision,)
+                ).fetchone()
+            )
+    except Unavailable:
+        return False
 
-        dsn = project_database()
-        if not dsn:
-            return "UNCONFIGURED"
-        with psycopg.connect(dsn) as conn:
-            conn.execute("SET TRANSACTION READ ONLY")
-            conn.execute("SET LOCAL statement_timeout = '1500ms'")
-            can_create, replica = conn.execute(
-                "SELECT has_database_privilege(current_database(), 'CREATE'), pg_is_in_recovery()"
-            ).fetchone()
-            return "AVAILABLE" if can_create and not replica else "RESTRICTED"
-    except Exception:  # noqa: BLE001 - no credential or driver details on the wire
-        return "UNAVAILABLE"
 
-
-def preview_probe():
-    if (
-        os.getenv("VERCEL_ENV") == "preview"
-        and os.getenv("FINRISK_RECOVERY_MODE") == "probe"
-    ):
-        return preflight(int(time.monotonic() // 120))
-    return None
+def storage_ready():
+    return _ready(os.getenv("VERCEL_GIT_COMMIT_SHA", ""), int(time.monotonic() // 300))

@@ -22,6 +22,11 @@ SCHEMA = (
       filing TEXT PRIMARY KEY REFERENCES recovery_enroll_v1(filing),
       certificate TEXT NOT NULL UNIQUE, finished BIGINT NOT NULL,
       decision TEXT NOT NULL, observations TEXT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS recovery_packet_v1 (
+      certificate TEXT PRIMARY KEY REFERENCES recovery_result_v1(certificate),
+      packet TEXT NOT NULL)""",
+    """CREATE INDEX IF NOT EXISTS recovery_result_finished_v1
+       ON recovery_result_v1 (finished DESC, filing)""",
     """CREATE TABLE IF NOT EXISTS recovery_review_v1 (
       certificate TEXT PRIMARY KEY REFERENCES recovery_result_v1(certificate),
       verdict TEXT NOT NULL, reference_hash TEXT NOT NULL UNIQUE, reviewed BIGINT NOT NULL)""",
@@ -43,7 +48,8 @@ class Unavailable(Exception):
 
 
 class Journal:
-    def __init__(self, location, *, postgres=False):
+    def __init__(self, location, *, postgres=False, deployment=None):
+        self.deployment = deployment
         self.location = location
         self.postgres = postgres
         self.ready = False
@@ -55,7 +61,16 @@ class Journal:
             if self.postgres:
                 import psycopg
 
-                conn = psycopg.connect(self.location, connect_timeout=2)
+                options = (
+                    {
+                        "sslmode": "verify-full",
+                        "sslrootcert": "system",
+                        "prepare_threshold": None,
+                    }
+                    if self.deployment
+                    else {}
+                )
+                conn = psycopg.connect(self.location, connect_timeout=4, **options)
                 conn.execute("SET LOCAL lock_timeout = '250ms'")
                 conn.execute("SET LOCAL statement_timeout = '1500ms'")
             else:
@@ -64,10 +79,15 @@ class Journal:
 
             def execute(sql, args=()):
                 return conn.execute(
-                    sql.replace("?", "%s") if self.postgres else sql, args
+                    sql.replace("%", "%%").replace("?", "%s") if self.postgres else sql,
+                    args,
                 )
 
-            if not self.ready:
+            if self.deployment:
+                from .recovery_store import validate_connection
+
+                validate_connection(execute, self.deployment)
+            elif not self.ready:
                 for sql in SCHEMA:
                     execute(sql)
                 conn.commit()
@@ -117,7 +137,7 @@ class Journal:
             )
             return result.rowcount == 1
 
-    def finish(self, filing, certificate, decision, attempts):
+    def finish(self, filing, certificate, decision, attempts, *, packet=None):
         if not re.fullmatch(r"[a-f0-9]{64}", certificate) or decision not in (
             "REVIEW",
             "ABSTAIN",
@@ -126,7 +146,7 @@ class Journal:
         ):
             raise ValueError("Invalid recovery result")
         with self.db() as query:
-            query(
+            inserted = query(
                 """INSERT INTO recovery_result_v1
                 (filing,certificate,finished,decision,observations) VALUES(?,?,?,?,?)
                 ON CONFLICT(filing) DO NOTHING""",
@@ -138,6 +158,49 @@ class Journal:
                     json.dumps(attempts, sort_keys=True),
                 ),
             )
+
+            if inserted.rowcount and decision == "PASS":
+                if self.deployment and not packet:
+                    raise ValueError("Missing clearance evidence")
+                if packet:
+                    query(
+                        "INSERT INTO recovery_packet_v1 VALUES (?,?)",
+                        (
+                            certificate,
+                            json.dumps(packet, sort_keys=True, allow_nan=False),
+                        ),
+                    )
+
+    def review_queue(self):
+        """First eligible filing per issuer. Do not replace a pending case with a retry."""
+        with self.db() as query:
+            rows = query(
+                """WITH ordered AS (
+                    SELECT filing,arm,started,
+                    row_number() OVER (PARTITION BY issuer ORDER BY started,filing) AS occurrence
+                    FROM recovery_enroll_v1
+                ), clearances AS (
+                    SELECT arm,certificate, row_number() OVER (
+                        PARTITION BY arm ORDER BY started,e.filing
+                    ) AS position
+                    FROM ordered e JOIN recovery_result_v1 r ON e.filing=r.filing
+                    WHERE occurrence=1 AND decision='PASS' AND arm IN ('fixed','adaptive')
+                )
+                SELECT c.arm,c.position,c.certificate,p.packet FROM clearances c
+                LEFT JOIN recovery_review_v1 a ON a.certificate=c.certificate
+                LEFT JOIN recovery_packet_v1 p ON p.certificate=c.certificate
+                WHERE c.position<=? AND a.verdict IS NULL ORDER BY c.position,c.arm""",
+                (WINDOW,),
+            ).fetchall()
+        return [
+            {
+                "arm": arm,
+                "position": pos,
+                "certificate": cert,
+                "evidence": json.loads(data) if data else None,
+            }
+            for arm, pos, cert, data in rows
+        ]
 
     def adjudicate(self, certificate, verdict, reference):
         if verdict not in ("SUPPORTED", "UNSAFE") or not reference.strip():
@@ -231,13 +294,20 @@ class Journal:
 
 
 @lru_cache(maxsize=4)
-def _store(location, postgres):
-    return Journal(location, postgres=postgres)
+def _store(location, postgres, deployment=None):
+    return Journal(location, postgres=postgres, deployment=deployment)
 
 
 def configured():
     dsn = os.getenv("FINRISK_RECOVERY_DSN")
     path = os.getenv("FINRISK_RECOVERY_DB")
+    stage = os.getenv("VERCEL_ENV")
+    if stage in ("production", "preview"):
+        if path or not dsn or not dsn.startswith(("postgres://", "postgresql://")):
+            raise Unavailable(
+                "Managed journal requires a dedicated PostgreSQL connection"
+            )
+        return _store(dsn, True, stage)
     if dsn and path:
         raise Unavailable("Configure exactly one recovery store")
     return _store(dsn or path, bool(dsn)) if dsn or path else None
@@ -247,6 +317,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--pending", action="store_true")
+    group.add_argument(
+        "--queue",
+        action="store_true",
+        help="Show independent evaluation clearances with public filing evidence",
+    )
     group.add_argument(
         "--adjudicate", nargs=3, metavar=("CERTIFICATE_SHA256", "VERDICT", "REFERENCE")
     )
@@ -259,7 +334,12 @@ def main():
             journal.adjudicate(*args.adjudicate)
         print(
             json.dumps(
-                journal.pending() if args.pending else journal.report(), indent=2
+                journal.pending()
+                if args.pending
+                else journal.review_queue()
+                if args.queue
+                else journal.report(),
+                indent=2,
             )
         )
     except (ValueError, Unavailable) as exc:
