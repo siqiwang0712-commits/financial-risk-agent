@@ -350,8 +350,7 @@ def annual(
 ):
     cik = resolve(client, query)
     sub = client.submissions(cik)
-    raw = client.companyfacts(cik)
-    if any(client._normalize_cik(x["cik"]) != cik for x in (sub, raw)):
+    if client._normalize_cik(sub["cik"]) != cik:
         raise SelectionError("SEC issuer identifiers disagree.")
     recent = sub["filings"]["recent"]
     filings = {}
@@ -360,17 +359,24 @@ def annual(
     if accession:
         if accession not in recent["accessionNumber"]:
             raise SelectionError("No matching accession in recent filings.")
-        selected = date.fromisoformat(
-            recent["reportDate"][recent["accessionNumber"].index(accession)]
-        ).year
+        selected_index = recent["accessionNumber"].index(accession)
+        if recent["form"][selected_index] not in ("10-K", "10-K/A"):
+            raise SelectionError("The selected accession is not an annual filing.")
+        try:
+            selected = date.fromisoformat(recent["reportDate"][selected_index]).year
+        except (ValueError, TypeError, IndexError) as exc:
+            raise SelectionError("No valid annual report date.") from exc
         if year and selected != year:
             raise SelectionError("Accession and period disagree.")
         year = selected
     for i, form in enumerate(recent["form"]):
         if form not in ("10-K", "10-K/A"):
             continue
-        end = date.fromisoformat(recent["reportDate"][i])
-        filed = date.fromisoformat(recent["filingDate"][i])
+        try:
+            end = date.fromisoformat(recent["reportDate"][i])
+            filed = date.fromisoformat(recent["filingDate"][i])
+        except (ValueError, TypeError, IndexError) as exc:
+            raise SelectionError("Invalid SEC annual filing dates.") from exc
         acc = recent["accessionNumber"][i]
         doc = recent["primaryDocument"][i]
         if (
@@ -412,6 +418,9 @@ def annual(
             "No matching annual filing. Quarterly and annual figures cannot be combined."
         )
     filing = filings[fy]
+    raw = client.companyfacts(cik)
+    if client._normalize_cik(raw["cik"]) != cik:
+        raise SelectionError("SEC issuer identifiers disagree.")
     progress("Normalizing financial facts")
     gaap = raw["facts"].get("us-gaap", {})
     for amendment in sorted(amendments, key=lambda r: r["filed"]):

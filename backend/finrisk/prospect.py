@@ -14,7 +14,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from . import instance_check
+from . import instance_check, release_check
 from .acquire import SelectionError
 from .cash_evidence import TAG
 from .gateway import HEADERS, contact, polite_open
@@ -130,6 +130,19 @@ def audit(db, client, day, limit):
             instance_check.ET.ParseError,
         ):
             receipt = {"status": "INCOMPLETE"}
+        if (
+            receipt["status"] == "CORROBORATED"
+            and "capital_expenditure" in p["fields"]
+            and not client.stopped
+            and client.deadline - time.monotonic() > 25
+        ):
+            try:
+                extra = release_check.check(client, p)
+            except Exception:  # noqa: BLE001 - isolate the optional earnings source
+                extra = {"status": "UNAVAILABLE"}
+            receipt["earnings"] = {"version": release_check.VERSION, **extra}
+            if extra["status"] == "DIFFERENCE":
+                receipt["status"] = "INCOMPLETE"
         with db.db() as q:
             q(
                 "INSERT INTO prospect_check_v1 VALUES (?,?,?,?) ON CONFLICT DO NOTHING",

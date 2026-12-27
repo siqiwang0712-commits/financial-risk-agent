@@ -252,3 +252,65 @@ def test_floor_version_and_provenance():
         filing_checks(original, {**enabled, "conflicting_facts": ["cash"]})[1]["status"]
         == "open"
     )
+
+
+@pytest.mark.parametrize("form", ["S-1", "10-K"])
+def test_ineligible_frame_short_circuits_before_facts(monkeypatch, form):
+    from finrisk.acquire import SelectionError, annual
+
+    c = client()
+    recent = {"accessionNumber": [ACC], "form": [form], "reportDate": [""]}
+    monkeypatch.setattr(
+        c, "submissions", lambda cik: {"cik": cik, "filings": {"recent": recent}}
+    )
+    monkeypatch.setattr(
+        c, "companyfacts", lambda cik: pytest.fail("premature facts call")
+    )
+    with pytest.raises(SelectionError):
+        annual(c, CIK, accession=ACC)
+    assert c.calls == 0
+
+
+def test_independent_release_binding_and_exhibit_selection(monkeypatch):
+    from finrisk.release_check import check, read_statement
+
+    c = client()
+    other = "0000000001-26-000002"
+    recent = {
+        "accessionNumber": [ACC, other],
+        "filingDate": ["2026-02-01", "2026-01-25"],
+        "form": ["10-K", "8-K"],
+        "items": ["", "2.02,9.01"],
+    }
+    monkeypatch.setattr(
+        c, "submissions", lambda cik: {"cik": cik, "filings": {"recent": recent}}
+    )
+    names = [{"name": "exhibit991releasefy25.htm"}, {"name": "exhibit992.htm"}]
+    monkeypatch.setattr(c, "get_json", lambda url: {"directory": {"item": names}})
+    raw = b"""EX-99.1 2 Exhibit Consolidated Statements of Cash Flows (unaudited)
+        Year ended December 31, 2025 2024 (in millions) Operating activities: Net income $ 6 5
+        Net cash provided by operating activities 14.1 22.7 Investing activities:
+        Capital expenditures (5.2) (8.7)"""
+    monkeypatch.setattr(c, "get_bytes", lambda url: raw)
+    facts = [
+        {"item": "operating_cash_flow", "amount": 14100000},
+        {"item": "capital_expenditure", "amount": 5200000},
+    ]
+    p = {**PACKET, "facts": facts}
+    receipt = check(c, p)
+    assert receipt["status"] == "MATCH" and receipt["accession"] == other
+    assert receipt["url"].endswith("/000000000126000002/exhibit991releasefy25.htm")
+    facts[-1]["amount"] += 1
+    assert check(c, p)["status"] == "DIFFERENCE"
+    for ambiguous in [
+        raw + raw,
+        raw.replace(b"2025", b"2024"),
+        raw.replace(b"Year", b"Quarter"),
+        raw.replace(b"millions", b"units"),
+        raw.replace(b"EX-99.1", b"EX-99.2"),
+    ]:
+        assert read_statement(ambiguous, p["period"]) is None
+    names.append({"name": "another-ex991.htm"})
+    assert check(c, p)["status"] == "NO_UNIQUE_EXHIBIT"
+    recent["filingDate"][1] = "2026-03-01"
+    assert check(c, p)["status"] == "NO_UNIQUE_RELEASE"

@@ -46,6 +46,7 @@ def current():
             "backend/finrisk/prospect.py",
             "backend/finrisk/prospect_exclude.json",
             "backend/finrisk/instance_check.py",
+            "backend/finrisk/release_check.py",
             "frontend/api/prospect.py",
             "frontend/vercel.json",
             "backend/finrisk/recovery_validation.py",
