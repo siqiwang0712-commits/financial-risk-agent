@@ -17,6 +17,13 @@ VERSION = "sec-cash-statement/v1"
 LABELS = {
     "capital expenditures",
     "capital spending",
+    "payments for capital expenditures",
+    "expenditures for property, plant and equipment",
+    "expenditures for property, plant, and equipment",
+    "additions of property and equipment",
+    "purchase of property, plant and equipment",
+    "purchase of property, plant, and equipment",
+    "purchase of property and equipment",
     "capital additions",
     "purchases of property, plant and equipment",
     "purchases of property and equipment",
